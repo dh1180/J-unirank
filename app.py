@@ -33,13 +33,15 @@ def scan(db, prefix, limit=None):
 @asynccontextmanager
 async def lifespan(app):
     engine, rows = prepare()
-    thumbs = {}
+    logos = {}
     for path in (ROOT / "data" / "thumbs").glob("*.json"):
         for key, data in json.loads(path.read_bytes()).items():
-            thumbs[key] = b64decode(data, validate=True)
-    app.state.thumbs = thumbs
-    for row in rows:
-        row["local"] = row["id"] in thumbs
+            if key in logos or not key.startswith(path.stem):
+                raise ValueError(f"Invalid university ID in {path.name}")
+            logos[key] = b64decode(data, validate=True)
+    if {row["id"] for row in rows if row["logo"]} != set(logos):
+        raise ValueError("Logo files and credits do not match")
+    app.state.logos = logos
     version = sha256(encode(rows)).hexdigest()[:16]
     folder = Path(os.getenv("DB_PATH", ROOT / ".cache" / "db"))
     folder.mkdir(exist_ok=True, parents=True)
@@ -71,7 +73,7 @@ async def lifespan(app):
             "reused": reused,
             "universities": len(rows),
             "ranked": sum(r["rank"] is not None for r in rows),
-            "photos": sum(bool(r["photo"]) for r in rows),
+            "logos": len(logos),
             "admissions": sum(len(r["cuts"]) for r in rows),
         }
         yield
@@ -88,11 +90,12 @@ def health():
     return app.state.info
 
 
-@app.get("/api/thumbs/{school}")
-def thumb(school: str):
-    content = app.state.thumbs.get(school)
+@app.get("/api/thumbs/{school}", include_in_schema=False)
+@app.get("/api/logos/{school}")
+def logo(school: str):
+    content = app.state.logos.get(school)
     if not content:
-        raise HTTPException(404, "No local thumbnail")
+        raise HTTPException(404, "No university logo")
     return Response(
         content,
         media_type="image/webp",

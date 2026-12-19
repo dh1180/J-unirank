@@ -100,14 +100,26 @@ class DataTests(unittest.TestCase):
             )
         )
 
-    def test_images_have_attribution(self):
-        photos = read("photos.json")
-        self.assertEqual(len(photos), 754)
-        self.assertEqual(len({v["source"] for v in photos.values()}), len(photos))
-        for p in photos.values():
-            self.assertEqual(urlsplit(p["url"]).hostname, "upload.wikimedia.org")
-            self.assertTrue(p["license"] and p["licenseUrl"] and p["author"])
-            self.assertEqual(urlsplit(p["source"]).hostname, "commons.wikimedia.org")
+    def test_logo_sources(self):
+        logos = read("logos.json")
+        self.assertEqual(
+            {r["ja"] for r in self.rows} - set(logos),
+            {"和歌山リハビリテーション専門職大学"},
+        )
+        self.assertEqual(len(logos), 773)
+        for name, logo in logos.items():
+            self.assertIn(logo["type"], ("official", "icon", "commons"), name)
+            for field in ("source", "url"):
+                url = urlsplit(logo[field])
+                self.assertIn(url.scheme, {"http", "https"}, name)
+                self.assertTrue(url.hostname, name)
+            if logo["type"] == "commons":
+                self.assertTrue(
+                    logo["author"] and logo["license"] and logo["licenseUrl"]
+                )
+                self.assertEqual(
+                    urlsplit(logo["source"]).hostname, "commons.wikimedia.org"
+                )
 
 
 class ApiTests(unittest.TestCase):
@@ -141,19 +153,29 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(client.get("/api/thumbs/404").status_code, 404)
             self.assertEqual(client.get("/data/schools.json").status_code, 404)
 
-    def test_full_photo_coverage(self):
+    def test_full_logo_coverage(self):
         with TestClient(app) as client:
             rows = client.get("/api/catalog").json()
-            matches = {u["id"] for u in rows if u["photo"]}
-            self.assertEqual(set(app.state.thumbs), matches)
-            self.assertEqual(len(set(app.state.thumbs.values())), 754)
+            matches = {u["id"] for u in rows if u["logo"]}
+            self.assertEqual(set(app.state.logos), matches)
+            self.assertEqual(len(matches), client.get("/api/health").json()["logos"])
+            self.assertTrue(all("photo" not in u for u in rows))
+            self.assertEqual(len(set(app.state.logos.values())), len(matches))
             for key in matches:
-                image = app.state.thumbs[key]
+                image = app.state.logos[key]
                 self.assertEqual(image[:4], b"RIFF")
                 self.assertEqual(image[8:12], b"WEBP")
                 self.assertEqual(int.from_bytes(image[4:8], "little") + 8, len(image))
-            fallback = next(u["id"] for u in rows if not u["photo"])
-            self.assertEqual(client.get("/api/thumbs/" + fallback).status_code, 404)
+            self.assertEqual(client.get("/api/logos/missing").status_code, 404)
+            for u in rows:
+                if not u["logo"]:
+                    self.assertEqual(
+                        client.get("/api/logos/" + u["id"]).status_code, 404
+                    )
+                    continue
+                response = client.get("/api/logos/" + u["id"])
+                self.assertEqual(response.headers["content-type"], "image/webp")
+                self.assertEqual(response.content, app.state.logos[u["id"]])
 
     def test_top_k(self):
         with TestClient(app) as client:

@@ -25,10 +25,10 @@ def safe(value):
 
 
 _, rows = prepare()
-thumbs = {}
+marks = {}
 for file in (ROOT / "data" / "thumbs").glob("*.json"):
     for key, img in json.loads(file.read_bytes()).items():
-        thumbs[key] = "data:image/webp;base64," + img
+        marks[key] = "data:image/webp;base64," + img
 html = load("index.html").replace(
     '<link rel="stylesheet" href="app.css">', "<style>" + load("app.css") + "</style>"
 )
@@ -40,8 +40,8 @@ html = html.replace(
     '<script src="app.js"></script>',
     "<script>window.catalog="
     + safe(rows)
-    + ";window.thumbs="
-    + safe(thumbs)
+    + ";window.marks="
+    + safe(marks)
     + ";</script><script>"
     + js
     + "</script>",
