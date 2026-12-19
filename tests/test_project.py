@@ -20,7 +20,14 @@ class DataTests(unittest.TestCase):
         self.assertEqual(len({r["id"] for r in self.rows}), 774)
         self.assertEqual(sum(r["rank"] is not None for r in self.rows), 698)
         self.assertEqual(sum(r["count"] + r["bf"] for r in self.rows), 6678)
-        self.assertEqual([r["rank"] for r in self.rows[:3]], [1, 1, 3])
+        self.assertEqual(
+            [r["rank"] for r in self.rows[:10]], [1, 2, 3, 4, 5, 6, 6, 6, 9, 10]
+        )
+        self.assertEqual(
+            [r["ja"] for r in self.rows[:5]],
+            ["東京大学", "京都大学", "早稲田大学", "一橋大学", "慶應義塾大学"],
+        )
+        self.assertTrue(all(r["avg"] is None for r in self.rows[698:]))
         self.assertEqual(self.rows[0]["ja"], "東京大学")
         for r in self.rows:
             self.assertTrue(r["ko"] and r["ja"] and r["pref"])
@@ -28,7 +35,7 @@ class DataTests(unittest.TestCase):
             if r["count"]:
                 self.assertTrue(35 <= r["lo"] <= r["avg"] <= r["hi"] <= 75)
                 self.assertEqual(
-                    r["rank"], 1 + sum((u["hi"] or 0) > r["hi"] for u in self.rows)
+                    r["rank"], 1 + sum((u["avg"] or 0) > r["avg"] for u in self.rows)
                 )
             else:
                 self.assertTrue(
@@ -54,7 +61,7 @@ class DataTests(unittest.TestCase):
             self.assertEqual(len(units) - len(scores), school["bf"])
             self.assertEqual(min(scores, default=None), school["lo"])
             self.assertEqual(max(scores, default=None), school["hi"])
-            self.assertEqual(round(mean(scores), 2) if scores else None, school["avg"])
+            self.assertEqual(mean(scores) if scores else None, school["avg"])
             for unit in units:
                 self.assertEqual(
                     unit["facultyKo"], dict(school["faculties"])[unit["facultyJa"]]
@@ -86,18 +93,28 @@ class DataTests(unittest.TestCase):
 
     def test_tie_and_bf(self):
         sample = [
-            {"ja": n, "hi": hi, "lo": lo}
-            for n, hi, lo in [
-                ("B", 60, 40),
-                ("C", 55, 45),
-                ("D", None, None),
-                ("A", 60, 50),
-            ]
+            {"ja": "B", "hi": 72.5, "avg": 60.0},
+            {"ja": "C", "hi": 75.0, "avg": 59.999},
+            {"ja": "D", "hi": None, "avg": None},
+            {"ja": "A", "hi": 65.0, "avg": 60.0},
         ]
         self.assertEqual(
             [(u["ja"], u["rank"]) for u in ordered(sample)],
             [("A", 1), ("B", 1), ("C", 3), ("D", None)],
         )
+
+    def test_mean_before_rounding(self):
+        schools = {r["ja"]: r for r in self.rows}
+        cached = {r["id"]: r["avg"] for r in read("schools.json")}
+        self.assertEqual(cached, {r["id"]: r["avg"] for r in self.rows})
+        for first, second in [("九州大学", "立教大学"), ("奈良女子大学", "立命館大学")]:
+            a, b = schools[first], schools[second]
+            self.assertEqual(round(a["avg"], 2), round(b["avg"], 2))
+            self.assertGreater(a["avg"], b["avg"])
+            self.assertLess(a["rank"], b["rank"])
+        self.assertEqual(schools["早稲田大学"]["avg"], 65.625)
+        self.assertEqual(schools["東京大学"]["avg"], 415 / 6)
+        self.assertTrue(any(r["bf"] and r["avg"] for r in self.rows))
 
     def test_intl_coverage(self):
         entries = read("admissions.json")
@@ -236,6 +253,22 @@ class ApiTests(unittest.TestCase):
                 response = client.get("/api/logos/" + u["id"])
                 self.assertEqual(response.headers["content-type"], "image/webp")
                 self.assertEqual(response.content, app.state.logos[u["id"]])
+
+    def test_rank_index_matches_every_mean(self):
+        with TestClient(app) as client:
+            self.assertEqual(
+                client.get("/api/health").json()["rankingMetric"], "unit_mean"
+            )
+            catalog = client.get("/api/catalog").json()
+            indexed = client.get("/api/rankings?limit=800").json()
+            fields = ("id", "ja", "ko", "avg", "hi", "lo", "count", "rank")
+            self.assertEqual(
+                indexed, [{k: r[k] for k in fields} for r in catalog if r["rank"]]
+            )
+            self.assertEqual(
+                [r["avg"] for r in indexed],
+                sorted((r["avg"] for r in indexed), reverse=True),
+            )
 
     def test_top_k(self):
         with TestClient(app) as client:

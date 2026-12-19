@@ -14,7 +14,7 @@ from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from rocksdict import Options, Rdict, WriteBatch
 
-from ranking import ROOT, encode, ordered, prepare
+from ranking import ROOT, encode, ordered, prepare, rank_order
 
 
 def scan(db, prefix, limit=None):
@@ -55,7 +55,10 @@ async def lifespan(app):
             for pos, row in enumerate(rows):
                 batch.put(b"uni:" + row["id"].encode(), encode(row))
                 if row["rank"] is not None:
-                    item = {k: row[k] for k in ["id", "ko", "ja", "hi", "lo", "rank"]}
+                    item = {
+                        k: row[k]
+                        for k in ["id", "ko", "ja", "avg", "hi", "lo", "count", "rank"]
+                    }
                     batch.put(f"rank:{pos:05d}".encode(), encode(item))
             batch.put(b"meta", version.encode())
             db.write(batch)
@@ -64,7 +67,7 @@ async def lifespan(app):
         catalog = scan(db, b"uni:")
         if len(catalog) != len(rows):
             raise RuntimeError("Incomplete index")
-        catalog.sort(key=lambda r: (r["rank"] or 99999, -(r["lo"] or 0), r["ja"]))
+        catalog.sort(key=rank_order)
         app.state.catalog = encode(catalog)
         app.state.info = {
             "engine": engine,
@@ -72,6 +75,7 @@ async def lifespan(app):
             "version": version,
             "reused": reused,
             "universities": len(rows),
+            "rankingMetric": "unit_mean",
             "ranked": sum(r["rank"] is not None for r in rows),
             "logos": len(logos),
             "units": sum(len(r["units"]) for r in rows),

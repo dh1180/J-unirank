@@ -117,6 +117,13 @@ const link = (url, txt) =>
       "</a>"
     : "";
 const num = (v) => (v == null ? "BF" : v.toFixed(1));
+const average = (u) => (u.avg == null ? "BF" : u.avg.toFixed(3));
+const scoreLabel = () =>
+  s.sort === "hi"
+    ? t("최고 편차치", "最高偏差値")
+    : s.sort === "lo"
+      ? t("최저 편차치", "最低偏差値")
+      : t("평균 편차치", "平均偏差値");
 const band = (u) => num(u.lo) + (u.lo === u.hi ? "" : " – " + num(u.hi));
 let fav = new Set(read("fav", [])),
   comp = new Set(read("comp", [])),
@@ -139,7 +146,7 @@ function state() {
     pref: get("pref"),
     kind: get("kind"),
     year: get("year"),
-    sort: get("sort"),
+    sort: get("sort") === "avg" ? "" : get("sort"),
     band: get("band"),
     unit: get("unit"),
     page: Math.max(1, parseInt(get("page")) || 1),
@@ -293,8 +300,8 @@ function hero() {
               "このブラウザで保存した大学の一覧です。",
             )
           : t(
-              "대학별 편차치와 외국인 유학생 입시 정보를 한눈에 비교하세요.",
-              "大学別の偏差値と外国人留学生の入試情報をまとめて比較。",
+              "모집단위별 예상 편차치의 평균이 높은 대학부터 보여드려요.",
+              "募集単位ごとの予想偏差値を平均し、高い順に表示します。",
             );
   return (
     '<div class="wrap"><section class="hero"><div class="eyebrow"><i></i>' +
@@ -379,9 +386,9 @@ function filters() {
         )
       : s.tab === "major"
         ? majorFilters()
-        : select("sort", t("최고 편차치순", "最高偏差値順"), [
-            ["lo", t("최저 편차치순", "下限値順")],
-            ["avg", t("평균 편차치순", "平均値順")],
+        : select("sort", t("평균 편차치순", "平均偏差値順"), [
+            ["hi", t("최고 편차치순", "最高偏差値順")],
+            ["lo", t("최저 편차치순", "最低偏差値順")],
             ["name", t("이름순", "大学名順")],
           ])) +
     "</div></div>"
@@ -444,15 +451,21 @@ function row(u, items) {
   const c = u.cuts,
     good = c.some((x) => x.kind === "admitted_min"),
     flag = c.some((x) => x.kind !== "no_fixed_cutoff");
-  const val = s.sort === "avg" && u.avg != null ? u.avg.toFixed(2) : band(u);
+  const endpoint = s.sort === "hi" || s.sort === "lo";
+  const val = endpoint ? num(u[s.sort]) : average(u);
+  const detail = endpoint ? t("평균 ", "平均 ") + average(u) : band(u);
   const meter =
-    u.hi == null
+    u.avg == null
       ? ""
-      : '<div class="meter"><i style="left:' +
+      : '<span class="meter" aria-hidden="true"><i style="left:' +
         (u.lo - 35) * 2.5 +
         "%;width:" +
-        Math.max(2, (u.hi - u.lo) * 2.5) +
-        '%"></i></div>';
+        Math.max(0, (u.hi - u.lo) * 2.5) +
+        '%"></i><i class="mean-point" style="left:' +
+        (u.avg - 35) * 2.5 +
+        '%"></i></span><small>' +
+        detail +
+        "</small>";
   return (
     '<div class="line">' +
     rank(u) +
@@ -464,13 +477,13 @@ function row(u, items) {
     "</span>" +
     pref(u.pref) +
     '</span><button class="scores" data-caption="' +
-    (s.sort === "avg"
-      ? t("평균 편차치", "平均偏差値")
-      : t("편차치", "偏差値")) +
+    scoreLabel() +
     '" data-open="' +
     u.id +
     '">' +
+    "<strong>" +
     val +
+    "</strong>" +
     meter +
     "</button>" +
     (c.length
@@ -566,7 +579,7 @@ function find(hits) {
     if (hits.has(u.id)) return true;
     return query.some((words) => words.every((word) => schoolMatches(u, word)));
   });
-  if (["lo", "avg"].includes(s.sort))
+  if (["lo", "hi"].includes(s.sort))
     a.sort((a, b) => (b[s.sort] || 0) - (a[s.sort] || 0));
   if (s.sort === "name") a.sort((a, b) => name(a).localeCompare(name(b), lang));
   return a;
@@ -650,13 +663,13 @@ function compare() {
           "</dt><dd>" +
           (u.rank ?? "–") +
           "</dd><dt>" +
+          t("평균 편차치", "平均偏差値") +
+          "</dt><dd>" +
+          average(u) +
+          "</dd><dt>" +
           t("편차치 범위", "偏差値帯") +
           "</dt><dd>" +
           band(u) +
-          "</dd><dt>" +
-          t("평균 편차치", "平均偏差値") +
-          "</dt><dd>" +
-          (u.avg?.toFixed(2) ?? "–") +
           '</dd></dl><button class="view" data-open="' +
           u.id +
           '" data-unit="">' +
@@ -705,8 +718,8 @@ function results() {
           "最低点は過年度の結果です。出願資格・選考基準とは異なります。",
         )
       : t(
-          "전국 순위는 필터를 적용해도 유지돼요.",
-          "絞り込み後も全国順位を表示します。",
+          "전국 순위는 전체 모집단위의 평균 편차치 기준이에요. 검색하거나 정렬해도 순위는 유지돼요.",
+          "全国順位は募集単位の平均偏差値に基づき、絞り込み・並べ替え後も変わりません。",
         );
   const title = major
     ? t("모집단위", "募集単位")
@@ -729,9 +742,7 @@ function results() {
     "</span><span>" +
     t("설립 · 지역", "設置・地域") +
     "</span><span>" +
-    (s.sort === "avg"
-      ? t("평균 편차치", "平均偏差値")
-      : t("편차치 범위", "偏差値帯")) +
+    scoreLabel() +
     "</span><span>" +
     label("eju") +
     "</span><span>" +
@@ -799,8 +810,8 @@ const helps = () =>
   ) +
   "</p><p>" +
   t(
-    "대학마다 숫자가 있는 모집단위의 최솟값부터 최댓값까지 표시해요. 전국 순위는 최댓값이 높은 순이며, 동점이면 공동 순위로 두고 최솟값이 높은 대학부터 보여줘요. 평균은 모집단위별 단순 평균으로 모집인원 가중치는 없어요. BF는 기준선을 산정할 수 없다는 뜻으로, 통계와 순위 계산에서 제외해요.",
-    "数値がある募集単位の最小値と最大値を表示。全国順位は最大値の降順で、同点は同順位とし、下限値が高い大学から表示します。平均は募集人員による重み付けのない単純平均です。ボーダーフリー（BF）は集計と順位から除外します。",
+    "대학별로 편차치가 있는 모든 모집단위의 값을 더해 해당 모집단위 수로 나눠요. 모집인원과 관계없이 각 모집단위를 한 번씩 반영해요. BF는 계산에서 빼고, 전부 BF인 대학은 순위를 매기지 않아요. 평균을 반올림하기 전에 높은 순으로 순위를 매기고, 평균이 같으면 공동 순위예요. 화면에는 소수 셋째 자리까지 표시해요.",
+    "各大学の偏差値の合計を、数値のある募集単位数で割ります。募集人員による重み付けは行いません。BFは集計から除外し、すべてBFの大学には順位を付けません。丸める前の平均値が高い順に順位を付け、同じ平均値は同順位とします。表示は小数第3位までです。",
   ) +
   "</p>" +
   "<h3>" +
@@ -918,13 +929,13 @@ function detail(u) {
           "<b>" +
           (u.rank ? u.rank + t("위", "位") : "–") +
           "</b></div><div>" +
+          t("평균 편차치", "平均偏差値") +
+          "<b>" +
+          average(u) +
+          "</b></div><div>" +
           t("편차치 범위", "偏差値帯") +
           "<b>" +
           band(u) +
-          "</b></div><div>" +
-          t("단순 평균", "単純平均") +
-          "<b>" +
-          (u.avg?.toFixed(2) || "–") +
           '</b></div></div><button class="unit-link" data-panel="major">' +
           icon("book", 17) +
           t("학과별 편차치 보기", "学科別偏差値を見る") +
@@ -933,18 +944,21 @@ function detail(u) {
           "</b>" +
           icon("right", 16) +
           "</button><p>" +
-          t(
-            "2027학년도 예상 편차치 기준으로 산정했어요. 수치가 있는 모집단위 " +
-              u.count +
-              "개를 계산에 반영했고, BF " +
-              u.bf +
-              "개는 제외했어요.",
-            "2027年度入試の予想偏差値です。数値のある募集単位は" +
-              u.count +
-              "件。BF " +
-              u.bf +
-              "件を集計から除外。",
-          ) +
+          (u.count
+            ? t(
+                "2027학년도 모집단위 " +
+                  u.count +
+                  "개의 예상 편차치를 평균해 전국 순위를 매겼어요." +
+                  (u.bf ? " BF " + u.bf + "개는 계산에서 제외했어요." : ""),
+                "2027年度の募集単位" +
+                  u.count +
+                  "件の予想偏差値の平均で全国順位を算出しました。" +
+                  (u.bf ? " BF " + u.bf + "件は除外しました。" : ""),
+              )
+            : t(
+                "모든 모집단위가 BF라서 평균과 전국 순위를 산정하지 않았어요.",
+                "すべての募集単位がBFのため、平均値と全国順位はありません。",
+              )) +
           "</p>" +
           link(
             u.source,

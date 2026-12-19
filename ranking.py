@@ -5,6 +5,7 @@ import os
 import sys
 from hashlib import sha256
 from pathlib import Path
+from statistics import mean
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -20,14 +21,17 @@ def encode(obj):
     ).encode()
 
 
+def rank_order(row):
+    # The Japanese name only stabilizes display order for equal averages.
+    return (row["avg"] is None, -(row["avg"] or 0), row["ja"])
+
+
 def ordered(rows):
-    # Competition ranking: equal upper ends share a rank. Lower end orders ties only.
-    rows = sorted(rows, key=lambda r: (-(r["hi"] or 0), -(r["lo"] or 0), r["ja"]))
     prev = rank = None
-    for i, r in enumerate(rows, 1):
-        if r["hi"] != prev:
-            prev, rank = r["hi"], i
-        yield dict(r, rank=rank if r["hi"] is not None else None)
+    for i, r in enumerate(sorted(rows, key=rank_order), 1):
+        if r["avg"] != prev:
+            prev, rank = r["avg"], i
+        yield dict(r, rank=rank if r["avg"] is not None else None)
 
 
 def spark_ranks(rows):
@@ -43,11 +47,11 @@ def spark_ranks(rows):
     )
     try:
         scores = ss.createDataFrame(
-            [(r["id"], r["hi"]) for r in rows], "id string, hi double"
+            [(r["id"], r["avg"]) for r in rows], "id string, avg double"
         )
-        window = Window.orderBy(fn.col("hi").desc_nulls_last())
+        window = Window.orderBy(fn.col("avg").desc_nulls_last())
         ranked = scores.withColumn(
-            "rank", fn.when(fn.col("hi").isNotNull(), fn.rank().over(window))
+            "rank", fn.when(fn.col("avg").isNotNull(), fn.rank().over(window))
         )
         return {r.id: r.rank for r in ranked.collect()}
     finally:
@@ -56,7 +60,16 @@ def spark_ranks(rows):
 
 def prepare(build_spark=False):
     rows = read("schools.json")
-    version = sha256(encode(rows)).hexdigest()
+    units = read("units.json")
+    if units.keys() != {r["id"] for r in rows}:
+        raise ValueError("University and recruitment unit IDs do not match")
+    # Each numeric recruiting unit counts once, irrespective of its faculty size.
+    for row in rows:
+        values = [score for _, _, score, _ in units[row["id"]] if score is not None]
+        row["avg"] = mean(values) if values else None
+        if len(values) != row["count"]:
+            raise ValueError("Scored unit count mismatch: " + row["id"])
+    version = sha256(encode(["unit-mean-v1", rows])).hexdigest()
     dest = Path(os.getenv("RANK_FILE", ROOT / ".cache" / "ranks.json"))
     expected = {s["id"]: s["rank"] for s in ordered(rows)}
     if len(expected) != len(rows):
@@ -77,10 +90,7 @@ def prepare(build_spark=False):
             expected = batch["ranks"]
     logos = read("logos.json")
     admissions = read("admissions.json")
-    units = read("units.json")
     majors = read("majors.json")
-    if units.keys() != expected.keys():
-        raise ValueError("University and recruitment unit IDs do not match")
     indexes = {
         r["id"]: dict(r, rank=expected[r["id"]], logo=logos.get(r["ja"]), cuts=[])
         for r in rows
@@ -102,10 +112,7 @@ def prepare(build_spark=False):
             raise ValueError("Incomplete recruitment units: " + school)
     for entry in admissions:
         indexes[entry["school"]]["cuts"].append(entry)
-    result = sorted(
-        indexes.values(), key=lambda r: (r["rank"] or 99999, -(r["lo"] or 0), r["ja"])
-    )
-    return engine, result
+    return engine, sorted(indexes.values(), key=rank_order)
 
 
 if __name__ == "__main__":

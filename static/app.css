@@ -487,6 +487,15 @@ article + article {
   gap: 8px;
   justify-self: center;
 }
+.scores strong {
+  font-weight: 700;
+}
+.scores small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #657386;
+  white-space: nowrap;
+}
 .meter {
   background: #ebedf2;
   height: 5px;
@@ -500,6 +509,13 @@ article + article {
   bottom: 0;
   border-radius: 10px;
   background: #ec6565;
+}
+.meter .mean-point {
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -2px);
+  background: #bc3041;
+  box-shadow: 0 0 0 1px white;
 }
 .view,
 .nodata {
@@ -1086,6 +1102,9 @@ article a {
   .meter {
     width: 85px;
   }
+  .line .scores small {
+    font-size: 11px;
+  }
   .line .scores:before {
     content: attr(data-caption);
     font: 11px sans-serif;
@@ -1294,10 +1313,9 @@ article p strong {
 /* Department search and the university-level program list. */
 .majorline {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(
-      0,
-      1.55fr
-    ) 106px 130px;
+  grid-template-columns:
+    minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1.55fr)
+    106px 130px;
   gap: 20px;
   align-items: center;
   padding: 0 24px;
