@@ -1,0 +1,23 @@
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      RANK_FILE: /batch/ranks.json
+    volumes:
+      - schools:/db
+      - batch:/batch:ro
+  spark:
+    profiles: ["batch"]
+    build:
+      context: .
+      target: spark
+    environment:
+      RANK_FILE: /batch/ranks.json
+    volumes:
+      - batch:/batch
+volumes:
+  schools:
+  batch:
