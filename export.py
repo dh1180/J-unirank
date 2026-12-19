@@ -36,9 +36,10 @@ js = load("app.js").replace("mark.svg", svg("mark.svg"))
 html = html.replace("mark.svg", svg("mark.svg")).replace(
     "landscape.svg", svg("landscape.svg")
 )
-html = html.replace(
-    '<script src="majors.js"></script>', "<script>" + load("majors.js") + "</script>"
-)
+for filename in ("majors.js", "planner.js"):
+    html = html.replace(
+        f'<script src="{filename}"></script>', "<script>" + load(filename) + "</script>"
+    )
 html = html.replace(
     '<script src="app.js"></script>',
     "<script>window.catalog="

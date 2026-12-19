@@ -69,6 +69,7 @@ async def lifespan(app):
             raise RuntimeError("Incomplete index")
         catalog.sort(key=rank_order)
         app.state.catalog = encode(catalog)
+        cuts = [c for r in rows for c in r["cuts"]]
         app.state.info = {
             "engine": engine,
             "storage": "RocksDB",
@@ -80,7 +81,13 @@ async def lifespan(app):
             "logos": len(logos),
             "units": sum(len(r["units"]) for r in rows),
             "scoredUnits": sum(r["count"] for r in rows),
-            "admissions": sum(len(r["cuts"]) for r in rows),
+            "admissions": len(cuts),
+            "admissionSchools": sum(bool(r["cuts"]) for r in rows),
+            "scoreRules": sum(
+                bool(c.get("rules")) and not c.get("survey") for c in cuts
+            ),
+            "examRecords": sum(bool(c.get("exams")) for c in cuts),
+            "universityGroups": len({g["id"] for r in rows for g in r["groups"]}),
         }
         yield
     finally:
