@@ -196,11 +196,17 @@ with sync_playwright() as ctx:
     p.select_option("[data-filter=kind]", "guideline")
     assert "目安点" in get("article").first.inner_text()
     get("nav [data-nav=eju]").click()
+    p.fill("#query", "大阪大学 工学部")
+    p.select_option("[data-filter=kind]", "eligibility")
+    assert "25点" in get(".cutline article p strong").all_inner_texts()
     p.fill("#query", "立命館")
     p.select_option("[data-filter=kind]", "admitted_min")
+    scores = get(".cutline article p").filter(has_text="512/650").locator("strong")
+    assert scores.all_inner_texts() == ["512/650", "300/400", "35/50"]
     selected = get(".cutline h4").nth(3).inner_text()
     get(".school").nth(3).click()
     assert get("#modal h4").first.inner_text() == selected
+    assert "40/50" in get("#modal article").first.locator("p strong").all_inner_texts()
     p.reload()
     assert get("#modal h4").first.inner_text() == selected
     p.set_viewport_size({"width": 320, "height": 640})
