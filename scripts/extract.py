@@ -1,6 +1,6 @@
 """Aggregate Kei-Net faculty bands. Run with Python 3.11+ and PyMuPDF.
 
-Usage: python build_scores.py DIRECTORY_WITH_PDFS scores.json
+Usage: python scripts/extract.py DIRECTORY_WITH_PDFS scores.json
 Inputs: 14 university-based g_dai_{k,s}0[1-7].pdf files for 2027 from
 https://www.keinet.ne.jp/exam/ranking/ (November 2026 forecast).
 Confirm data rights and the correct edition before updating or publishing.
@@ -73,7 +73,8 @@ def extract_page(page):
         score = None if raw == "BF" else float(raw)
         if score is not None and (not 35 <= score <= 75 or score % 2.5):
             raise ValueError(f"Unexpected score {score}")
-        yield region, university, faculty, score
+        major = unicodedata.normalize("NFKC", row.get(2, "")) or None
+        yield region, university, faculty, major, score
 
 
 def build(folder):
@@ -83,7 +84,7 @@ def build(folder):
             filename = f"g_dai_{code}0{region_num}.pdf"
             with fitz.open(folder / filename) as pdf:
                 for page in pdf:
-                    for region, university, faculty, score in extract_page(page):
+                    for region, university, faculty, _, score in extract_page(page):
                         groups[(university, faculty, sector, region, filename)].append(
                             (score, page.number + 1)
                         )

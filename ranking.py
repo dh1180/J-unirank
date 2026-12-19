@@ -77,10 +77,29 @@ def prepare(build_spark=False):
             expected = batch["ranks"]
     logos = read("logos.json")
     admissions = read("admissions.json")
+    units = read("units.json")
+    majors = read("majors.json")
+    if units.keys() != expected.keys():
+        raise ValueError("University and recruitment unit IDs do not match")
     indexes = {
         r["id"]: dict(r, rank=expected[r["id"]], logo=logos.get(r["ja"]), cuts=[])
         for r in rows
     }
+    for school, row in indexes.items():
+        faculties = dict(row["faculties"])
+        row["units"] = [
+            {
+                "facultyJa": faculty,
+                "facultyKo": faculties[faculty],
+                "majorJa": major,
+                "majorKo": majors[major] if major else None,
+                "score": score,
+                "page": page,
+            }
+            for faculty, major, score, page in units[school]
+        ]
+        if len(row["units"]) != row["count"] + row["bf"]:
+            raise ValueError("Incomplete recruitment units: " + school)
     for entry in admissions:
         indexes[entry["school"]]["cuts"].append(entry)
     result = sorted(

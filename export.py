@@ -37,6 +37,9 @@ html = html.replace("mark.svg", svg("mark.svg")).replace(
     "landscape.svg", svg("landscape.svg")
 )
 html = html.replace(
+    '<script src="majors.js"></script>', "<script>" + load("majors.js") + "</script>"
+)
+html = html.replace(
     '<script src="app.js"></script>',
     "<script>window.catalog="
     + safe(rows)

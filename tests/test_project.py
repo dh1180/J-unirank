@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from statistics import mean
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
@@ -33,6 +34,55 @@ class DataTests(unittest.TestCase):
                 self.assertTrue(
                     r["hi"] is None and r["lo"] is None and r["avg"] is None
                 )
+
+    def test_programs_reproduce_all_university_statistics(self):
+        all_units = [unit for school in self.rows for unit in school["units"]]
+        self.assertEqual(len(all_units), 6678)
+        self.assertEqual(sum(not p["majorJa"] for p in all_units), 115)
+        self.assertEqual(sum(p["score"] is None for p in all_units), 660)
+        self.assertEqual(
+            {p["majorJa"] for p in all_units if p["majorJa"]}, set(read("majors.json"))
+        )
+        for school in self.rows:
+            units = school["units"]
+            self.assertTrue(units)
+            self.assertEqual(
+                len({(p["facultyJa"], p["majorJa"]) for p in units}), len(units)
+            )
+            scores = [p["score"] for p in units if p["score"] is not None]
+            self.assertEqual(len(scores), school["count"])
+            self.assertEqual(len(units) - len(scores), school["bf"])
+            self.assertEqual(min(scores, default=None), school["lo"])
+            self.assertEqual(max(scores, default=None), school["hi"])
+            self.assertEqual(round(mean(scores), 2) if scores else None, school["avg"])
+            for unit in units:
+                self.assertEqual(
+                    unit["facultyKo"], dict(school["faculties"])[unit["facultyJa"]]
+                )
+                self.assertEqual(bool(unit["majorJa"]), bool(unit["majorKo"]))
+                self.assertTrue(unit["page"] >= 1)
+                if unit["score"] is not None:
+                    self.assertEqual(unit["score"] % 2.5, 0)
+                    self.assertTrue(35 <= unit["score"] <= 75)
+
+    def test_named_units_and_page_boundaries(self):
+        schools = {r["ja"]: r for r in self.rows}
+
+        def find(name, ja, faculty):
+            return next(
+                p
+                for p in schools[name]["units"]
+                if p["majorJa"] == ja and p["facultyJa"] == faculty
+            )
+
+        info = find("京都大学", "情報", "工")
+        self.assertEqual(
+            (info["majorKo"], info["score"], info["page"]), ("정보학", 67.5, 1)
+        )
+        self.assertEqual(find("京都大学", None, "法")["score"], 65.0)
+        self.assertEqual(find("早稲田大学", "経済", "政治経済")["page"], 13)
+        self.assertEqual(find("東京大学", None, "理科三類")["score"], 72.5)
+        self.assertEqual(len({p["page"] for p in schools["日本大学"]["units"]}), 2)
 
     def test_tie_and_bf(self):
         sample = [
@@ -140,10 +190,20 @@ class ApiTests(unittest.TestCase):
 
     def test_lookup_and_static(self):
         with TestClient(app) as client:
-            for path in ["/", "/app.js", "/landscape.svg", "/app.css", "/mark.svg"]:
+            for path in [
+                "/",
+                "/app.js",
+                "/majors.js",
+                "/landscape.svg",
+                "/app.css",
+                "/mark.svg",
+            ]:
                 self.assertEqual(client.get(path).status_code, 200)
             schools = client.get("/api/catalog").json()
             self.assertEqual(len(schools), 774)
+            stats = client.get("/api/health").json()
+            self.assertEqual(stats["units"], sum(len(u["units"]) for u in schools))
+            self.assertEqual(stats["scoredUnits"], 6018)
             for u in schools[:3]:
                 self.assertEqual(client.get("/api/universities/" + u["id"]).json(), u)
                 self.assertEqual(

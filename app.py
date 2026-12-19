@@ -74,6 +74,8 @@ async def lifespan(app):
             "universities": len(rows),
             "ranked": sum(r["rank"] is not None for r in rows),
             "logos": len(logos),
+            "units": sum(len(r["units"]) for r in rows),
+            "scoredUnits": sum(r["count"] for r in rows),
             "admissions": sum(len(r["cuts"]) for r in rows),
         }
         yield

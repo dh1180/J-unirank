@@ -87,11 +87,13 @@ const kind = (k) =>
       kinds.indexOf(k)
     ],
   );
-const tabs = ["rank", "eju", "compare", "saved"];
+const tabs = ["rank", "major", "eju", "compare", "saved"];
 const label = (tab) =>
   t(
-    ["편차치 순위", "유학생 전형", "대학 비교", "관심 대학"][tabs.indexOf(tab)],
-    ["偏差値ランキング", "留学生入試", "大学比較", "お気に入り"][
+    ["편차치 순위", "학과 검색", "유학생 전형", "대학 비교", "관심 대학"][
+      tabs.indexOf(tab)
+    ],
+    ["偏差値ランキング", "学科検索", "留学生入試", "大学比較", "お気に入り"][
       tabs.indexOf(tab)
     ],
   );
@@ -138,6 +140,8 @@ function state() {
     kind: get("kind"),
     year: get("year"),
     sort: get("sort"),
+    band: get("band"),
+    unit: get("unit"),
     page: Math.max(1, parseInt(get("page")) || 1),
     id: get("id"),
     panel: get("panel"),
@@ -190,31 +194,47 @@ function universityMark(u, large = false) {
     (large ? " main-mark" : "") +
     '" aria-hidden="true">' +
     (src
-      ? '<img src="' + h(src) + '" alt="" loading="' +
-        (large ? "eager" : "lazy") + '" data-fallback="' + h(initials) + '">'
+      ? '<img src="' +
+        h(src) +
+        '" alt="" loading="' +
+        (large ? "eager" : "lazy") +
+        '" data-fallback="' +
+        h(initials) +
+        '">'
       : h(initials)) +
     "</span>"
   );
 }
-document.addEventListener("error", (event) => {
-  const target = event.target;
-  if (target.matches?.(".mark img")) {
-    target.parentElement.textContent = target.dataset.fallback;
-  }
-}, true);
+document.addEventListener(
+  "error",
+  (event) => {
+    const target = event.target;
+    if (target.matches?.(".mark img")) {
+      target.parentElement.textContent = target.dataset.fallback;
+    }
+  },
+  true,
+);
 function markSource(mark) {
   if (!mark) return "";
-  const title = mark.type === "commons"
-    ? t("로고 출처", "ロゴ出典")
-    : mark.type === "icon"
-      ? t("대학 공식 사이트 아이콘", "大学サイトのアイコン")
-      : t("대학 로고 출처", "大学ロゴの出典");
-  return '<small class="credit">' +
+  const title =
+    mark.type === "commons"
+      ? t("로고 출처", "ロゴ出典")
+      : mark.type === "icon"
+        ? t("대학 공식 사이트 아이콘", "大学サイトのアイコン")
+        : t("대학 로고 출처", "大学ロゴの出典");
+  return (
+    '<small class="credit">' +
     link(mark.source, title) +
     (mark.author ? " · " + h(mark.author) : "") +
-    (mark.license ? " · " + link(mark.licenseUrl, mark.license) +
-      " · " + t("크기·여백 조정", "サイズ・余白の調整") : "") +
-    "</small>";
+    (mark.license
+      ? " · " +
+        link(mark.licenseUrl, mark.license) +
+        " · " +
+        t("크기·여백 조정", "サイズ・余白の調整")
+      : "") +
+    "</small>"
+  );
 }
 function header() {
   return (
@@ -244,30 +264,38 @@ function header() {
 function hero() {
   const e = s.tab === "eju",
     c = s.tab === "compare";
-  let title = e
-    ? t("유학생 전형 커트라인", "留学生入試のボーダー")
-    : s.tab === "rank"
-      ? t("일본 대학 편차치 순위", "日本の大学偏差値ランキング")
-      : label(s.tab);
-  const note = e
+  const major = s.tab === "major";
+  let title = major
+    ? t("학과별 편차치 검색", "学科別偏差値検索")
+    : e
+      ? t("유학생 전형 커트라인", "留学生入試のボーダー")
+      : s.tab === "rank"
+        ? t("일본 대학 편차치 순위", "日本の大学偏差値ランキング")
+        : label(s.tab);
+  const note = major
     ? t(
-        "대학이 공개한 합격자 최저점과 지원 조건을 구분해 확인하세요.",
-        "合格者の最低点と出願に必要な条件を区別して確認できます。",
+        "같은 전공을 여러 대학에서 찾아 예상 편차치를 비교하세요.",
+        "学部や学科から大学を探して、予想偏差値を比較できます。",
       )
-    : c
+    : e
       ? t(
-          "최대 3개 대학의 편차치와 유학생 전형을 비교하세요.",
-          "最大3校の偏差値と留学生入試を比較できます。",
+          "대학이 공개한 합격자 최저점과 지원 조건을 구분해 확인하세요.",
+          "合格者の最低点と出願に必要な条件を区別して確認できます。",
         )
-      : s.tab === "saved"
+      : c
         ? t(
-            "이 브라우저에 저장한 대학을 모아 보세요.",
-            "このブラウザで保存した大学の一覧です。",
+            "최대 3개 대학의 편차치와 유학생 전형을 비교하세요.",
+            "最大3校の偏差値と留学生入試を比較できます。",
           )
-        : t(
-            "대학별 편차치와 외국인 유학생 입시 정보를 한눈에 비교하세요.",
-            "大学別の偏差値と外国人留学生の入試情報をまとめて比較。",
-          );
+        : s.tab === "saved"
+          ? t(
+              "이 브라우저에 저장한 대학을 모아 보세요.",
+              "このブラウザで保存した大学の一覧です。",
+            )
+          : t(
+              "대학별 편차치와 외국인 유학생 입시 정보를 한눈에 비교하세요.",
+              "大学別の偏差値と外国人留学生の入試情報をまとめて比較。",
+            );
   return (
     '<div class="wrap"><section class="hero"><div class="eyebrow"><i></i>' +
     (e ? t("연도별", "年度別") : t("2027학년도", "2027年度")) +
@@ -284,7 +312,12 @@ function hero() {
     '" placeholder="' +
     (e
       ? t("대학, 학부, EJU 또는 JLPT 검색", "大学名・学部・EJU・JLPTで検索")
-      : t("대학명, 학부명, 지역을 검색하세요", "大学名・学部・地域から検索")) +
+      : major
+        ? t("학과 또는 대학명과 학과를 입력하세요", "学科名・大学名で検索")
+        : t(
+            "대학명, 학과명, 지역을 검색하세요",
+            "大学名・学科・地域から検索",
+          )) +
     '" value="' +
     h(s.q) +
     '"><button data-act="go">' +
@@ -344,11 +377,13 @@ function filters() {
               y.startsWith("survey-") ? y.slice(7) + t("년 조사", "年調査") : y,
             ]),
         )
-      : select("sort", t("최고 편차치순", "最高偏差値順"), [
-          ["lo", t("최저 편차치순", "下限値順")],
-          ["avg", t("평균 편차치순", "平均値順")],
-          ["name", t("이름순", "大学名順")],
-        ])) +
+      : s.tab === "major"
+        ? majorFilters()
+        : select("sort", t("최고 편차치순", "最高偏差値順"), [
+            ["lo", t("최저 편차치순", "下限値順")],
+            ["avg", t("평균 편차치순", "平均値順")],
+            ["name", t("이름순", "大学名順")],
+          ])) +
     "</div></div>"
   );
 }
@@ -405,7 +440,7 @@ function base(u, admission) {
     "</em></span></button>"
   );
 }
-function row(u) {
+function row(u, items) {
   const c = u.cuts,
     good = c.some((x) => x.kind === "admitted_min"),
     flag = c.some((x) => x.kind !== "no_fixed_cutoff");
@@ -453,6 +488,7 @@ function row(u) {
         "</button>"
       : '<span class="nodata">' + t("미확인", "未確認") + "</span>") +
     actions(u) +
+    (items?.length ? unitHint(u, items) : "") +
     "</div>"
   );
 }
@@ -483,12 +519,7 @@ function cutRow([u, c]) {
   return '<div class="cutline">' + base(u, c) + cut(c) + actions(u) + "</div>";
 }
 const tokens = (q) => q.trim().split(/\s+/).map(clean);
-function match(u, q) {
-  return (
-    !q || u._q.includes(q) || tokens(s.q).every((token) => u._q.includes(token))
-  );
-}
-function find() {
+function find(hits) {
   const q = clean(s.q),
     e = s.tab === "eju";
   const schools = db.filter(
@@ -497,6 +528,16 @@ function find() {
       (!s.pref || u.pref === s.pref) &&
       (s.tab !== "saved" || fav.has(u.id)),
   );
+  if (s.tab === "major") return unitsFor(schools);
+  const query = unitQuery(s.q);
+  if (q && (s.tab === "rank" || s.tab === "saved")) {
+    for (const u of schools) {
+      if (query.some((words) => words.every((w) => schoolMatches(u, w))))
+        continue;
+      const found = u.units.filter((p) => unitMatches(u, p, query));
+      if (found.length) hits.set(u.id, found);
+    }
+  }
   if (e) {
     const a = schools.flatMap((u) =>
       u.cuts
@@ -520,7 +561,11 @@ function find() {
         b[1].year - a[1].year,
     );
   }
-  const a = schools.filter((u) => match(u, q));
+  const a = schools.filter((u) => {
+    if (!q) return true;
+    if (hits.has(u.id)) return true;
+    return query.some((words) => words.every((word) => schoolMatches(u, word)));
+  });
   if (["lo", "avg"].includes(s.sort))
     a.sort((a, b) => (b[s.sort] || 0) - (a[s.sort] || 0));
   if (s.sort === "name") a.sort((a, b) => name(a).localeCompare(name(b), lang));
@@ -558,9 +603,13 @@ function pagination(n) {
   );
 }
 function compare() {
-  const q = clean(s.q),
+  const query = unitQuery(s.q),
     chosen = Array.from(comp, (id) => map.get(id));
-  let sel = db.filter((u) => !comp.has(u.id) && match(u, q)).slice(0, 6);
+  let sel = db
+    .filter(
+      (u) => !comp.has(u.id) && u.units.some((p) => unitMatches(u, p, query)),
+    )
+    .slice(0, 6);
   let options =
     comp.size < 3
       ? "<h3>" +
@@ -608,7 +657,12 @@ function compare() {
           t("평균 편차치", "平均偏差値") +
           "</dt><dd>" +
           (u.avg?.toFixed(2) ?? "–") +
-          '</dd></dl><button class="view" data-cuts="' +
+          '</dd></dl><button class="view" data-open="' +
+          u.id +
+          '" data-unit="">' +
+          t("학과별 편차치", "学科別偏差値") +
+          icon("right", 14) +
+          '</button> <button class="view" data-cuts="' +
           u.id +
           '">' +
           label("eju") +
@@ -630,27 +684,43 @@ function results() {
     $("#results").innerHTML = compare();
     return;
   }
-  const e = s.tab === "eju",
-    a = find(),
+  const major = s.tab === "major",
+    hits = new Map(),
+    e = s.tab === "eju",
+    a = find(hits),
     n = a.length;
   s.page = Math.min(Math.max(1, Math.ceil(n / 20)), s.page);
   const subset = a.slice((s.page - 1) * 20, s.page * 20);
-  const desc = e
-    ? t(
-        "합격자 최저점은 지난 입시 결과예요. 출원 자격과 선발 기준은 따로 표시해요.",
-        "最低点は過年度の結果です。出願資格・選考基準とは異なります。",
+  const desc = major
+    ? (s.q && unitQuery(s.q).some((words) => words.some((w) => related.has(w)))
+        ? t("관련 전공을 포함했어요. ", "関連する学科を含みます。 ")
+        : "") +
+      t(
+        "학과별 예상 편차치는 전형별 수치와 다를 수 있어요. BF는 기준선 미산정입니다.",
+        "学部学科ランクは方式別ランクと異なる場合があります。BFはボーダー未設定です。",
       )
-    : t(
-        "전국 순위는 필터를 적용해도 유지돼요.",
-        "絞り込み後も全国順位を表示します。",
-      );
-  const title = e ? t("유학생 전형", "留学生入試") : t("대학 목록", "大学一覧");
-  const nRanked = e
-    ? new Set(a.map(([u]) => u.id)).size
-    : a.filter((u) => u.rank != null).length;
-  const detailCount = e
-    ? t(nRanked + "개 대학", nRanked + "校")
-    : t("순위 산정 " + nRanked + "개교", "順位あり " + nRanked + "校");
+    : e
+      ? t(
+          "합격자 최저점은 지난 입시 결과예요. 출원 자격과 선발 기준은 따로 표시해요.",
+          "最低点は過年度の結果です。出願資格・選考基準とは異なります。",
+        )
+      : t(
+          "전국 순위는 필터를 적용해도 유지돼요.",
+          "絞り込み後も全国順位を表示します。",
+        );
+  const title = major
+    ? t("모집단위", "募集単位")
+    : e
+      ? t("유학생 전형", "留学生入試")
+      : t("대학 목록", "大学一覧");
+  const nRanked =
+    e || major
+      ? new Set(a.map(([u]) => u.id)).size
+      : a.filter((u) => u.rank != null).length;
+  const detailCount =
+    e || major
+      ? t(nRanked + "개 대학", nRanked + "校")
+      : t("순위 산정 " + nRanked + "개교", "順位あり " + nRanked + "校");
   const head =
     '<div class="line headings"><span>' +
     t("전국 순위", "全国順位") +
@@ -667,15 +737,19 @@ function results() {
     "</span><span>" +
     t("관심 · 비교", "保存・比較") +
     "</span></div>";
-  const reset = s.q || s.kind || s.type || s.year || s.sort || s.pref;
+  const reset = s.band || s.q || s.kind || s.type || s.year || s.sort || s.pref;
   $("#results").innerHTML =
     filters() +
+    (major && !s.q ? quickSubjects() : "") +
+    (hits.size && s.tab === "rank" ? unitSummary(hits) : "") +
     '<div class="resultbar"><div><b>' +
     title +
     "</b><strong>" +
     count(n) +
     "</strong>" +
-    (!reset && n ? '<small class="stats">' + detailCount + "</small>" : "") +
+    ((major || !reset) && n
+      ? '<small class="stats">' + detailCount + "</small>"
+      : "") +
     (reset
       ? '<button class="reset" data-act="reset">' +
         icon("reset", 14) +
@@ -686,11 +760,13 @@ function results() {
     icon("info", 15) +
     t("산정 기준 및 출처", "算出方法・出典") +
     "</button></div>" +
-    (e ? '<p class="note">' + desc + "</p>" : "") +
+    (e || major ? '<p class="note list-note">' + desc + "</p>" : "") +
     (n
       ? '<section class="table">' +
-        (e ? "" : head) +
-        subset.map(e ? cutRow : row).join("") +
+        (major ? unitHead() : e ? "" : head) +
+        subset
+          .map(major ? unitRow : e ? cutRow : (u) => row(u, hits.get(u.id)))
+          .join("") +
         "</section>" +
         pagination(n)
       : '<div class="empty">' +
@@ -703,11 +779,12 @@ function results() {
               "조건에 맞는 결과가 없어요.",
               "条件に一致する結果がありません。",
             )) +
-        '<button data-nav="rank">' +
-        label("rank") +
+        (major
+          ? '<button data-act="reset">' + t("검색 초기화", "条件をリセット")
+          : '<button data-nav="rank">' + label("rank")) +
         icon("arrow") +
         "</button></div>") +
-    (e ? "" : '<p class="center note">' + desc + "</p>");
+    (e || major ? "" : '<p class="center note">' + desc + "</p>");
 }
 const dlg = $("#modal");
 const helps = () =>
@@ -726,6 +803,14 @@ const helps = () =>
     "数値がある募集単位の最小値と最大値を表示。全国順位は最大値の降順で、同点は同順位とし、下限値が高い大学から表示します。平均は募集人員による重み付けのない単純平均です。ボーダーフリー（BF）は集計と順位から除外します。",
   ) +
   "</p>" +
+  "<h3>" +
+  label("major") +
+  "</h3><p>" +
+  t(
+    "학과와 세부 전공은 원자료에 나온 약칭을 사용해요. 학과명이 없으면 학부나 계열로 표시해요. 학부·학과별 예상 편차치는 전형별 편차치, 실제 합격 최저점, 유학생 전형 점수와 달라요. 한국어 번역명과 관련 검색어를 함께 사용해요. 예를 들어 컴공을 검색하면 정보공학과 컴퓨터과학 등도 나와요. 정확한 명칭은 일본어 표기와 각 행의 원문을 확인하세요.",
+    "学部学科ランクの募集単位を掲載しています。学科名がない場合は学部・類の名称を表示します。方式別ランク・合格者最低点・留学生選抜の基準とは異なります。韓国語訳と関連語も検索対象です。正式な名称は各行の出典をご確認ください。",
+  ) +
+  "</p>" +
   link("https://www.keinet.ne.jp/exam/ranking/", "河合塾 Kei-Net") +
   "<h3>" +
   label("eju") +
@@ -738,7 +823,7 @@ const helps = () =>
   t("대학 정보와 로고", "大学情報・ロゴ") +
   "</h3><p>" +
   t(
-    "문부과학성 학교 코드(2026년 5월 잠정판)의 설립 유형과 본부 소재지를 기준으로 했어요. 2027년 신설·변경 예정 교명이 포함돼요. 한국어 교명과 학부명은 검색용 번역이에요. 영문명은 문부과학성 영문 대학 목록을 참고했어요. 대학 식별용 로고와 공식 사이트 아이콘의 출처는 대학 상세에서 확인할 수 있어요. 각 로고의 권리는 해당 권리자에게 있어요.",
+    "문부과학성 학교 코드(2026년 5월 잠정판)의 설립 유형과 본부 소재지를 기준으로 했어요. 2027년 신설·변경 예정 교명이 포함돼요. 한국어 교명과 학부·학과명은 검색용 번역이에요. 영문명은 문부과학성 영문 대학 목록을 참고했어요. 대학 식별용 로고와 공식 사이트 아이콘의 출처는 대학 상세에서 확인할 수 있어요. 각 로고의 권리는 해당 권리자에게 있어요.",
     "文科省学校コード（2026年5月暫定版）の設置区分と本部所在地に準拠。新設・改称予定の名称を含みます。韓国語名は検索用の訳です。大学の識別に使用しているロゴや大学サイトのアイコンの出典は各大学の詳細に表示しています。各ロゴの権利はそれぞれの権利者に帰属します。",
   ) +
   "</p>" +
@@ -779,6 +864,7 @@ function cutList(u) {
 }
 function detail(u) {
   const p = u.logo,
+    major = s.panel === "major",
     c = s.panel === "cuts";
   return (
     '<div class="intro">' +
@@ -796,9 +882,13 @@ function detail(u) {
     "</div></div>" +
     markSource(p) +
     '<div class="switch"><button class="' +
-    (!c ? "on" : "") +
+    (!c && !major ? "on" : "") +
     '" data-panel="score">' +
     t("편차치", "偏差値") +
+    '</button><button data-panel="major" class="' +
+    (major ? "on" : "") +
+    '">' +
+    t("학과별 편차치", "学科別偏差値") +
     '</button><button class="' +
     (c ? "on" : "") +
     '" data-panel="cuts">' +
@@ -806,61 +896,70 @@ function detail(u) {
     " " +
     u.cuts.length +
     "</button></div>" +
-    (c
-      ? '<p class="note">' +
-        t(
-          "연도와 배점을 확인하세요. 출원 자격은 합격을 보장하지 않아요.",
-          "年度・配点をご確認ください。出願条件は合格を保証するものではありません。",
-        ) +
-        "</p>" +
-        (u.cuts.length
-          ? cutList(u)
-          : "<p>" +
-            t(
-              "이 대학의 유학생 전형을 아직 확인하지 못했어요. 대학이 기준을 공개하지 않았다는 뜻은 아니에요.",
-              "この大学の留学生選抜は現在未確認です。非公開とは限りません。",
-            ) +
-            "</p>")
-      : '<div class="facts"><div>' +
-        t("전국 순위", "全国順位") +
-        "<b>" +
-        (u.rank ? u.rank + t("위", "位") : "–") +
-        "</b></div><div>" +
-        t("편차치 범위", "偏差値帯") +
-        "<b>" +
-        band(u) +
-        "</b></div><div>" +
-        t("단순 평균", "単純平均") +
-        "<b>" +
-        (u.avg?.toFixed(2) || "–") +
-        "</b></div></div><p>" +
-        t(
-          "2027학년도 예상 편차치 기준으로 산정했어요. 수치가 있는 모집단위 " +
-            u.count +
-            "개를 계산에 반영했고, BF " +
-            u.bf +
-            "개는 제외했어요.",
-          "2027年度入試の予想偏差値です。数値のある募集単位は" +
-            u.count +
-            "件。BF " +
-            u.bf +
-            "件を集計から除外。",
-        ) +
-        "</p>" +
-        link(
-          u.source,
-          "河合塾 Kei-Net 2027 · " + t("모집단위별 원자료", "学部学科ランク"),
-        ) +
-        "<h3>" +
-        t("수록 학부 및 모집단위", "掲載学部・募集単位") +
-        '</h3><div class="tags">' +
-        u.faculties
-          .map(
-            ([ja, ko]) =>
-              '<span title="' + h(ja) + '">' + h(t(ko, ja)) + "</span>",
-          )
-          .join("") +
-        "</div>")
+    (major
+      ? unitPanel(u)
+      : c
+        ? '<p class="note">' +
+          t(
+            "연도와 배점을 확인하세요. 출원 자격은 합격을 보장하지 않아요.",
+            "年度・配点をご確認ください。出願条件は合格を保証するものではありません。",
+          ) +
+          "</p>" +
+          (u.cuts.length
+            ? cutList(u)
+            : "<p>" +
+              t(
+                "이 대학의 유학생 전형을 아직 확인하지 못했어요. 대학이 기준을 공개하지 않았다는 뜻은 아니에요.",
+                "この大学の留学生選抜は現在未確認です。非公開とは限りません。",
+              ) +
+              "</p>")
+        : '<div class="facts"><div>' +
+          t("전국 순위", "全国順位") +
+          "<b>" +
+          (u.rank ? u.rank + t("위", "位") : "–") +
+          "</b></div><div>" +
+          t("편차치 범위", "偏差値帯") +
+          "<b>" +
+          band(u) +
+          "</b></div><div>" +
+          t("단순 평균", "単純平均") +
+          "<b>" +
+          (u.avg?.toFixed(2) || "–") +
+          '</b></div></div><button class="unit-link" data-panel="major">' +
+          icon("book", 17) +
+          t("학과별 편차치 보기", "学科別偏差値を見る") +
+          " <b>" +
+          u.units.length +
+          "</b>" +
+          icon("right", 16) +
+          "</button><p>" +
+          t(
+            "2027학년도 예상 편차치 기준으로 산정했어요. 수치가 있는 모집단위 " +
+              u.count +
+              "개를 계산에 반영했고, BF " +
+              u.bf +
+              "개는 제외했어요.",
+            "2027年度入試の予想偏差値です。数値のある募集単位は" +
+              u.count +
+              "件。BF " +
+              u.bf +
+              "件を集計から除外。",
+          ) +
+          "</p>" +
+          link(
+            u.source,
+            "河合塾 Kei-Net 2027 · " + t("모집단위별 원자료", "学部学科ランク"),
+          ) +
+          "<h3>" +
+          t("수록 학부 및 모집단위", "掲載学部・募集単位") +
+          '</h3><div class="tags">' +
+          u.faculties
+            .map(
+              ([ja, ko]) =>
+                '<span title="' + h(ja) + '">' + h(t(ko, ja)) + "</span>",
+            )
+            .join("") +
+          "</div>")
   );
 }
 function modal() {
@@ -889,12 +988,14 @@ function render() {
   results();
   modal();
 }
-function go(tab) {
+function go(tab, query = "", keep = false) {
   s = {
     tab,
-    q: "",
-    type: "",
-    pref: "",
+    q: query,
+    type: keep ? s.type : "",
+    pref: keep ? s.pref : "",
+    band: "",
+    unit: "",
     year: "",
     sort: "",
     kind: "",
@@ -907,13 +1008,18 @@ function go(tab) {
   scrollTo(0, 0);
 }
 function close() {
-  s.selected = s.detailKind = s.id = s.panel = "";
+  s.unit = s.selected = s.detailKind = s.id = s.panel = "";
   update();
   modal();
 }
 function refresh() {
   let y = dlg.scrollTop;
+  const query = $("#unit-query")?.value;
   render();
+  if (query && $("#unit-query")) {
+    $("#unit-query").value = query;
+    $("#unit-list").innerHTML = unitList(map.get(s.id), query);
+  }
   dlg.scrollTop = y;
   update();
 }
@@ -928,6 +1034,16 @@ document.addEventListener("click", (ev) => {
   const el = ev.target.closest("button");
   if (!el) return;
   const d = el.dataset;
+  if ((d.nav === "major" && s.tab === "rank") || d.act === "majors")
+    return go("major", s.q, true);
+  if (d.subject) {
+    s.q = d.subject;
+    s.page = 1;
+    $("#query").value = s.q;
+    results();
+    update(true);
+    return;
+  }
   if (d.nav) return go(d.nav);
   if (d.act === "lang") {
     lang = t("ja", "ko");
@@ -951,7 +1067,8 @@ document.addEventListener("click", (ev) => {
     s.selected = d.entry ?? "";
     s.detailKind = s.tab === "eju" ? s.kind : "";
     s.id = d.open || d.cuts || "help";
-    s.panel = d.cuts || s.tab === "eju" ? "cuts" : "";
+    s.unit = d.unit ?? "";
+    s.panel = "unit" in d ? "major" : d.cuts || s.tab === "eju" ? "cuts" : "";
     update(true);
     modal();
     return;
@@ -1019,6 +1136,10 @@ document.addEventListener("click", (ev) => {
   }
 });
 document.addEventListener("input", (e) => {
+  if (e.target.id === "unit-query") {
+    $("#unit-list").innerHTML = unitList(map.get(s.id), e.target.value);
+    return;
+  }
   if (e.target.id === "query") {
     s.q = e.target.value;
     s.page = 1;
@@ -1054,7 +1175,10 @@ async function init() {
   map = new Map(db.map((u) => [u.id, u]));
   for (const set of [fav, comp])
     for (const id of set) if (!map.has(id)) set.delete(id);
+  for (const [words, pattern] of majorSynonyms)
+    for (const word of words) related.set(clean(word), pattern);
   for (const u of db) {
+    indexUnits(u);
     const alias =
       {
         東京大学: "東大 동경대 도쿄대 토쿄대 UTokyo",
@@ -1068,17 +1192,18 @@ async function init() {
         東京科学大学:
           "도쿄공업대 도쿄의과치과대 東京工業大学 東京医科歯科大学 Science Tokyo",
       }[u.ja] || "";
+    indexSchoolTerms(u, alias);
     u._name = clean(
       [
         u.ko,
         u.ja,
+        u.ko.replace(/대학$/, "대"),
         u.en || "",
         alias,
         u.pref,
         prefKo[prefJa.indexOf(u.pref)],
       ].join("|"),
     );
-    u._q = u._name + "|" + clean(u.faculties.flat().join("|"));
   }
   s = state();
   render();

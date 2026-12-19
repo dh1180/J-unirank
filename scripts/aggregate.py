@@ -29,30 +29,44 @@ def save(name, rows):
 def aggregate(folder):
     names = read("names.json")
     translation = read("faculties.json")
+    majors = read("majors.json")
+    units = {}
     parsed = defaultdict(list)
     for series in "ks":
         for area in range(1, 8):
             filename = f"g_dai_{series}0{area}.pdf"
             with fitz.open(folder / filename) as doc:
                 for page in doc:
-                    for _, uni, faculty, value in extract_page(page):
-                        parsed[uni].append((faculty, value, filename, page.number + 1))
+                    for _, uni, faculty, major, value in extract_page(page):
+                        parsed[uni].append(
+                            (faculty, value, filename, page.number + 1, major)
+                        )
     if set(parsed) != set(names):
         raise ValueError(
             "Changed school coverage. Reconcile names and school IDs first."
         )
     results = []
     for uni, entries in sorted(parsed.items()):
-        scores = [v for _, v, _, _ in entries if v is not None]
+        scores = [v for _, v, *_ in entries if v is not None]
         lo = min(scores, default=None)
         hi = max(scores, default=None)
-        field = list(dict.fromkeys(f for f, _, _, _ in entries))
+        field = list(dict.fromkeys(f for f, *_ in entries))
         if any(f not in translation for f in field):
             raise ValueError("Missing faculty translation: " + uni)
-        _, _, fn, page = entries[0]
+        _, _, fn, page, _ = entries[0]
+        school = hashlib.sha256(uni.encode()).hexdigest()[:10]
+        if len({(f, m) for f, _, _, _, m in entries}) != len(entries):
+            raise ValueError("Duplicate recruitment unit: " + uni)
+        units[school] = []
+        for faculty, value, source, p, major in entries:
+            if source != fn:
+                raise ValueError("Multiple source documents: " + uni)
+            if major and major not in majors:
+                raise ValueError("Missing major translation: " + major)
+            units[school].append([faculty, major, value, p])
         results.append(
             dict(
-                id=hashlib.sha256(uni.encode()).hexdigest()[:10],
+                id=school,
                 ja=uni,
                 **names[uni],
                 lo=lo,
@@ -65,6 +79,17 @@ def aggregate(folder):
             )
         )
     save("schools.json", results)
+    # One line per school. The page may change halfway through a school.
+    with (DATA / "units.json").open("w", encoding="utf8") as stream:
+        stream.write("{\n")
+        stream.write(
+            ",\n".join(
+                f' "{key}": '
+                + json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+                for key, rows in sorted(units.items())
+            )
+        )
+        stream.write("\n}\n")
 
 
 if __name__ == "__main__":
