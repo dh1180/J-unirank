@@ -1,0 +1,51 @@
+"""Build a portable bilingual demo. No backend required to view the snapshot."""
+
+import json
+import sys
+from base64 import b64encode
+from pathlib import Path
+
+from ranking import ROOT, encode, prepare
+
+static = ROOT / "static"
+
+
+def load(name):
+    return (static / name).read_text("utf8")
+
+
+def svg(name):
+    return (
+        "data:image/svg+xml;base64," + b64encode((static / name).read_bytes()).decode()
+    )
+
+
+def safe(value):
+    return encode(value).decode().replace("<", "\\u003c")
+
+
+_, rows = prepare()
+thumbs = {}
+for file in (ROOT / "data" / "thumbs").glob("*.json"):
+    for key, img in json.loads(file.read_bytes()).items():
+        thumbs[key] = "data:image/webp;base64," + img
+html = load("index.html").replace(
+    '<link rel="stylesheet" href="app.css">', "<style>" + load("app.css") + "</style>"
+)
+js = load("app.js").replace("mark.svg", svg("mark.svg"))
+html = html.replace("mark.svg", svg("mark.svg")).replace(
+    "landscape.svg", svg("landscape.svg")
+)
+html = html.replace(
+    '<script src="app.js"></script>',
+    "<script>window.catalog="
+    + safe(rows)
+    + ";window.thumbs="
+    + safe(thumbs)
+    + ";</script><script>"
+    + js
+    + "</script>",
+)
+Path(sys.argv[1] if len(sys.argv) > 1 else "J-unirank.html").write_text(
+    html, encoding="utf8"
+)

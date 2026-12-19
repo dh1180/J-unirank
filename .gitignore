@@ -5,3 +5,10 @@ __pycache__/
 .cache/
 .DS_Store
 *.log
+
+.ruff_cache/
+.pytest_cache/
+static/photos/
+local-photos.json
+photo-candidates.json
+J-unirank.html

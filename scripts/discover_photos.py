@@ -63,6 +63,8 @@ def candidate(info):
     fields = {k: text(v) for k, v in info.get("extmetadata", {}).items()}
     author = fields.get("Attribution") or fields.get("Artist")
     license_name = fields.get("LicenseShortName", "")
+    if author and author.lower() in {"own work", "myself", "unknown"}:
+        return None
     if not author or not re.fullmatch(
         r"CC BY(?:-SA)? [234]\.\d|CC0|Public domain", license_name
     ):
