@@ -90,12 +90,20 @@ def prepare(build_spark=False):
             expected = batch["ranks"]
     logos = read("logos.json")
     admissions = read("admissions.json")
+    for file in sorted((DATA / "admissions").glob("*.json")):
+        admissions.extend(json.loads(file.read_bytes()))
+    groups = read("groups.json")
     majors = read("majors.json")
     indexes = {
         r["id"]: dict(r, rank=expected[r["id"]], logo=logos.get(r["ja"]), cuts=[])
         for r in rows
     }
     for school, row in indexes.items():
+        row["groups"] = [
+            {k: v for k, v in g.items() if k != "members"} | {"order": i}
+            for i, g in enumerate(groups)
+            if row["ja"] in g["members"]
+        ]
         faculties = dict(row["faculties"])
         row["units"] = [
             {
@@ -110,7 +118,12 @@ def prepare(build_spark=False):
         ]
         if len(row["units"]) != row["count"] + row["bf"]:
             raise ValueError("Incomplete recruitment units: " + school)
+    seen = set()
     for entry in admissions:
+        key = (entry["school"], entry["year"], entry["kind"], entry["facultyJa"])
+        if key in seen or ("rules" in entry and entry["kind"] != "eligibility"):
+            raise ValueError(f"Invalid or duplicate admissions entry: {key}")
+        seen.add(key)
         indexes[entry["school"]]["cuts"].append(entry)
     return engine, sorted(indexes.values(), key=rank_order)
 

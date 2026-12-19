@@ -117,9 +117,9 @@ class DataTests(unittest.TestCase):
         self.assertTrue(any(r["bf"] and r["avg"] for r in self.rows))
 
     def test_intl_coverage(self):
-        entries = read("admissions.json")
-        self.assertEqual(len({c["school"] for c in entries}), 73)
-        self.assertEqual(len(entries), 269)
+        entries = [c for u in self.rows for c in u["cuts"]]
+        self.assertEqual(len({c["school"] for c in entries}), 508)
+        self.assertEqual(len(entries), 2555)
         self.assertEqual(
             len({(c["school"], c["year"], c["facultyJa"], c["kind"]) for c in entries}),
             len(entries),
@@ -148,6 +148,9 @@ class DataTests(unittest.TestCase):
                     "screening",
                     "guideline",
                     "no_fixed_cutoff",
+                    "exam",
+                    "prearrival",
+                    "usage",
                 ),
             )
             self.assertEqual(urlsplit(c["source"]).scheme, "https")
@@ -166,6 +169,88 @@ class DataTests(unittest.TestCase):
                 for c in hit["cuts"]
             )
         )
+
+    def test_groups_and_exams(self):
+        groups = read("groups.json")
+        self.assertEqual([len(g["members"]) for g in groups], [7, 2, 3, 6, 5, 4, 4, 4])
+        self.assertEqual(len({g["id"] for g in groups}), len(groups))
+        for g in groups:
+            members = [
+                r["ja"]
+                for r in self.rows
+                if any(item["id"] == g["id"] for item in r["groups"])
+            ]
+            self.assertCountEqual(members, g["members"])
+        entries = [c for u in self.rows for c in u["cuts"]]
+        exams = [c for c in entries if c.get("exams")]
+        self.assertEqual(len(exams), 911)
+        self.assertEqual(len({c["school"] for c in exams}), 169)
+        tags = {
+            "interview",
+            "noInterview",
+            "oral",
+            "written",
+            "none",
+            "noWritten",
+            "math",
+            "english",
+            "science",
+            "japanese",
+            "essay",
+            "practical",
+            "documents",
+        }
+        for c in exams:
+            selected = set(c["exams"])
+            self.assertTrue(selected <= tags)
+            self.assertEqual(len(selected), len(c["exams"]))
+            if "noInterview" in selected:
+                self.assertNotIn("interview", selected)
+            if "none" in selected:
+                self.assertTrue(selected <= {"none", "noWritten", "documents"})
+            if "noWritten" in selected:
+                self.assertFalse(
+                    selected
+                    & {"written", "math", "english", "science", "japanese", "essay"}
+                )
+        for kind, expected in (("usage", 1221), ("prearrival", 514)):
+            data = [c for c in entries if c["kind"] == kind]
+            self.assertEqual(len(data), expected)
+            self.assertTrue(all(c.get("survey") and not c.get("rules") for c in data))
+
+    def test_score_rules(self):
+        data = [c for u in self.rows for c in u["cuts"] if c.get("rules")]
+        latest = [c for c in data if c["year"] == 2027 and not c.get("survey")]
+        self.assertEqual(len(latest), 287)
+        self.assertEqual(len({c["school"] for c in latest}), 60)
+        limits = {
+            "jp": 400,
+            "writing": 50,
+            "math": 200,
+            "math1": 200,
+            "math2": 200,
+            "general": 200,
+            "science": 200,
+            "physics": 100,
+            "biology": 100,
+            "chemistry": 100,
+            "jlpt": 5,
+            "jlptN1": 180,
+            "jlptN2": 180,
+            "toefl": 120,
+            "toefl6": 6,
+            "ielts": 9,
+            "toeic": 990,
+            "jpt": 990,
+        }
+        for c in data:
+            self.assertEqual(c["kind"], "eligibility")
+            for clause in c["rules"]:
+                self.assertTrue(clause)
+                for minimum, *keys in clause:
+                    self.assertTrue(keys)
+                    self.assertEqual(len(keys), len(set(keys)))
+                    self.assertTrue(0 <= minimum <= sum(limits[k] for k in keys))
 
     def test_logo_sources(self):
         logos = read("logos.json")
@@ -211,6 +296,7 @@ class ApiTests(unittest.TestCase):
                 "/",
                 "/app.js",
                 "/majors.js",
+                "/planner.js",
                 "/landscape.svg",
                 "/app.css",
                 "/mark.svg",
@@ -221,6 +307,11 @@ class ApiTests(unittest.TestCase):
             stats = client.get("/api/health").json()
             self.assertEqual(stats["units"], sum(len(u["units"]) for u in schools))
             self.assertEqual(stats["scoredUnits"], 6018)
+            self.assertEqual(stats["admissions"], 2555)
+            self.assertEqual(stats["admissionSchools"], 508)
+            self.assertEqual(stats["scoreRules"], 302)
+            self.assertEqual(stats["examRecords"], 911)
+            self.assertEqual(stats["universityGroups"], 8)
             for u in schools[:3]:
                 self.assertEqual(client.get("/api/universities/" + u["id"]).json(), u)
                 self.assertEqual(

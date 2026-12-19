@@ -71,7 +71,7 @@ with sync_playwright() as ctx:
     assert get(".school .mark").first.inner_text() == "東京"
     for lang in ["ko", "ja"]:
         assert get("html").get_attribute("lang") == lang
-        for tab in ["rank", "major", "eju", "compare", "saved"]:
+        for tab in ["rank", "major", "eju", "score", "groups", "compare", "saved"]:
             get("nav [data-nav=" + tab + "]").click()
             for width in (320, 375, 430, 768, 940, 1280):
                 p.set_viewport_size({"width": width, "height": 906})
@@ -208,8 +208,130 @@ with sync_playwright() as ctx:
     p.keyboard.press("Escape")
     p.fill("#query", "xxx-no-match-xxx")
     assert get(".empty").is_visible()
+    # Different groups overlap, but filters never replace national ranks.
+    get(".language").click()
+    get("nav [data-nav=groups]").click()
+    assert get(".group-choices button").count() == 8
+    assert get(".rank").count() == 7
+    get("[data-group=gmarch]").first.click()
+    assert get(".rank").count() == 6
+    get("[data-group-tab=major]").click()
+    assert get("[data-filter=group]").input_value() == "gmarch"
+    assert get(".majorline .school").count()
+    get("nav [data-nav=rank]").click()
+    p.fill("#query", "MARCH")
+    assert get(".rank").count() == 5
+    p.fill("#query", "소케이")
+    assert get(".rank").all_inner_texts() == ["3", "5"]
+
+    get("nav [data-nav=eju]").click()
+    get("[data-exam=interview]").click()
+    get("[data-exam=essay]").click()
+    assert get(".cutline").count() > 0
+    for x in get(".cutline .exam-tags").all_inner_texts():
+        assert "면접" in x and "소논문" in x
+    get("[data-exam=none]").click()
+    p.reload()
+    get(".cutline").first.wait_for()
+    assert get("[data-exam=interview]").get_attribute("aria-pressed") == "false"
+    assert all("본고사 없음" in x for x in get(".exam-tags").all_inner_texts())
+    get('[data-exam=""]').click()
+    p.select_option("[data-filter=kind]", "usage")
+    assert get(".resultbar strong").inner_text() == "1,221"
+    assert "2026년 조사" in get("article").first.inner_text()
+    p.select_option("[data-filter=kind]", "prearrival")
+    assert get(".resultbar strong").inner_text() == "514"
+
+    get("nav [data-nav=score]").click()
+    submit = get("#score-form button[type=submit]")
+    submit.click()
+    assert get("#score-error").inner_text()
+    p.fill("#query", "히토츠바시")
+    p.fill("[name=jp]", "330")
+    p.fill("[name=math]", "180")
+    p.fill("[name=general]", "170")
+    p.fill("[name=writing]", "50")
+    submit.click()
+    assert get(".feedback.check").count() == 1
+    get("#score-form summary").click()
+    p.fill("[name=toefl]", "48")
+    submit.click()
+    assert get(".feedback.pass").count() == 1
+    assert "680 / 680" in get(".feedback").inner_text()
+    assert "330" not in p.url and "180" not in p.url
+    assert p.evaluate('Object.keys(localStorage).every(k=>!k.includes("score"))')
+    get("[data-history]").click()
+    assert "합격자 최저점" in get("#modal article").first.inner_text()
+    p.keyboard.press("Escape")
+    p.fill("[name=general]", "169")
+    assert not get(".feedback").count()
+    submit.click()
+    assert "1점 부족" in get(".feedback.short").inner_text()
+    p.fill("[name=general]", "170")
+    p.select_option("[name=scale]", "6")
+    p.fill("[name=toefl6]", "2.5")
+    submit.click()
+    assert "0.5점 부족" in get(".feedback.short").inner_text()
+    p.fill("[name=toefl6]", "3")
+    submit.click()
+    assert get(".feedback.pass").count() == 1
+    get("[data-status=pass]").click()
+    get(".language").click()
+    assert "得点基準" in get(".feedback.pass").inner_text()
+    get(".language").click()
+    get("[data-exam-school]").click()
+    assert "一橋大学" in get(".cutline .school").first.text_content()
+    assert "히토쓰바시대학" in get(".cutline .school").first.inner_text()
+    assert get(".cutline .exam-tags").first.is_visible()
+    get("[data-exam=noInterview]").click()
+    assert "면접 없음" in get(".cutline .exam-tags").first.inner_text()
+    p.go_back()
+    get("#score-form").wait_for()
+    assert get(".feedback.pass").count() == 1
+    get("[data-act=clear-score]").click()
+    assert get("[name=jp]").input_value() == ""
+    p.fill("#query", "京都大学")
+    p.select_option("[name=course]", "2")
+    p.select_option("[name=track]", "science")
+    for field, value in {
+        "jp": 300,
+        "math": 160,
+        "physics": 100,
+        "chemistry": 90,
+    }.items():
+        p.fill("[name=" + field + "]", str(value))
+    submit.click()
+    assert get(".feedback.pass").count() >= 1
+    p.fill("[name=biology]", "90")
+    submit.click()
+    assert "2과목" in get("#score-error").inner_text()
+    p.reload()
+    get("#score-form").wait_for()
+    assert get("[name=jp]").input_value() == ""
+    assert not get(".feedback").count()
+    # A missing/ambiguous option, survey or historical cutoff must never pass.
+    assert (
+        p.evaluate("""()=>{
+        const match=(rules, values, opts={})=>evaluateScores(
+            {kind:'eligibility',rules,...opts},normalizeScores(values)).status;
+        const alt=[[[250,'jp'],[4,'jlpt']]];
+        const results=[
+            match(alt,{jp:100}),
+            match(alt,{jp:100,jlpt:4}),
+            match(alt,{jp:100,jlpt:3}),
+            match(alt,{jp:300},{partial:true}),
+            match(alt,{jp:300},{kind:'admitted_min'}),
+            match(alt,{jp:300},{survey:true}),
+            match([[[300,'jp','writing']]],{jp:280,writing:20}),
+            match([[[260,'science','math2']]],{physics:55,biology:65,math:140,course:'2'}),
+            match([[[260,'science','math2']]],{physics:55,biology:65,math:140,course:'1'}),
+        ];
+        return results.join(',');
+    }""")
+        == "check,pass,short,check,check,check,pass,pass,check"
+    )
     assert not errors, errors
     print(
-        "PASS: mean ranks, tie order, filters, detail/compare, Korean/Japanese, 6 widths, bilingual major search, source pages, logos, pagination, filters, favorites, compare, admission detail"
+        "PASS: mean ranks, tie order, filters, detail/compare, Korean/Japanese, 6 widths, bilingual major search, source pages, logos, pagination, filters, favorites, compare, admission detail, score rules, exam combinations, survey dates, university groups"
     )
     b.close()
