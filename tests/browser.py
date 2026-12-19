@@ -19,6 +19,17 @@ with sync_playwright() as ctx:
     assert get(".rank").count() == 20
     assert get(".rank").all_inner_texts()[:3] == ["1", "1", "3"]
     p.wait_for_function('document.querySelector(".school img")?.naturalWidth>0')
+    mark = get(".school .mark img").first
+    assert mark.evaluate("e => getComputedStyle(e).objectFit") == "contain"
+    first = mark.get_attribute("src")
+    assert first.startswith(("api/logos/", "data:image/webp;base64,"))
+    get(".school").first.click()
+    assert get("#modal .main-mark img").get_attribute("src") == first
+    assert get("#modal .credit a").first.is_visible()
+    p.keyboard.press("Escape")
+    # Simulate a missing logo. A school label should remain in its place.
+    mark.evaluate("e => e.dispatchEvent(new Event('error'))")
+    assert get(".school .mark").first.inner_text() == "東京"
     for lang in ["ko", "ja"]:
         assert get("html").get_attribute("lang") == lang
         for tab in ["rank", "eju", "compare", "saved"]:
@@ -53,12 +64,14 @@ with sync_playwright() as ctx:
         get(".line .add").nth(i).click()
     get("nav [data-nav=compare]").click()
     assert get(".comp").count() == 3
+    assert get(".comp .mark img").count() == 3
     get(".comp [data-comp]").first.click()
     assert get(".comp").count() == 2
     get("nav [data-nav=eju]").click()
     p.fill("#query", "히토츠바시 경제")
     p.select_option("[data-filter=kind]", "admitted_min")
     p.select_option("[data-filter=year]", "2026")
+    assert get(".cutline .mark img").first.is_visible()
     assert "711" in get(".cutline article").first.inner_text()
     get(".school").first.click()
     get("[data-kind=eligibility]").click()
@@ -86,6 +99,6 @@ with sync_playwright() as ctx:
     assert get(".empty").is_visible()
     assert not errors, errors
     print(
-        "PASS: Korean/Japanese, 6 widths, images, pagination, filters, favorites, compare, admission detail"
+        "PASS: Korean/Japanese, 6 widths, logos, pagination, filters, favorites, compare, admission detail"
     )
     b.close()

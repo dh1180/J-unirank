@@ -406,33 +406,30 @@ article + article {
   min-width: 0;
   padding: 11px 0;
 }
-.pic {
-  position: relative;
-  background: #eff1f4;
-  overflow: hidden;
+.mark {
   flex: none;
-  width: 83px;
-  height: 58px;
-  border-radius: 9px;
+  width: 56px;
+  aspect-ratio: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  background: #fff;
   display: grid;
   place-items: center;
-  font-size: 20px;
-  font-weight: bold;
-  color: #75879b;
+  font-size: 16px;
+  font-weight: 700;
+  color: #526781;
+  border-radius: 8px;
 }
-.pic img {
-  position: absolute;
+.mark:not(:has(img)) {
+  background: #f1f4f9;
+}
+.mark img {
+  display: block;
   width: 100%;
   height: 100%;
-  inset: 0;
-  object-fit: cover;
-}
-.pic:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid #1b243c12;
-  border-radius: inherit;
+  padding: 4px;
+  object-fit: contain;
+  min-width: 0;
+  min-height: 0;
 }
 .school strong {
   font-size: 17px;
@@ -649,10 +646,12 @@ dialog::backdrop {
   margin-top: 10px;
   justify-content: flex-start;
 }
-.wide {
-  width: 44%;
-  height: 155px;
-  border-radius: 11px;
+.main-mark {
+  width: 114px;
+  font-size: 28px;
+}
+.main-mark img {
+  padding: 6px;
 }
 .credit {
   margin: 8px 0 16px;
@@ -819,9 +818,8 @@ article a {
     grid-template-columns: 0.48fr 2.4fr 1.35fr 1.4fr 1.1fr 1.1fr;
     gap: 10px;
   }
-  .pic:not(.wide) {
-    width: 68px;
-    height: 52px;
+  .mark:not(.main-mark) {
+    width: 50px;
   }
   .school {
     gap: 11px;
@@ -1059,10 +1057,8 @@ article a {
   .line .school {
     grid-area: 1/2;
   }
-  .pic:not(.wide) {
-    width: 55px;
-    height: 45px;
-    border-radius: 7px;
+  .mark:not(.main-mark) {
+    width: 43px;
   }
   .line .acts {
     grid-area: 2/3;
@@ -1131,9 +1127,9 @@ article a {
   .intro {
     gap: 14px;
   }
-  .wide {
-    height: 115px;
-    width: 42%;
+  .main-mark {
+    width: 82px;
+    font-size: 21px;
   }
   .intro h2 {
     font-size: 19px;
@@ -1180,9 +1176,9 @@ article a {
   .school strong {
     font-size: 14px;
   }
-  .pic:not(.wide) {
-    width: 44px;
-    height: 43px;
+  .mark:not(.main-mark) {
+    width: 37px;
+    font-size: 14px;
   }
   .meter {
     width: 75px;

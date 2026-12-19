@@ -1,0 +1,4062 @@
+{
+ "東京大学": {
+  "source": "https://www.u-tokyo.ac.jp/ja/",
+  "url": "https://www.u-tokyo.ac.jp/content/400132625.png",
+  "type": "official"
+ },
+ "慶應義塾大学": {
+  "source": "https://www.keio.ac.jp/ja/",
+  "url": "https://www.keio.ac.jp/favicon.svg",
+  "type": "official"
+ },
+ "京都大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kyoto_University_emblem.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Kyoto_University_emblem.svg/250px-Kyoto_University_emblem.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "京都大学、小川録郎、川崎清、久谷政樹",
+  "type": "commons"
+ },
+ "早稲田大学": {
+  "source": "https://www.waseda.jp/top/",
+  "url": "https://www.waseda.jp/top/assets/themes/waseda-template-engine-main/img/logo-header-off.png",
+  "type": "official"
+ },
+ "大阪大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:University_of_Osaka_symbol.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/University_of_Osaka_symbol.svg/250px-University_of_Osaka_symbol.svg.png",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "University of Osaka",
+  "type": "commons"
+ },
+ "日本医科大学": {
+  "source": "https://www.nms.ac.jp/college/",
+  "url": "https://www.nms.ac.jp/college/assets/images/common/apple-touch-icon.png",
+  "type": "official"
+ },
+ "東京慈恵会医科大学": {
+  "source": "https://www.jikei.ac.jp/university/",
+  "url": "https://www.jikei.ac.jp/wp-content/themes/twentytwentyone_child/images/university/logo.png",
+  "type": "official"
+ },
+ "東京科学大学": {
+  "source": "https://www.isct.ac.jp/ja",
+  "url": "https://www.isct.ac.jp/icon.svg",
+  "type": "official"
+ },
+ "順天堂大学": {
+  "source": "https://www.juntendo.ac.jp/",
+  "url": "https://www.juntendo.ac.jp/favicon.ico",
+  "type": "official"
+ },
+ "一橋大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Hitotsubashi_University_emblem.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Hitotsubashi_University_emblem.svg/250px-Hitotsubashi_University_emblem.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "一橋大学",
+  "type": "commons"
+ },
+ "神戸大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kobe_University_logo.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Kobe_University_logo.png/250px-Kobe_University_logo.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "神戸大学",
+  "type": "commons"
+ },
+ "九州大学": {
+  "source": "https://www.kyushu-u.ac.jp/ja/",
+  "url": "https://www.kyushu-u.ac.jp/apple-touch-icon.png",
+  "type": "official"
+ },
+ "北海道大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Hokkaido_University.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Hokkaido_University.svg/250px-Hokkaido_University.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "zh:北海道大学",
+  "type": "commons"
+ },
+ "名古屋大学": {
+  "source": "https://www.nagoya-u.ac.jp/",
+  "url": "https://www.nagoya-u.ac.jp/android-touch-icon.png",
+  "type": "official"
+ },
+ "大阪公立大学": {
+  "source": "https://www.omu.ac.jp/",
+  "url": "https://www.omu.ac.jp/omu-mark.png",
+  "type": "official"
+ },
+ "横浜市立大学": {
+  "source": "https://www.yokohama-cu.ac.jp/",
+  "url": "https://www.yokohama-cu.ac.jp/imgs/favicon.png",
+  "type": "official"
+ },
+ "東北大学": {
+  "source": "https://www.tohoku.ac.jp/japanese/",
+  "url": "https://www.tohoku.ac.jp/japanese/assets/icon/icon-512x512.png",
+  "type": "official"
+ },
+ "奈良県立医科大学": {
+  "source": "https://www.naramed-u.ac.jp/",
+  "url": "https://www.naramed-u.ac.jp/shared/images/favicon/apple-touch-icon-precomposed.png",
+  "type": "official"
+ },
+ "東京医科大学": {
+  "source": "https://www.tokyo-med.ac.jp/",
+  "url": "https://www.tokyo-med.ac.jp/media/other/58876f1867d13a9281d73b8134922cd13d73c6d5.ico",
+  "type": "official"
+ },
+ "大阪医科薬科大学": {
+  "source": "https://www.ompu.ac.jp/",
+  "url": "https://www.ompu.ac.jp/tpv6n400000000a9-img/tpv6n400000000ah.ico",
+  "type": "official"
+ },
+ "千葉大学": {
+  "source": "https://www.p.chiba-u.jp/",
+  "url": "https://www.p.chiba-u.jp/wp-content/themes/pharmacy/img/logo_mark.svg",
+  "type": "official"
+ },
+ "山梨大学": {
+  "source": "https://www.yamanashi.ac.jp/",
+  "url": "https://www.yamanashi.ac.jp/favicon.ico",
+  "type": "official"
+ },
+ "自治医科大学": {
+  "source": "https://www.jichi.ac.jp/",
+  "url": "https://www.jichi.ac.jp/assets/images/common/favicon.ico",
+  "type": "official"
+ },
+ "昭和医科大学": {
+  "source": "https://www.showa-u.ac.jp/",
+  "url": "https://www.showa-u.ac.jp/android-chrome-192x192.png",
+  "type": "official"
+ },
+ "関西医科大学": {
+  "source": "https://www.kmu.ac.jp/",
+  "url": "https://www.kmu.ac.jp/common/pdv9br000000005q-img/kmu_logo_rgb.png",
+  "type": "official"
+ },
+ "国際医療福祉大学": {
+  "source": "https://www.iuhw.ac.jp/",
+  "url": "https://www.iuhw.ac.jp/apple-touch-icon.png",
+  "type": "official"
+ },
+ "立教大学": {
+  "source": "https://www.rikkyo.ac.jp/",
+  "url": "https://www.rikkyo.ac.jp/qo9edr00000000db-img/qo9edr00000000f4.png",
+  "type": "official"
+ },
+ "筑波大学": {
+  "source": "https://www.tsukuba.ac.jp/",
+  "url": "https://www.tsukuba.ac.jp/assets/img/common/logo.svg",
+  "type": "official"
+ },
+ "上智大学": {
+  "source": "https://www.sophia.ac.jp/jpn/",
+  "url": "https://www.sophia.ac.jp/assets/uploads/2022/12/cropped-favicon-1-192x192.png",
+  "type": "official"
+ },
+ "京都府立医科大学": {
+  "source": "https://www.kpu-m.ac.jp/",
+  "url": "https://www.kpu-m.ac.jp/common/2018/img/common/sp_naviLogo.png",
+  "type": "official"
+ },
+ "名古屋市立大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Nagoya_City_University_mark.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Nagoya_City_University_mark.svg/250px-Nagoya_City_University_mark.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "名古屋市立大學, Nagoya City University",
+  "type": "commons"
+ },
+ "岡山大学": {
+  "source": "https://www.okayama-u.ac.jp/",
+  "url": "https://www.okayama-u.ac.jp/_common6/_img/favicon/apple-touch-icon.png",
+  "type": "official"
+ },
+ "浜松医科大学": {
+  "source": "https://www.hama-med.ac.jp/",
+  "url": "https://www.hama-med.ac.jp/html/images/favicon.ico",
+  "type": "official"
+ },
+ "滋賀医科大学": {
+  "source": "https://www.shiga-med.ac.jp/",
+  "url": "https://www.shiga-med.ac.jp/themes/custom/sums/images/logo.svg",
+  "type": "official"
+ },
+ "金沢大学": {
+  "source": "https://www.kanazawa-u.ac.jp/",
+  "url": "https://www.kanazawa-u.ac.jp/wp/wp-content/themes/KU/assets/images/common/hd_name.png",
+  "type": "official"
+ },
+ "熊本大学": {
+  "source": "https://www.kumamoto-u.ac.jp/",
+  "url": "https://www.kumamoto-u.ac.jp/++theme++kumadai_theme/html/assets/img/common/h_logo_sp.svg",
+  "type": "official"
+ },
+ "愛知医科大学": {
+  "source": "https://www.aichi-med-u.ac.jp/",
+  "url": "https://www.aichi-med-u.ac.jp/img/u_favicon.ico",
+  "type": "official"
+ },
+ "新潟大学": {
+  "source": "https://www.niigata-u.ac.jp/",
+  "url": "https://www.niigata-u.ac.jp/img/favicons/favicon.svg",
+  "type": "official"
+ },
+ "藤田医科大学": {
+  "source": "https://www.fujita-hu.ac.jp/",
+  "url": "https://www.fujita-hu.ac.jp/common/img/common/img_thumbnail_dummy_symbol.webp",
+  "type": "official"
+ },
+ "長崎大学": {
+  "source": "https://www.nagasaki-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nagasaki-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "三重大学": {
+  "source": "https://www.mie-u.ac.jp/",
+  "url": "https://www.mie-u.ac.jp/assets/meta/favicon.ico",
+  "type": "official"
+ },
+ "岐阜大学": {
+  "source": "https://www.gifu-u.ac.jp/",
+  "url": "https://www.gifu-u.ac.jp/assets/images/global/logo_gifu-u.svg",
+  "type": "official"
+ },
+ "広島大学": {
+  "source": "https://www.hiroshima-u.ac.jp/",
+  "url": "https://www.hiroshima-u.ac.jp/themes/custom/hu_theme/images/common/apple-touch-icon.png",
+  "type": "official"
+ },
+ "東邦大学": {
+  "source": "https://www.toho-u.ac.jp/",
+  "url": "https://www.toho-u.ac.jp/common/images/global/favicon.ico",
+  "type": "official"
+ },
+ "産業医科大学": {
+  "source": "https://www.uoeh-u.ac.jp/",
+  "url": "https://www.uoeh-u.ac.jp/library/common2020/images/logo-g.svg",
+  "type": "official"
+ },
+ "帝京大学": {
+  "source": "https://www.teikyo-u.ac.jp/",
+  "url": "https://www.teikyo-u.ac.jp/application/files/5615/8520/6813/logo.svg",
+  "type": "official"
+ },
+ "日本大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Nihon_university_logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Nihon_university_logo.svg/250px-Nihon_university_logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "日本大学",
+  "type": "commons"
+ },
+ "杏林大学": {
+  "source": "https://www.kyorin-u.ac.jp/",
+  "url": "https://www.kyorin-u.ac.jp/assets/images/BlkHeader_logo_kyorin.svg",
+  "type": "official"
+ },
+ "東北医科薬科大学": {
+  "source": "https://www.tohoku-mpu.ac.jp/",
+  "url": "https://www.tohoku-mpu.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "東海大学": {
+  "source": "https://www.u-tokai.ac.jp/",
+  "url": "https://www.u-tokai.ac.jp/tachyon/2021/03/favicon.png?fit=192%2C192",
+  "type": "official"
+ },
+ "近畿大学": {
+  "source": "https://www.kindai.ac.jp/",
+  "url": "https://www.kindai.ac.jp/v2/img/common/corporation_logo_black.svg",
+  "type": "official"
+ },
+ "国際基督教大学": {
+  "source": "https://www.icu.ac.jp/",
+  "url": "https://www.icu.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "国際教養大学": {
+  "source": "https://web.aiu.ac.jp/",
+  "url": "https://web.aiu.ac.jp/wp-content/themes/aiu/lib/common/img/logo_aiu.svg",
+  "type": "official"
+ },
+ "聖マリアンナ医科大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:St._Marianna_University_School_of_Medicine_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/St._Marianna_University_School_of_Medicine_Logo.svg/250px-St._Marianna_University_School_of_Medicine_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人聖マリアンナ医科大学 聖マリアンナ医科大学",
+  "type": "commons"
+ },
+ "同志社大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Doshisha_University_Emblem.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Doshisha_University_Emblem.svg/250px-Doshisha_University_Emblem.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "同志社大学",
+  "type": "commons"
+ },
+ "明治大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Meijiu_logo2.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Meijiu_logo2.png/250px-Meijiu_logo2.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "明治大学",
+  "type": "commons"
+ },
+ "東京外国語大学": {
+  "source": "https://www.tufs.ac.jp/",
+  "url": "https://www.tufs.ac.jp/favicon.ico",
+  "type": "official"
+ },
+ "東京農工大学": {
+  "source": "https://www.tuat.ac.jp/",
+  "url": "https://www.tuat.ac.jp/common/img/logo.svg",
+  "type": "official"
+ },
+ "青山学院大学": {
+  "source": "https://www.aoyama.ac.jp/",
+  "url": "https://www.aoyama.ac.jp/wp-content/themes/aoyamagakuin/images/common/new-logo.svg",
+  "type": "official"
+ },
+ "お茶の水女子大学": {
+  "source": "https://www.ocha.ac.jp/",
+  "url": "https://www.ocha.ac.jp/share/imgs/hlogo.png",
+  "type": "official"
+ },
+ "京都府立大学": {
+  "source": "https://www.kpu.ac.jp/",
+  "url": "https://www.kpu.ac.jp/common/image/app-icon.png",
+  "type": "official"
+ },
+ "横浜国立大学": {
+  "source": "https://www.ynu.ac.jp/",
+  "url": "https://www.ynu.ac.jp/assets/images/icon/android-chrome-192x192.png",
+  "type": "official"
+ },
+ "和歌山県立医科大学": {
+  "source": "https://www.wakayama-med.ac.jp/",
+  "url": "https://www.wakayama-med.ac.jp/apple-touch-icon.png",
+  "type": "official"
+ },
+ "帯広畜産大学": {
+  "source": "https://www.obihiro.ac.jp/",
+  "url": "https://www.obihiro.ac.jp/wp/wp-content/themes/obihiro_2609/img/site-title-ja.png",
+  "type": "official"
+ },
+ "旭川医科大学": {
+  "source": "https://www.asahikawa-med.ac.jp/",
+  "url": "https://www.asahikawa-med.ac.jp/assets/university/img/common/logo_vertical.svg",
+  "type": "official"
+ },
+ "札幌医科大学": {
+  "source": "https://web.sapmed.ac.jp/",
+  "url": "https://web.sapmed.ac.jp/jp/03bqho000000004s-img/g7q9t900000007hf.png",
+  "type": "icon"
+ },
+ "佐賀大学": {
+  "source": "https://www.saga-u.ac.jp/",
+  "url": "https://www.saga-u.ac.jp/images/top_2020/header_logo.png",
+  "type": "official"
+ },
+ "信州大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:ShinshuUniversityLogo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/ShinshuUniversityLogo.svg/250px-ShinshuUniversityLogo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Koshive ( talk )",
+  "type": "commons"
+ },
+ "東京理科大学": {
+  "source": "https://www.tus.ac.jp/",
+  "url": "https://www.tus.ac.jp/static/img-com/logo.png",
+  "type": "official"
+ },
+ "福島県立医科大学": {
+  "source": "https://www.fmu.ac.jp/",
+  "url": "https://www.fmu.ac.jp/icon.svg",
+  "type": "official"
+ },
+ "香川大学": {
+  "source": "https://www.kagawa-u.ac.jp/",
+  "url": "https://www.kagawa-u.ac.jp/themes/kagawa/images/logo.png",
+  "type": "official"
+ },
+ "宮崎大学": {
+  "source": "https://www.miyazaki-u.ac.jp/",
+  "url": "https://www.miyazaki-u.ac.jp/img/apple-touch-icon.png",
+  "type": "official"
+ },
+ "富山大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Toyama_uni.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Toyama_uni.svg/250px-Toyama_uni.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "富山大学",
+  "type": "commons"
+ },
+ "山口大学": {
+  "source": "https://www.yamaguchi-u.ac.jp/",
+  "url": "https://www.yamaguchi-u.ac.jp/wp-content/uploads/2024/12/cropped-site_symbol-180x180.png",
+  "type": "icon"
+ },
+ "山形大学": {
+  "source": "https://www.yamagata-u.ac.jp/jp/",
+  "url": "https://www.yamagata-u.ac.jp/jp/themes/yu_zen/images/header_logo.png",
+  "type": "official"
+ },
+ "岩手大学": {
+  "source": "https://www.iwate-u.ac.jp/",
+  "url": "https://www.iwate-u.ac.jp/favicon.ico",
+  "type": "official"
+ },
+ "福井大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:University_of_Fukui_logo.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/University_of_Fukui_logo.png/250px-University_of_Fukui_logo.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "University of Fukui",
+  "type": "commons"
+ },
+ "高知大学": {
+  "source": "https://www.kochi-u.ac.jp/",
+  "url": "https://www.kochi-u.ac.jp/wp-content/uploads/2026/01/cropped-siteicon-1-192x192.png",
+  "type": "official"
+ },
+ "鳥取大学": {
+  "source": "https://www.tottori-u.ac.jp/",
+  "url": "https://www.tottori-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "大分大学": {
+  "source": "https://www.oita-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.oita-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "弘前大学": {
+  "source": "https://www.hirosaki-u.ac.jp/",
+  "url": "https://www.hirosaki-u.ac.jp/wp-content/themes/hirosaki-univ/img/logo-en.png",
+  "type": "official"
+ },
+ "徳島大学": {
+  "source": "https://www.tokushima-u.ac.jp/",
+  "url": "https://www.tokushima-u.ac.jp/img/logo-pc.png",
+  "type": "official"
+ },
+ "愛媛大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Ehime_University_logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Ehime_University_logo.svg/250px-Ehime_University_logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Ehime University",
+  "type": "commons"
+ },
+ "秋田大学": {
+  "source": "https://www.akita-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.akita-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "群馬大学": {
+  "source": "https://www.gunma-u.ac.jp/",
+  "url": "https://www.gunma-u.ac.jp/wp-content/uploads/2021/06/cropped-favicon-192x192.png",
+  "type": "icon"
+ },
+ "鹿児島大学": {
+  "source": "https://www.kagoshima-u.ac.jp/",
+  "url": "https://www.kagoshima-u.ac.jp/resources/2022/images/footer-logo.svg",
+  "type": "official"
+ },
+ "兵庫医科大学": {
+  "source": "https://www.hyo-med.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hyo-med.ac.jp&size=128",
+  "type": "icon"
+ },
+ "北里大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kitazato_un.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Kitazato_un.svg/250px-Kitazato_un.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "北里大学",
+  "type": "commons"
+ },
+ "島根大学": {
+  "source": "https://www.shimane-u.ac.jp/",
+  "url": "https://www.shimane-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "日本獣医生命科学大学": {
+  "source": "https://www.nvlu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nvlu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京芸術大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Tokyo_geidai_logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Tokyo_geidai_logo.svg/250px-Tokyo_geidai_logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "東京藝術大学",
+  "type": "commons"
+ },
+ "琉球大学": {
+  "source": "https://www.u-ryukyu.ac.jp/",
+  "url": "https://www.u-ryukyu.ac.jp/wp-content/themes/ryudai/favicons/apple-touch-icon-152x152.png",
+  "type": "icon"
+ },
+ "福岡大学": {
+  "source": "https://www.fukuoka-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fukuoka-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "金沢医科大学": {
+  "source": "https://www.kanazawa-med.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kanazawa-med.ac.jp&size=128",
+  "type": "icon"
+ },
+ "久留米大学": {
+  "source": "https://www.kurume-u.ac.jp/",
+  "url": "https://www.kurume-u.ac.jp/img/global/webclip.png",
+  "type": "official"
+ },
+ "埼玉医科大学": {
+  "source": "https://www.saitama-med.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.saitama-med.ac.jp&size=128",
+  "type": "icon"
+ },
+ "岩手医科大学": {
+  "source": "https://www.iwate-med.ac.jp/",
+  "url": "https://www.iwate-med.ac.jp/wp/wp-content/uploads/2026/08/cropped-siteicon-192x192.webp",
+  "type": "icon"
+ },
+ "獨協医科大学": {
+  "source": "https://www.dokkyomed.ac.jp/index.html",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.dokkyomed.ac.jp&size=128",
+  "type": "icon"
+ },
+ "川崎医科大学": {
+  "source": "https://m.kawasaki-m.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://m.kawasaki-m.ac.jp&size=128",
+  "type": "icon"
+ },
+ "豊田工業大学": {
+  "source": "https://www.toyota-ti.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.toyota-ti.ac.jp&size=128",
+  "type": "icon"
+ },
+ "名古屋工業大学": {
+  "source": "https://www.nitech.ac.jp/",
+  "url": "https://www.nitech.ac.jp/assets/imgs/base/logo02.png",
+  "type": "official"
+ },
+ "中央大学": {
+  "source": "https://www.chuo-u.ac.jp/",
+  "url": "https://www.chuo-u.ac.jp/media/images/common/header_logo.svg",
+  "type": "official"
+ },
+ "学習院大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Gakushuin_uni.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Gakushuin_uni.svg/250px-Gakushuin_uni.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人 学習院",
+  "type": "commons"
+ },
+ "法政大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:%E6%B3%95%E6%94%BF%E5%A4%A7%E5%AD%A6%E3%83%AD%E3%82%B4.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/%E6%B3%95%E6%94%BF%E5%A4%A7%E5%AD%A6%E3%83%AD%E3%82%B4.svg/250px-%E6%B3%95%E6%94%BF%E5%A4%A7%E5%AD%A6%E3%83%AD%E3%82%B4.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "法政大学",
+  "type": "commons"
+ },
+ "神戸市外国語大学": {
+  "source": "https://www.kobe-cufs.ac.jp/index.html",
+  "url": "https://www.kobe-cufs.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "奈良女子大学": {
+  "source": "https://www.nara-wu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nara-wu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京都立大学": {
+  "source": "https://www.tmu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tmu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "芝浦工業大学": {
+  "source": "https://www.shibaura-it.ac.jp/",
+  "url": "https://www.shibaura-it.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "静岡県立大学": {
+  "source": "https://www.u-shizuoka-ken.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-shizuoka-ken.ac.jp&size=128",
+  "type": "icon"
+ },
+ "山陽小野田市立山口東京理科大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Sanyo-Onoda_City_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Sanyo-Onoda_City_University_Logo.svg/250px-Sanyo-Onoda_City_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "公立大学法人山陽小野田市立山口東京理科大学 山陽小野田市立山口東京理科大学",
+  "type": "commons"
+ },
+ "東京女子医科大学": {
+  "source": "https://www.twmu.ac.jp/univ/",
+  "url": "https://www.twmu.ac.jp/img/cmn/flogo.jpg",
+  "type": "official"
+ },
+ "麻布大学": {
+  "source": "https://www.azabu-u.ac.jp/",
+  "url": "https://www.azabu-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "岐阜薬科大学": {
+  "source": "https://www.gifu-pu.ac.jp/",
+  "url": "https://www.gifu-pu.ac.jp/images/common/logomark.png",
+  "type": "official"
+ },
+ "電気通信大学": {
+  "source": "https://www.uec.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.uec.ac.jp&size=128",
+  "type": "icon"
+ },
+ "京都工芸繊維大学": {
+  "source": "https://www.kit.ac.jp/",
+  "url": "https://www.kit.ac.jp/wp/wp-content/themes/kit_renewal/img/common/logo.svg",
+  "type": "official"
+ },
+ "立命館大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Ritsumeikan_University_logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Ritsumeikan_University_logo.svg/250px-Ritsumeikan_University_logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Ritsumeikan University",
+  "type": "commons"
+ },
+ "國學院大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Emblem_of_kokugakuin.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Emblem_of_kokugakuin.svg/250px-Emblem_of_kokugakuin.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "濱田良章",
+  "type": "commons"
+ },
+ "東京海洋大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:TUMSAT.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/TUMSAT.svg/250px-TUMSAT.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "東京海洋大学",
+  "type": "commons"
+ },
+ "関西大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kansai_univ.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Kansai_univ.svg/250px-Kansai_univ.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "関西大学",
+  "type": "commons"
+ },
+ "関西学院大学": {
+  "source": "https://www.kwansei.ac.jp/",
+  "url": "https://www.kwansei.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "成蹊大学": {
+  "source": "https://www.seikei.ac.jp/university/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.seikei.ac.jp&size=128",
+  "type": "icon"
+ },
+ "明治学院大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Meigi_gakuin_uni.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Meigi_gakuin_uni.svg/250px-Meigi_gakuin_uni.svg.png",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Ramsal18",
+  "type": "commons"
+ },
+ "南山大学": {
+  "source": "https://www.nanzan-u.ac.jp/",
+  "url": "https://www.nanzan-u.ac.jp/img/favicon.ico",
+  "type": "icon"
+ },
+ "埼玉大学": {
+  "source": "https://www.saitama-u.ac.jp/",
+  "url": "https://www.saitama-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "日本女子大学": {
+  "source": "https://www.jwu.ac.jp/unv/",
+  "url": "https://www.jwu.ac.jp/unv/assets/img/common/logo.png",
+  "type": "official"
+ },
+ "東京学芸大学": {
+  "source": "https://www.u-gakugei.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-gakugei.ac.jp&size=128",
+  "type": "icon"
+ },
+ "滋賀大学": {
+  "source": "https://www.shiga-u.ac.jp/",
+  "url": "https://www.shiga-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "九州歯科大学": {
+  "source": "https://www.kyu-dent.ac.jp/",
+  "url": "https://www.kyu-dent.ac.jp/wp/wp-content/uploads/2026/03/cropped-favicon-192x192.png",
+  "type": "icon"
+ },
+ "京都市立芸術大学": {
+  "source": "https://www.kcua.ac.jp/",
+  "url": "https://www.kcua.ac.jp/wp-content/themes/main_design/favicon.ico",
+  "type": "official"
+ },
+ "岡山理科大学": {
+  "source": "https://www.ous.ac.jp/",
+  "url": "https://www.ous.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "星薬科大学": {
+  "source": "https://www.hoshi.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hoshi.ac.jp&size=128",
+  "type": "icon"
+ },
+ "成城大学": {
+  "source": "https://www.seijo.ac.jp/",
+  "url": "https://www.seijo.ac.jp/renew_assets/common/img/main-logo-bl-close.png",
+  "type": "official"
+ },
+ "兵庫県立大学": {
+  "source": "https://www.u-hyogo.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-hyogo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "武蔵大学": {
+  "source": "https://www.musashi.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.musashi.ac.jp&size=128",
+  "type": "icon"
+ },
+ "都留文科大学": {
+  "source": "https://www.tsuru.ac.jp/",
+  "url": "https://www.tsuru.ac.jp/wp/wp-content/themes/tsuru/images/favicon.ico",
+  "type": "icon"
+ },
+ "愛知県立大学": {
+  "source": "https://www.aichi-pu.ac.jp/",
+  "url": "https://www.aichi-pu.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "東京都市大学": {
+  "source": "https://www.tcu.ac.jp/",
+  "url": "https://www.tcu.ac.jp/tcucms/wp-content/themes/tcu/assets/img/icon/webclip.png",
+  "type": "icon"
+ },
+ "甲南大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:K%C5%8Dnan-Universit%C3%A4t_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/K%C5%8Dnan-Universit%C3%A4t_Logo.svg/250px-K%C5%8Dnan-Universit%C3%A4t_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Kōnan-Universität",
+  "type": "commons"
+ },
+ "福井県立大学": {
+  "source": "https://www.fpu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fpu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "静岡大学": {
+  "source": "https://www.shizuoka.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shizuoka.ac.jp&size=128",
+  "type": "icon"
+ },
+ "愛知教育大学": {
+  "source": "https://www.aichi-edu.ac.jp/",
+  "url": "https://www.aichi-edu.ac.jp/asset/imgs/common/logo.png",
+  "type": "official"
+ },
+ "東京女子大学": {
+  "source": "https://www.twcu.ac.jp/main/index.html",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.twcu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東洋大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Toyo_University_logo.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Toyo_University_logo.png/250px-Toyo_University_logo.png",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Ibrahim Old",
+  "type": "commons"
+ },
+ "茨城大学": {
+  "source": "https://www.ibaraki.ac.jp/",
+  "url": "https://www.ibaraki.ac.jp/favicon.ico",
+  "type": "official"
+ },
+ "東京電機大学": {
+  "source": "https://www.dendai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.dendai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "和歌山大学": {
+  "source": "https://www.wakayama-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.wakayama-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "文教大学": {
+  "source": "https://www.bunkyo.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.bunkyo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "酪農学園大学": {
+  "source": "https://www.rakuno.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.rakuno.ac.jp&size=128",
+  "type": "icon"
+ },
+ "小樽商科大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Otaru_University_of_Commerce_Logo.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Otaru_University_of_Commerce_Logo.png/250px-Otaru_University_of_Commerce_Logo.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "小樽商科大学",
+  "type": "commons"
+ },
+ "東京歯科大学": {
+  "source": "https://www.tdc.ac.jp/",
+  "url": "https://www.tdc.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "聖路加国際大学": {
+  "source": "https://university.luke.ac.jp/",
+  "url": "https://university.luke.ac.jp/common/images/footer_logo.png",
+  "type": "official"
+ },
+ "九州工業大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kyutech_icon.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Kyutech_icon.svg/250px-Kyutech_icon.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Kyutech Vectorization by VectorVoyager",
+  "type": "commons"
+ },
+ "立命館アジア太平洋大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Ritsumeikan_Asia_Pacific_University_logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Ritsumeikan_Asia_Pacific_University_logo.svg/250px-Ritsumeikan_Asia_Pacific_University_logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Ritsumeikan Asia Pacific University",
+  "type": "commons"
+ },
+ "工学院大学": {
+  "source": "https://www.kogakuin.ac.jp/",
+  "url": "https://www.kogakuin.ac.jp/assets/images/common/favicon.ico",
+  "type": "official"
+ },
+ "神奈川県立保健福祉大学": {
+  "source": "https://www.kuhs.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kuhs.ac.jp&size=128",
+  "type": "icon"
+ },
+ "西南学院大学": {
+  "source": "https://www.seinan-gu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.seinan-gu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "金沢美術工芸大学": {
+  "source": "https://www.kanazawa-bidai.ac.jp/",
+  "url": "https://www.kanazawa-bidai.ac.jp/wp/wp-content/themes/kanabi/favicons/apple-touch-icon-114x114.png",
+  "type": "official"
+ },
+ "高崎経済大学": {
+  "source": "https://www.tcue.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tcue.ac.jp&size=128",
+  "type": "icon"
+ },
+ "名城大学": {
+  "source": "https://www.meijo-u.ac.jp/",
+  "url": "https://www.meijo-u.ac.jp/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "滋賀県立大学": {
+  "source": "https://www.usp.ac.jp/",
+  "url": "https://www.usp.ac.jp/img/logo_jp.svg",
+  "type": "official"
+ },
+ "中京大学": {
+  "source": "https://www.chukyo-u.ac.jp/",
+  "url": "https://www.chukyo-u.ac.jp/images/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "京都教育大学": {
+  "source": "https://www.kyokyo-u.ac.jp/",
+  "url": "https://www.kyokyo-u.ac.jp/r7_assets/img/common/logo.svg",
+  "type": "official"
+ },
+ "宇都宮大学": {
+  "source": "https://www.utsunomiya-u.ac.jp/",
+  "url": "https://www.utsunomiya-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "専修大学": {
+  "source": "https://www.senshu-u.ac.jp/",
+  "url": "https://www.senshu-u.ac.jp/albums/7514/abm00062979.webp",
+  "type": "official"
+ },
+ "昭和女子大学": {
+  "source": "https://www.swu.ac.jp/",
+  "url": "https://www.swu.ac.jp/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "県立広島大学": {
+  "source": "https://www.pu-hiroshima.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.pu-hiroshima.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福岡女子大学": {
+  "source": "http://www.fwu.ac.jp/",
+  "url": "http://www.fwu.ac.jp/common/logo.png",
+  "type": "official"
+ },
+ "二松学舎大学": {
+  "source": "https://www.nishogakusha-u.ac.jp/",
+  "url": "https://www.nishogakusha-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "多摩美術大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Tama_Art_University.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Tama_Art_University.svg/250px-Tama_Art_University.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "五十嵐威暢 (Takenobu Igarashi)",
+  "type": "commons"
+ },
+ "武蔵野美術大学": {
+  "source": "https://www.musabi.ac.jp/",
+  "url": "https://www.musabi.ac.jp/wp-content/themes/musabi-ac-jp/images/header/logo_01.svg",
+  "type": "official"
+ },
+ "津田塾大学": {
+  "source": "https://www.tsuda.ac.jp/",
+  "url": "https://www.tsuda.ac.jp/cipsia00000000a6-img/favicon.ico",
+  "type": "icon"
+ },
+ "福岡教育大学": {
+  "source": "https://www.fukuoka-edu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fukuoka-edu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "関西外国語大学": {
+  "source": "https://www.kansaigaidai.ac.jp/",
+  "url": "https://www.kansaigaidai.ac.jp/assets/img/logo.svg",
+  "type": "official"
+ },
+ "駒澤大学": {
+  "source": "https://www.komazawa-u.ac.jp/",
+  "url": "https://www.komazawa-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "奈良教育大学": {
+  "source": "https://www.nara-edu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nara-edu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "愛知県立芸術大学": {
+  "source": "https://www.aichi-fam-u.ac.jp/",
+  "url": "https://www.aichi-fam-u.ac.jp/assets/img/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "龍谷大学": {
+  "source": "https://www.ryukoku.ac.jp/",
+  "url": "https://www.ryukoku.ac.jp/images/favicon.ico",
+  "type": "icon"
+ },
+ "崇城大学": {
+  "source": "https://www.sojo-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sojo-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京農業大学": {
+  "source": "https://www.nodai.ac.jp/",
+  "url": "https://www.nodai.ac.jp/application/files/4014/8211/2652/favicon.ico",
+  "type": "official"
+ },
+ "玉川大学": {
+  "source": "https://www.tamagawa.jp/university/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tamagawa.jp&size=128",
+  "type": "icon"
+ },
+ "京都薬科大学": {
+  "source": "https://www.kyoto-phu.ac.jp/",
+  "url": "https://www.kyoto-phu.ac.jp/web-app-manifest-192x192.png",
+  "type": "icon"
+ },
+ "公立千歳科学技術大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Chitose_Institute_of_Science_and_Technology_logo.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Chitose_Institute_of_Science_and_Technology_logo.png/250px-Chitose_Institute_of_Science_and_Technology_logo.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "千歳科学技術大学",
+  "type": "commons"
+ },
+ "奈良県立大学": {
+  "source": "https://www.narapu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.narapu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "静岡文化芸術大学": {
+  "source": "https://www.suac.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.suac.ac.jp&size=128",
+  "type": "icon"
+ },
+ "新潟県立大学": {
+  "source": "https://www.unii.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.unii.ac.jp&size=128",
+  "type": "icon"
+ },
+ "下関市立大学": {
+  "source": "https://www.shimonoseki-cu.ac.jp/",
+  "url": "https://www.shimonoseki-cu.ac.jp/wp-content/themes/shimonoseki-ac/img/common/mark.png",
+  "type": "official"
+ },
+ "公立諏訪東京理科大学": {
+  "source": "https://www.sus.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sus.ac.jp&size=128",
+  "type": "official"
+ },
+ "北九州市立大学": {
+  "source": "https://www.kitakyu-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kitakyu-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "千葉県立保健医療大学": {
+  "source": "https://www.pref.chiba.lg.jp/hoidai/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.pref.chiba.lg.jp&size=128",
+  "type": "icon"
+ },
+ "埼玉県立大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:%E5%9F%BC%E7%8E%89%E7%9C%8C%E7%AB%8B%E5%A4%A7%E5%AD%A6%E3%83%AD%E3%82%B4.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/%E5%9F%BC%E7%8E%89%E7%9C%8C%E7%AB%8B%E5%A4%A7%E5%AD%A6%E3%83%AD%E3%82%B4.svg/250px-%E5%9F%BC%E7%8E%89%E7%9C%8C%E7%AB%8B%E5%A4%A7%E5%AD%A6%E3%83%AD%E3%82%B4.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "埼玉県立大学",
+  "type": "commons"
+ },
+ "宮城教育大学": {
+  "source": "https://www.miyakyo-u.ac.jp/",
+  "url": "https://www.miyakyo-u.ac.jp/wp-content/uploads/2024/01/logo-miyakyo.jpg",
+  "type": "official"
+ },
+ "明治薬科大学": {
+  "source": "https://www.my-pharm.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.my-pharm.ac.jp&size=128",
+  "type": "icon"
+ },
+ "札幌市立大学": {
+  "source": "https://www2.scu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www2.scu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京薬科大学": {
+  "source": "https://www.toyaku.ac.jp/",
+  "url": "https://www.toyaku.ac.jp/apple-touch-icon.jpg",
+  "type": "official"
+ },
+ "熊本県立大学": {
+  "source": "https://www.pu-kumamoto.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.pu-kumamoto.ac.jp&size=128",
+  "type": "icon"
+ },
+ "獨協大学": {
+  "source": "https://www.dokkyo.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.dokkyo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福島大学": {
+  "source": "https://www.fukushima-u.ac.jp/",
+  "url": "https://www.fukushima-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "群馬県立女子大学": {
+  "source": "https://www.gpwu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.gpwu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "長岡造形大学": {
+  "source": "https://www.nagaoka-id.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nagaoka-id.ac.jp&size=128",
+  "type": "official"
+ },
+ "長野県立大学": {
+  "source": "https://www.u-nagano.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-nagano.ac.jp&size=128",
+  "type": "icon"
+ },
+ "前橋工科大学": {
+  "source": "https://www.maebashi-it.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.maebashi-it.ac.jp&size=128",
+  "type": "icon"
+ },
+ "名古屋外国語大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:NufsLogo.gif",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/NufsLogo.gif/250px-NufsLogo.gif",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "名古屋外国語大学1",
+  "type": "commons"
+ },
+ "大和大学": {
+  "source": "https://www.yamato-u.ac.jp/",
+  "url": "https://www.yamato-u.ac.jp/assets/images/v2024/logo_c.svg",
+  "type": "official"
+ },
+ "尾道市立大学": {
+  "source": "https://www.onomichi-u.ac.jp/",
+  "url": "https://www.onomichi-u.ac.jp/_files/00112079/logo_20230322-2.jpg",
+  "type": "official"
+ },
+ "岡山県立大学": {
+  "source": "https://www.oka-pu.ac.jp/",
+  "url": "https://www.oka-pu.ac.jp/",
+  "type": "official"
+ },
+ "嵯峨美術大学": {
+  "source": "https://www.kyoto-saga.ac.jp/",
+  "url": "https://www.kyoto-saga.ac.jp/share/img/footer_logo_university.gif",
+  "type": "official"
+ },
+ "広島市立大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Hiroshima_City_University_Logo.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Hiroshima_City_University_Logo.png/250px-Hiroshima_City_University_Logo.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "広島市立大学",
+  "type": "commons"
+ },
+ "愛知大学": {
+  "source": "https://www.aichi-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.aichi-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東北芸術工科大学": {
+  "source": "https://www.tuad.ac.jp/",
+  "url": "https://www.tuad.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "森ノ宮医療大学": {
+  "source": "https://www.morinomiya-u.ac.jp/",
+  "url": "https://www.morinomiya-u.ac.jp/img/logo01.svg",
+  "type": "official"
+ },
+ "茨城県立医療大学": {
+  "source": "https://www.ipu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ipu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "京都産業大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kyoto_Sangyo_Univ.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Kyoto_Sangyo_Univ.svg/250px-Kyoto_Sangyo_Univ.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人京都産業大学",
+  "type": "commons"
+ },
+ "京都芸術大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kyoto_University_of_the_Arts_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Kyoto_University_of_the_Arts_Logo.svg/250px-Kyoto_University_of_the_Arts_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人瓜生山学園 京都芸術大学",
+  "type": "commons"
+ },
+ "大阪教育大学": {
+  "source": "https://osaka-kyoiku.ac.jp/",
+  "url": "https://osaka-kyoiku.ac.jp/Portals/0/images/apple-touch-icon.png",
+  "type": "official"
+ },
+ "山口県立大学": {
+  "source": "https://www.yamaguchi-pu.ac.jp/",
+  "url": "https://www.yamaguchi-pu.ac.jp/assets/img/common/apple-touch-icon-180x180.png",
+  "type": "icon"
+ },
+ "神奈川大学": {
+  "source": "https://www.kanagawa-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kanagawa-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "神田外語大学": {
+  "source": "https://www.kandagaigo.ac.jp/kuis/",
+  "url": "https://www.kandagaigo.ac.jp/kuis/webclip.png",
+  "type": "icon"
+ },
+ "中部大学": {
+  "source": "https://www.chubu.ac.jp/",
+  "url": "https://www.chubu.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "国士舘大学": {
+  "source": "https://www.kokushikan.ac.jp/",
+  "url": "https://www.kokushikan.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "女子美術大学": {
+  "source": "https://www.joshibi.ac.jp/",
+  "url": "https://www.joshibi.ac.jp/themes/custom/joshibi_theme/favicon.ico",
+  "type": "icon"
+ },
+ "東京造形大学": {
+  "source": "https://www.zokei.ac.jp/",
+  "url": "https://www.zokei.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "京都精華大学": {
+  "source": "https://www.kyoto-seika.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyoto-seika.ac.jp&size=128",
+  "type": "icon"
+ },
+ "北海道教育大学": {
+  "source": "https://www.hokkyodai.ac.jp/",
+  "url": "https://www.hokkyodai.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "大妻女子大学": {
+  "source": "https://www.otsuma.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.otsuma.ac.jp&size=128",
+  "type": "icon"
+ },
+ "天使大学": {
+  "source": "https://www.tenshi.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tenshi.ac.jp&size=128",
+  "type": "icon"
+ },
+ "日本体育大学": {
+  "source": "https://www.nittai.ac.jp/",
+  "url": "https://www.nittai.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "日本栄養大学": {
+  "source": "https://www.eiyo.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.eiyo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "桐蔭横浜大学": {
+  "source": "https://toin.ac.jp/univ/",
+  "url": "https://toin.ac.jp/univ/wp-content/themes/univ/img/favicon-univ.ico",
+  "type": "icon"
+ },
+ "桜美林大学": {
+  "source": "https://www.obirin.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.obirin.ac.jp&size=128",
+  "type": "icon"
+ },
+ "三重県立看護大学": {
+  "source": "https://www.mcn.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.mcn.ac.jp&size=128",
+  "type": "icon"
+ },
+ "上越教育大学": {
+  "source": "https://www.juen.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.juen.ac.jp&size=128",
+  "type": "icon"
+ },
+ "岐阜県立看護大学": {
+  "source": "https://www.gifu-cn.ac.jp/",
+  "url": "https://www.gifu-cn.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "日本赤十字看護大学": {
+  "source": "https://www.redcross.ac.jp/about",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.redcross.ac.jp&size=128",
+  "type": "icon"
+ },
+ "神戸市看護大学": {
+  "source": "https://www.kobe-ccn.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kobe-ccn.ac.jp&size=128",
+  "type": "official"
+ },
+ "神戸薬科大学": {
+  "source": "https://www.kobepharma-u.ac.jp/",
+  "url": "https://www.kobepharma-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "豊橋技術科学大学": {
+  "source": "https://www.tut.ac.jp/",
+  "url": "https://www.tut.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "宮城大学": {
+  "source": "https://www.myu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.myu.ac.jp&size=128",
+  "type": "official"
+ },
+ "山形県立保健医療大学": {
+  "source": "https://www.yachts.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.yachts.ac.jp&size=128",
+  "type": "icon"
+ },
+ "石川県立大学": {
+  "source": "https://www.ishikawa-pu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ishikawa-pu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福山市立大学": {
+  "source": "https://www.fcu.ac.jp/index.html",
+  "url": "https://www.fcu.ac.jp/common/img/logo.png",
+  "type": "official"
+ },
+ "群馬県立県民健康科学大学": {
+  "source": "https://www.gchs.ac.jp/",
+  "url": "https://www.gchs.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "香川県立保健医療大学": {
+  "source": "https://www.kagawa-puhs.ac.jp/",
+  "url": "https://www.kagawa-puhs.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "公立小松大学": {
+  "source": "https://www.komatsu-u.ac.jp/",
+  "url": "https://www.komatsu-u.ac.jp/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "名古屋学芸大学": {
+  "source": "https://www.nuas.ac.jp/",
+  "url": "https://www.nuas.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "周南公立大学": {
+  "source": "https://www.shunan-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shunan-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "山梨県立大学": {
+  "source": "https://yamanashi-ken.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://yamanashi-ken.ac.jp&size=128",
+  "type": "icon"
+ },
+ "岩手県立大学": {
+  "source": "https://www.iwate-pu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.iwate-pu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "日本歯科大学": {
+  "source": "https://www.ndu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ndu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "長崎県立大学": {
+  "source": "https://sun.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://sun.ac.jp&size=128",
+  "type": "icon"
+ },
+ "長野大学": {
+  "source": "https://www.nagano.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nagano.ac.jp&size=128",
+  "type": "icon"
+ },
+ "高知工科大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kochi_University_of_Technology_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Kochi_University_of_Technology_Logo.svg/250px-Kochi_University_of_Technology_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "高知県公立大学法人 高知工科大学",
+  "type": "commons"
+ },
+ "高知県立大学": {
+  "source": "https://www.u-kochi.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-kochi.ac.jp&size=128",
+  "type": "icon"
+ },
+ "京都女子大学": {
+  "source": "https://www.kyoto-wu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyoto-wu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "千葉工業大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Chibatech_logo.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Chibatech_logo.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "wikipedia:User:Savedgolf",
+  "type": "commons"
+ },
+ "島根県立大学": {
+  "source": "https://www.u-shimane.ac.jp/",
+  "url": "https://www.u-shimane.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "武蔵野大学": {
+  "source": "https://www.musashino-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.musashino-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福岡県立大学": {
+  "source": "https://www.fukuoka-pu.ac.jp/",
+  "url": "https://www.fukuoka-pu.ac.jp/img/sp/common/sp_logo.png",
+  "type": "official"
+ },
+ "京都橘大学": {
+  "source": "https://www.tachibana-u.ac.jp/",
+  "url": "https://www.tachibana-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "北星学園大学": {
+  "source": "https://www.hokusei.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hokusei.ac.jp&size=128",
+  "type": "icon"
+ },
+ "同志社女子大学": {
+  "source": "https://www.dwc.doshisha.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.dwc.doshisha.ac.jp&size=128",
+  "type": "icon"
+ },
+ "実践女子大学": {
+  "source": "https://www.jissen.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.jissen.ac.jp&size=128",
+  "type": "icon"
+ },
+ "愛知工業大学": {
+  "source": "https://www.ait.ac.jp/",
+  "url": "https://www.ait.ac.jp/assets/images/logo.svg",
+  "type": "official"
+ },
+ "明星大学": {
+  "source": "https://www.meisei-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.meisei-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "佛教大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Bukkyo_University_LOGO.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Bukkyo_University_LOGO.png/250px-Bukkyo_University_LOGO.png",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "author": "Sakuzo Ebina",
+  "type": "commons"
+ },
+ "北海道医療大学": {
+  "source": "https://www.hoku-iryo-u.ac.jp/",
+  "url": "https://www.hoku-iryo-u.ac.jp/wp-content/uploads/2021/03/cropped-favicon-192x192.png",
+  "type": "official"
+ },
+ "千葉科学大学": {
+  "source": "https://www.cis.ac.jp/",
+  "url": "https://www.cis.ac.jp/ciswp/wp-content/uploads/2025/07/favicon-150x150.jpg",
+  "type": "official"
+ },
+ "川崎医療福祉大学": {
+  "source": "https://w.kawasaki-m.ac.jp/",
+  "url": "https://w.kawasaki-m.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "愛知淑徳大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Shukutoku_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Aichi_Shukutoku_University_Logo.svg/250px-Aichi_Shukutoku_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人愛知淑徳学園 愛知淑徳大学",
+  "type": "commons"
+ },
+ "朝日大学": {
+  "source": "https://www.asahi-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.asahi-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "沖縄国際大学": {
+  "source": "https://www.okiu.ac.jp/",
+  "url": "https://p1.ssl-cdn.jp/var/data/u/da/2350b80b753/img/0b/0b083df119c523e2f008655f2421b19f.png",
+  "type": "official"
+ },
+ "立正大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Ris.logo.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Ris.logo.jpg/250px-Ris.logo.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Egegeghe",
+  "type": "commons"
+ },
+ "会津大学": {
+  "source": "https://www.u-aizu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-aizu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "兵庫教育大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Hyogo_University_of_Teacher_Education.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Hyogo_University_of_Teacher_Education.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Hyogo University of Teacher Education",
+  "type": "commons"
+ },
+ "大分県立看護科学大学": {
+  "source": "https://www.oita-nhs.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.oita-nhs.ac.jp&size=128",
+  "type": "icon"
+ },
+ "宮崎公立大学": {
+  "source": "https://www.miyazaki-mu.ac.jp/",
+  "url": "https://www.miyazaki-mu.ac.jp/img/common/img_logo.png",
+  "type": "official"
+ },
+ "川崎市立看護大学": {
+  "source": "https://www.kawasaki-cn.ac.jp/",
+  "url": "https://www.kawasaki-cn.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "新潟県立看護大学": {
+  "source": "https://www.niigata-cn.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.niigata-cn.ac.jp&size=128",
+  "type": "icon"
+ },
+ "昭和薬科大学": {
+  "source": "https://www.shoyaku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shoyaku.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京経済大学": {
+  "source": "https://www.tku.ac.jp/",
+  "url": "https://www.tku.ac.jp/upload/media/images/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "石川県立看護大学": {
+  "source": "https://www.ishikawa-nu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ishikawa-nu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "芸術文化観光専門職大学": {
+  "source": "https://www.at-hyogo.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.at-hyogo.jp&size=128",
+  "type": "official"
+ },
+ "長岡技術科学大学": {
+  "source": "https://www.nagaokaut.ac.jp/",
+  "url": "https://www.nagaokaut.ac.jp/img/common/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "長野県看護大学": {
+  "source": "https://www.nagano-nurs.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nagano-nurs.ac.jp&size=128",
+  "type": "icon"
+ },
+ "鳴門教育大学": {
+  "source": "https://www.naruto-u.ac.jp/",
+  "url": "https://www.naruto-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "ヤマザキ動物看護大学": {
+  "source": "https://univ.yamazaki.ac.jp/univ/",
+  "url": "https://univ.yamazaki.ac.jp/Portals/0/images/univ/common/footer_logo.png?118261223648",
+  "type": "official"
+ },
+ "公立鳥取環境大学": {
+  "source": "https://www.kankyo-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kankyo-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "富山県立大学": {
+  "source": "https://www.pu-toyama.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.pu-toyama.ac.jp&size=128",
+  "type": "icon"
+ },
+ "愛媛県立医療技術大学": {
+  "source": "https://www.epu.ac.jp/",
+  "url": "https://www.epu.ac.jp/common/images/logo.png",
+  "type": "official"
+ },
+ "新見公立大学": {
+  "source": "https://www.niimi-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.niimi-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "共立女子大学": {
+  "source": "https://www.kyoritsu-wu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyoritsu-wu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪体育大学": {
+  "source": "https://www.ouhs.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ouhs.jp&size=128",
+  "type": "icon"
+ },
+ "大阪工業大学": {
+  "source": "https://www.oit.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.oit.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪経済大学": {
+  "source": "https://www.osaka-ue.ac.jp/",
+  "url": "https://www.osaka-ue.ac.jp/_img/logo.png",
+  "type": "official"
+ },
+ "新潟青陵大学": {
+  "source": "https://www.n-seiryo.ac.jp/",
+  "url": "https://www.n-seiryo.ac.jp/img/favicons/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "神戸芸術工科大学": {
+  "source": "https://www.kobe-du.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kobe-du.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大東文化大学": {
+  "source": "https://www.daito.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.daito.ac.jp&size=128",
+  "type": "icon"
+ },
+ "就実大学": {
+  "source": "https://www.shujitsu.ac.jp/",
+  "url": "https://www.shujitsu.ac.jp/assets/img/common/logo@2x.svg",
+  "type": "official"
+ },
+ "愛知学院大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Aichi_Gakuin_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Aichi_Gakuin_University_Logo.svg/250px-Aichi_Gakuin_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人愛知学院 愛知学院大学",
+  "type": "commons"
+ },
+ "摂南大学": {
+  "source": "https://www.setsunan.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.setsunan.ac.jp&size=128",
+  "type": "icon"
+ },
+ "旭川市立大学": {
+  "source": "https://www.asahikawa-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.asahikawa-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京工科大学": {
+  "source": "https://www.teu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.teu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "産業能率大学": {
+  "source": "https://www.sanno.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sanno.ac.jp&size=128",
+  "type": "icon"
+ },
+ "追手門学院大学": {
+  "source": "https://www.otemon.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.otemon.ac.jp&size=128",
+  "type": "icon"
+ },
+ "ノートルダム清心女子大学": {
+  "source": "https://www.ndsu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ndsu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "九州産業大学": {
+  "source": "https://www.kyusan-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyusan-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "北海学園大学": {
+  "source": "https://www.hgu.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hgu.jp&size=128",
+  "type": "icon"
+ },
+ "北海道科学大学": {
+  "source": "https://www.hus.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hus.ac.jp&size=128",
+  "type": "icon"
+ },
+ "千葉商科大学": {
+  "source": "https://www.cuc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.cuc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "千里金蘭大学": {
+  "source": "https://www.kinran.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kinran.ac.jp&size=128",
+  "type": "icon"
+ },
+ "名寄市立大学": {
+  "source": "https://www.nayoro.ac.jp/",
+  "url": "https://www.nayoro.ac.jp/images/base/webclip.png",
+  "type": "official"
+ },
+ "大阪成蹊大学": {
+  "source": "https://univ.osaka-seikei.jp/",
+  "url": "https://univ.osaka-seikei.jp/common/img/footer_img_logo.png",
+  "type": "official"
+ },
+ "大阪歯科大学": {
+  "source": "https://www.osaka-dent.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.osaka-dent.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪電気通信大学": {
+  "source": "https://www.osakac.ac.jp/",
+  "url": "https://www.osakac.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "安田女子大学": {
+  "source": "https://www.yasuda-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.yasuda-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "岐阜聖徳学園大学": {
+  "source": "https://www.shotoku.ac.jp/",
+  "url": "https://www.shotoku.ac.jp/assets/img/common/logo.svg",
+  "type": "official"
+ },
+ "帝京科学大学": {
+  "source": "https://www.ntu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ntu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京家政大学": {
+  "source": "https://www.tokyo-kasei.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tokyo-kasei.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東北学院大学": {
+  "source": "https://www.tohoku-gakuin.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tohoku-gakuin.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東北福祉大学": {
+  "source": "https://www.tfu.ac.jp/",
+  "url": "https://www.tfu.ac.jp/jecl830000017hr0-img/jecl83000001b9h9.svg",
+  "type": "official"
+ },
+ "桃山学院大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:St._Andrew%27s_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/St._Andrew%27s_University_Logo.svg/250px-St._Andrew%27s_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人桃山学院 桃山学院大学",
+  "type": "commons"
+ },
+ "椙山女学園大学": {
+  "source": "https://www.sugiyama-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sugiyama-u.ac.jp&size=128",
+  "type": "official"
+ },
+ "武庫川大学": {
+  "source": "https://www.mukogawa-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.mukogawa-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "甲南女子大学": {
+  "source": "https://www.konan-wu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.konan-wu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "目白大学": {
+  "source": "https://www.mejiro.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.mejiro.ac.jp&size=128",
+  "type": "icon"
+ },
+ "神戸学院大学": {
+  "source": "https://www.kobegakuin.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kobegakuin.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福岡国際医療福祉大学": {
+  "source": "https://fiuhw.takagigakuen.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://fiuhw.takagigakuen.ac.jp&size=128",
+  "type": "icon"
+ },
+ "秋田県立大学": {
+  "source": "https://www.akita-pu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.akita-pu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "群馬医療福祉大学": {
+  "source": "https://www.shoken-gakuen.jp/university/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shoken-gakuen.jp&size=128",
+  "type": "icon"
+ },
+ "関東学院大学": {
+  "source": "https://univ.kanto-gakuin.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://univ.kanto-gakuin.ac.jp&size=128",
+  "type": "official"
+ },
+ "高崎健康福祉大学": {
+  "source": "https://www.takasaki-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.takasaki-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "鹿屋体育大学": {
+  "source": "https://www.nifs-k.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nifs-k.ac.jp&size=128",
+  "type": "icon"
+ },
+ "三条市立大学": {
+  "source": "https://www.sanjo-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sanjo-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "京都医療科学大学": {
+  "source": "https://www.kyoto-msc.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyoto-msc.jp&size=128",
+  "type": "icon"
+ },
+ "公立はこだて未来大学": {
+  "source": "https://www.fun.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fun.ac.jp&size=128",
+  "type": "official"
+ },
+ "大阪総合保育大学": {
+  "source": "https://soho.jonan.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://soho.jonan.jp&size=128",
+  "type": "icon"
+ },
+ "宮崎県立看護大学": {
+  "source": "https://www.mpu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.mpu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "山形県立米沢栄養大学": {
+  "source": "https://www.u.yone.ac.jp/",
+  "url": "https://www.u.yone.ac.jp/packages/yone_u_theme/themes/yone_u/images/webclip.png",
+  "type": "icon"
+ },
+ "沖縄県立看護大学": {
+  "source": "https://www.okinawa-nurs.ac.jp/",
+  "url": "https://www.okinawa-nurs.ac.jp/wp-content/uploads/2019/09/cropped-看護大学ロゴ2-PNG-192x192.png",
+  "type": "official"
+ },
+ "洗足学園音楽大学": {
+  "source": "https://www.senzoku.ac.jp/music/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.senzoku.ac.jp&size=128",
+  "type": "icon"
+ },
+ "湘南鎌倉医療大学": {
+  "source": "https://www.sku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sku.ac.jp&size=128",
+  "type": "official"
+ },
+ "新潟国際情報大学": {
+  "source": "https://www.nuis.ac.jp/pub/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nuis.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福知山公立大学": {
+  "source": "https://www.fukuchiyama.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fukuchiyama.ac.jp&size=128",
+  "type": "icon"
+ },
+ "創価大学": {
+  "source": "https://www.soka.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.soka.ac.jp&size=128",
+  "type": "icon"
+ },
+ "名古屋学院大学": {
+  "source": "https://www.ngu.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ngu.jp&size=128",
+  "type": "icon"
+ },
+ "名桜大学": {
+  "source": "https://www.meio-u.ac.jp/",
+  "url": "https://www.meio-u.ac.jp/assets/ico/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "成安造形大学": {
+  "source": "https://www.seian.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.seian.ac.jp&size=128",
+  "type": "official"
+ },
+ "畿央大学": {
+  "source": "https://www.kio.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kio.ac.jp&size=128",
+  "type": "icon"
+ },
+ "神戸女学院大学": {
+  "source": "https://www.kobe-c.ac.jp/",
+  "url": "https://www.kobe-c.ac.jp/assets/images/common/logo.svg",
+  "type": "official"
+ },
+ "鎌倉女子大学": {
+  "source": "https://www.kamakura-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kamakura-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "関西福祉大学": {
+  "source": "https://www.kusw.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kusw.ac.jp&size=128",
+  "type": "icon"
+ },
+ "阪南大学": {
+  "source": "https://www.hannan-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hannan-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "青森県立保健大学": {
+  "source": "https://www.auhw.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.auhw.ac.jp&size=128",
+  "type": "icon"
+ },
+ "亜細亜大学": {
+  "source": "https://www.asia-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.asia-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "京都外国語大学": {
+  "source": "https://www.kufs.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kufs.ac.jp&size=128",
+  "type": "icon"
+ },
+ "名古屋葵大学": {
+  "source": "https://www.nagoya-aoi.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nagoya-aoi.ac.jp&size=128",
+  "type": "icon"
+ },
+ "名古屋造形大学": {
+  "source": "https://www.nzu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nzu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "四天王寺大学": {
+  "source": "https://www.shitennoji.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shitennoji.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大手前大学": {
+  "source": "https://www.otemae.ac.jp/chinese/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.otemae.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大正大学": {
+  "source": "https://www.tais.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tais.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪大谷大学": {
+  "source": "https://www.osaka-ohtani.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.osaka-ohtani.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪芸術大学": {
+  "source": "https://www.osaka-geidai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.osaka-geidai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "天理大学": {
+  "source": "https://www.tenri-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tenri-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "奈良学園大学": {
+  "source": "https://www.naragakuen-u.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.naragakuen-u.jp&size=128",
+  "type": "icon"
+ },
+ "室蘭工業大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Muroran_Institute_of_Technology_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Muroran_Institute_of_Technology_Logo.svg/250px-Muroran_Institute_of_Technology_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "国立大学法人室蘭工業大学",
+  "type": "commons"
+ },
+ "常葉大学": {
+  "source": "https://www.tokoha-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tokoha-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "広島修道大学": {
+  "source": "https://www.shudo-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shudo-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "拓殖大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Takushoku_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Takushoku_University_Logo.svg/250px-Takushoku_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人拓殖大学, 田中一光",
+  "type": "commons"
+ },
+ "日本福祉大学": {
+  "source": "https://www.n-fukushi.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.n-fukushi.ac.jp&size=128",
+  "type": "icon"
+ },
+ "明海大学": {
+  "source": "https://www.meikai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.meikai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "札幌芸術大学": {
+  "source": "https://www.satsugei.ac.jp/",
+  "url": "https://www.satsugei.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "東京医療保健大学": {
+  "source": "https://www.thcu.ac.jp/",
+  "url": "https://www.thcu.ac.jp/img/asset/site-id.png",
+  "type": "official"
+ },
+ "東京工芸大学": {
+  "source": "https://www.t-kougei.ac.jp/",
+  "url": "https://www.t-kougei.ac.jp/favicon.ico",
+  "type": "official"
+ },
+ "桜花学園大学": {
+  "source": "https://www.ohkagakuen-u.ac.jp/",
+  "url": "https://www.ohkagakuen-u.ac.jp/img/common/logo-header.svg",
+  "type": "official"
+ },
+ "沖縄県立芸術大学": {
+  "source": "https://www.okigei.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.okigei.ac.jp&size=128",
+  "type": "icon"
+ },
+ "淑徳大学": {
+  "source": "https://www.shukutoku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shukutoku.ac.jp&size=128",
+  "type": "icon"
+ },
+ "白鴎大学": {
+  "source": "https://hakuoh.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://hakuoh.jp&size=128",
+  "type": "icon"
+ },
+ "皇學館大学": {
+  "source": "https://www.kogakkan-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kogakkan-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "神戸女子大学": {
+  "source": "https://www.yg.kobe-wu.ac.jp/wu/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.yg.kobe-wu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福岡工業大学": {
+  "source": "https://www.fit.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fit.ac.jp&size=128",
+  "type": "icon"
+ },
+ "秀明大学": {
+  "source": "https://www.shumei-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shumei-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "藍野大学": {
+  "source": "https://univ.aino.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://univ.aino.ac.jp&size=128",
+  "type": "icon"
+ },
+ "関西医療大学": {
+  "source": "https://www.kansai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kansai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "デジタルハリウッド大学": {
+  "source": "https://www.dhw.ac.jp/",
+  "url": "https://www.dhw.ac.jp/wp/wp-content/uploads/2023/08/cropped-touch-icon-180x180-1-192x192.png",
+  "type": "official"
+ },
+ "令和健康科学大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Reiwa_Health_Sciences_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Reiwa_Health_Sciences_University_Logo.svg/250px-Reiwa_Health_Sciences_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人巨樹の会 令和健康科学大学",
+  "type": "commons"
+ },
+ "北見工業大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kitami_Institute_of_Technology_Logo.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Kitami_Institute_of_Technology_Logo.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "北見工業大学",
+  "type": "commons"
+ },
+ "叡啓大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Eikei_University_of_Hiroshima_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Eikei_University_of_Hiroshima_Logo.svg/250px-Eikei_University_of_Hiroshima_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "広島県公立大学法人 叡啓大学",
+  "type": "commons"
+ },
+ "敦賀市立看護大学": {
+  "source": "https://tsuruga-nu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://tsuruga-nu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京女子体育大学": {
+  "source": "https://www.twcpe.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.twcpe.ac.jp&size=128",
+  "type": "icon"
+ },
+ "秋田公立美術大学": {
+  "source": "https://www.akibi.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.akibi.ac.jp&size=128",
+  "type": "icon"
+ },
+ "聖心女子大学": {
+  "source": "https://www.u-sacred-heart.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-sacred-heart.ac.jp&size=128",
+  "type": "icon"
+ },
+ "釧路公立大学": {
+  "source": "https://www.kushiro-pu.ac.jp/",
+  "url": "https://www.kushiro-pu.ac.jp/bl4v2v00000000bp-img/g1ubjq0000000ggj.png",
+  "type": "official"
+ },
+ "静岡県立農林環境専門職大学": {
+  "source": "https://shizuoka-norin-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://shizuoka-norin-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "九州ルーテル学院大学": {
+  "source": "https://www.klc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.klc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "京都美術工芸大学": {
+  "source": "https://www.kyobi.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyobi.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪保健医療大学": {
+  "source": "https://www.ohsu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ohsu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "白梅学園大学": {
+  "source": "https://daigaku.shiraume.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://daigaku.shiraume.ac.jp&size=128",
+  "type": "icon"
+ },
+ "神戸親和大学": {
+  "source": "https://www.kobe-shinwa.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kobe-shinwa.ac.jp&size=128",
+  "type": "icon"
+ },
+ "金沢工業大学": {
+  "source": "https://www.kanazawa-it.ac.jp/",
+  "url": "https://www.kanazawa-it.ac.jp/assets/img/common/logo.png",
+  "type": "official"
+ },
+ "青森公立大学": {
+  "source": "https://www.nebuta.ac.jp/",
+  "url": "https://www.nebuta.ac.jp/wp-content/uploads/2026/07/cropped-logo-mark_g-180x180.jpg",
+  "type": "official"
+ },
+ "駒沢女子大学": {
+  "source": "https://www.komajo.ac.jp/uni/",
+  "url": "https://www.komajo.ac.jp/uni/common/images/favicon.ico",
+  "type": "official"
+ },
+ "ＳＢＣ東京医療大学": {
+  "source": "https://www.sbctmu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sbctmu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "くらしき作陽大学": {
+  "source": "https://www.ksu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ksu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "中村学園大学": {
+  "source": "https://www.nakamura-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nakamura-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "九州看護福祉大学": {
+  "source": "https://www.kyushu-ns.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyushu-ns.ac.jp&size=128",
+  "type": "icon"
+ },
+ "京都先端科学大学": {
+  "source": "https://www.kuas.ac.jp/",
+  "url": "https://www.kuas.ac.jp/wp-content/uploads/2025/01/cropped-favicon-192x192.png",
+  "type": "official"
+ },
+ "京都光華大学": {
+  "source": "https://www.koka.ac.jp/",
+  "url": "https://www.koka.ac.jp/wp-content/themes/www/assets2025/img/common/app-icon.webp",
+  "type": "official"
+ },
+ "人間環境大学": {
+  "source": "https://www.uhe.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.uhe.ac.jp&size=128",
+  "type": "icon"
+ },
+ "共愛学園前橋国際大学": {
+  "source": "https://www.kyoai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyoai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "兵庫大学": {
+  "source": "https://www.hyogo-dai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hyogo-dai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "十文字学園女子大学": {
+  "source": "https://www.jumonji-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.jumonji-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "吉備国際大学": {
+  "source": "https://kiui.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://kiui.jp&size=128",
+  "type": "icon"
+ },
+ "名古屋商科大学": {
+  "source": "https://www.nucba.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nucba.ac.jp&size=128",
+  "type": "icon"
+ },
+ "和洋女子大学": {
+  "source": "https://www.wayo.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.wayo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "四條畷学園大学": {
+  "source": "https://un.shijonawate-gakuen.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://un.shijonawate-gakuen.ac.jp&size=128",
+  "type": "icon"
+ },
+ "園田学園大学": {
+  "source": "https://www.sonoda-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sonoda-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大同大学": {
+  "source": "https://www.daido-it.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.daido-it.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大谷大学": {
+  "source": "https://www.otani.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.otani.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪国際大学": {
+  "source": "https://www.oiu.ac.jp/",
+  "url": "https://www.oiu.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "宇都宮共和大学": {
+  "source": "https://www.kyowa-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyowa-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "帝京平成大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Teikyo_Heisei_University_logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Teikyo_Heisei_University_logo.svg/250px-Teikyo_Heisei_University_logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "帝京平成大学",
+  "type": "commons"
+ },
+ "帝塚山大学": {
+  "source": "https://www.tezukayama-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tezukayama-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "帝塚山学院大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Tezukayama_Gakuin_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Tezukayama_Gakuin_University_Logo.svg/250px-Tezukayama_Gakuin_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人帝塚山学院 帝塚山学院大学",
+  "type": "commons"
+ },
+ "常磐大学": {
+  "source": "https://www.tokiwa.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tokiwa.ac.jp&size=128",
+  "type": "icon"
+ },
+ "広島国際大学": {
+  "source": "https://www.hirokoku-u.ac.jp/",
+  "url": "https://www.hirokoku-u.ac.jp/assets/img/common/logo_simple.svg",
+  "type": "official"
+ },
+ "敬愛大学": {
+  "source": "https://www.u-keiai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-keiai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "文京学院大学": {
+  "source": "https://www.u-bunkyo.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-bunkyo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "新潟医療福祉大学": {
+  "source": "https://www.nuhw.ac.jp/",
+  "url": "https://www.nuhw.ac.jp/assets/images/common/header-logo.svg",
+  "type": "official"
+ },
+ "日本医療大学": {
+  "source": "https://www.jhu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.jhu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "日本医療科学大学": {
+  "source": "https://www.nims.ac.jp/wp/",
+  "url": "https://www.nims.ac.jp/asset_2025/img/nims_logo.svg",
+  "type": "official"
+ },
+ "日本工業大学": {
+  "source": "https://www.nit.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nit.ac.jp&size=128",
+  "type": "icon"
+ },
+ "昭和音楽大学": {
+  "source": "https://www.tosei-showa-music.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tosei-showa-music.ac.jp&size=128",
+  "type": "icon"
+ },
+ "札幌学院大学": {
+  "source": "https://www.sgu.ac.jp/",
+  "url": "https://www.sgu.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "東京成徳大学": {
+  "source": "https://www.tsu.ac.jp/",
+  "url": "https://www.tsu.ac.jp/common/image/favicon.ico",
+  "type": "icon"
+ },
+ "東京音楽大学": {
+  "source": "https://www.tokyo-ondai.ac.jp/",
+  "url": "https://www.tokyo-ondai.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "東北工業大学": {
+  "source": "https://www.tohtech.ac.jp/",
+  "url": "https://www.tohtech.ac.jp/common/images/share/logo.svg",
+  "type": "official"
+ },
+ "松山大学": {
+  "source": "https://www.matsuyama-u.ac.jp/",
+  "url": "https://www.matsuyama-u.ac.jp/assets/favicon/favicon.svg",
+  "type": "icon"
+ },
+ "武蔵野音楽大学": {
+  "source": "https://www.musashino-music.ac.jp/",
+  "url": "https://www.musashino-music.ac.jp/wordpress/wp-content/uploads/2025/12/favicon-300x300.png",
+  "type": "icon"
+ },
+ "江戸川大学": {
+  "source": "https://www.edogawa-u.ac.jp/",
+  "url": "https://www.edogawa-u.ac.jp/img/icon/144.png",
+  "type": "icon"
+ },
+ "流通科学大学": {
+  "source": "https://www.umds.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.umds.ac.jp&size=128",
+  "type": "icon"
+ },
+ "湘南医療大学": {
+  "source": "https://sums.ac.jp/",
+  "url": "https://sums.ac.jp/images/shared/header/site-logo.svg",
+  "type": "official"
+ },
+ "湘南工科大学": {
+  "source": "https://www.shonan-it.ac.jp/",
+  "url": "https://www.shonan-it.ac.jp/common/image/favicon.ico",
+  "type": "icon"
+ },
+ "熊本保健科学大学": {
+  "source": "https://www.kumamoto-hsu.ac.jp/index.php",
+  "url": "https://www.kumamoto-hsu.ac.jp/images/common/logo-footer.svg",
+  "type": "official"
+ },
+ "白百合女子大学": {
+  "source": "https://www.shirayuri.ac.jp/",
+  "url": "https://www.shirayuri.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "神戸常盤大学": {
+  "source": "https://kobe-tokiwa.jp/",
+  "url": "https://kobe-tokiwa.jp/favicon.ico",
+  "type": "official"
+ },
+ "福井医療大学": {
+  "source": "https://www.fukui-hsu.ac.jp/",
+  "url": "https://www.fukui-hsu.ac.jp/_wp/wp-content/uploads/2026/03/cropped-apple-touch-icon-152x152-1-180x180.png",
+  "type": "icon"
+ },
+ "群馬パース大学": {
+  "source": "https://www.paz.ac.jp/",
+  "url": "https://www.paz.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "聖隷クリストファー大学": {
+  "source": "https://www.seirei.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.seirei.ac.jp&size=128",
+  "type": "icon"
+ },
+ "茨城キリスト教大学": {
+  "source": "https://www.icc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.icc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "金城学院大学": {
+  "source": "https://www.kinjo-u.ac.jp/ja/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kinjo-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "鈴鹿医療科学大学": {
+  "source": "https://www.suzuka-u.ac.jp/",
+  "url": "https://www.suzuka-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "開智国際大学": {
+  "source": "https://www.kaichi.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kaichi.ac.jp&size=128",
+  "type": "icon"
+ },
+ "関西国際大学": {
+  "source": "https://www.kuins.ac.jp/",
+  "url": "https://www.kuins.ac.jp/common/images/favicon.ico",
+  "type": "official"
+ },
+ "駿河台大学": {
+  "source": "https://www.surugadai.ac.jp/",
+  "url": "https://www.surugadai.ac.jp/_assets/img/common/apple-touch-icon.png",
+  "type": "official"
+ },
+ "麗澤大学": {
+  "source": "https://www.reitaku-u.ac.jp/",
+  "url": "https://www.reitaku-u.ac.jp/_assets/images/logo.svg",
+  "type": "official"
+ },
+ "三育学院大学": {
+  "source": "https://www.saniku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.saniku.ac.jp&size=128",
+  "type": "icon"
+ },
+ "亀田医療大学": {
+  "source": "https://www.kameda.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kameda.ac.jp&size=128",
+  "type": "icon"
+ },
+ "千葉経済大学": {
+  "source": "https://www.cku.ac.jp/",
+  "url": "https://www.cku.ac.jp/wp/wp-content/themes/cku/images/common/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "四日市看護医療大学": {
+  "source": "https://www.y-nm.ac.jp/",
+  "url": "https://www.y-nm.ac.jp/main/wp-content/themes/y-nm/assets/meta/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "大阪音楽大学": {
+  "source": "https://www.daion.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.daion.ac.jp&size=128",
+  "type": "icon"
+ },
+ "尚美学園大学": {
+  "source": "https://www.shobi-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shobi-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "平安女学院大学": {
+  "source": "https://www.heian.ac.jp/",
+  "url": "https://framerusercontent.com/images/81ckf94NBm5yp2W4P024jMo4kM.png",
+  "type": "icon"
+ },
+ "愛知みずほ大学": {
+  "source": "https://www.mizuho-c.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.mizuho-c.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京医療学院大学": {
+  "source": "https://www.u-ths.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-ths.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京富士大学": {
+  "source": "https://www.fuji.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fuji.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京未来大学": {
+  "source": "https://www.tokyomirai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tokyomirai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東北公益文科大学": {
+  "source": "https://www.koeki-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.koeki-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東北農林専門職大学": {
+  "source": "https://tpuaf.ac.jp/university/",
+  "url": "https://tpuaf.ac.jp/university/wp/wp-content/uploads/2026/12/tpuaf_icon-200x200.png",
+  "type": "official"
+ },
+ "植草学園大学": {
+  "source": "https://www.uekusa.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.uekusa.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福岡歯科大学": {
+  "source": "https://www.fdcnet.ac.jp/col/index.php",
+  "url": "https://d.fdcnet.ac.jp/col/files/uploads/logo_fm.png",
+  "type": "official"
+ },
+ "聖泉大学": {
+  "source": "https://www.seisen.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.seisen.ac.jp&size=128",
+  "type": "icon"
+ },
+ "西日本看護医療大学": {
+  "source": "https://www.nnmc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nnmc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "青森大学": {
+  "source": "https://www.aomori-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.aomori-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "高崎商科大学": {
+  "source": "https://www.tuc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tuc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "びわこ学院大学": {
+  "source": "https://www.biwakogakuin.ac.jp/",
+  "url": "https://www.biwakogakuin.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "中央学院大学": {
+  "source": "https://www.cgu.ac.jp/",
+  "url": "https://www.cgu.ac.jp/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "倉敷芸術科学大学": {
+  "source": "https://www.kusa.ac.jp/",
+  "url": "https://www.kusa.ac.jp/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "共栄大学": {
+  "source": "https://www.kyoei.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyoei.ac.jp&size=128",
+  "type": "icon"
+ },
+ "別府大学": {
+  "source": "https://www.beppu-u.ac.jp/",
+  "url": "https://www.beppu-u.ac.jp/wp/wp-content/uploads/2025/03/cropped-favicon-192x192.png",
+  "type": "official"
+ },
+ "名古屋文理大学": {
+  "source": "https://www.nagoya-bunri.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nagoya-bunri.ac.jp&size=128",
+  "type": "icon"
+ },
+ "名古屋芸術大学": {
+  "source": "https://www.nua.ac.jp/",
+  "url": "https://www.nua.ac.jp/assets/svg/logo2.svg",
+  "type": "official"
+ },
+ "和泉大学": {
+  "source": "https://www.kawasakigakuen.ac.jp/",
+  "url": "https://www.kawasakigakuen.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "国際武道大学": {
+  "source": "https://www.budo-u.ac.jp/outline/feature/logo.html",
+  "url": "https://www.budo-u.ac.jp/outline/feature/img/img_kosyo.jpg",
+  "type": "official"
+ },
+ "城西国際大学": {
+  "source": "https://www.jiu.ac.jp/",
+  "url": "https://www.jiu.ac.jp/files/user/images/apple-touch-icon.png",
+  "type": "official"
+ },
+ "城西大学": {
+  "source": "https://www.josai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.josai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪人間科学大学": {
+  "source": "https://www.ohs.ac.jp/",
+  "url": "https://www.ohs.ac.jp/apple-touch-icon.png",
+  "type": "official"
+ },
+ "大阪信愛学院大学": {
+  "source": "https://www.osgu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.osgu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪商業大学": {
+  "source": "https://ouc.daishodai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://ouc.daishodai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪学院大学": {
+  "source": "https://www.ogu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ogu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪産業大学": {
+  "source": "https://www.osaka-sandai.ac.jp/",
+  "url": "https://www.osaka-sandai.ac.jp/favicon.ico",
+  "type": "official"
+ },
+ "太成学院大学": {
+  "source": "https://www.tgu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tgu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "奈良大学": {
+  "source": "https://www.nara-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nara-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "姫路獨協大学": {
+  "source": "https://www.himeji-du.ac.jp/hdu/",
+  "url": "https://www.himeji-du.ac.jp/hdu/shared/img/icon/apple-touch-icon-180x180.png",
+  "type": "official"
+ },
+ "宝塚医療大学": {
+  "source": "https://www.tumh.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tumh.ac.jp&size=128",
+  "type": "icon"
+ },
+ "宮城学院女子大学": {
+  "source": "https://www.mgu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.mgu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "宮崎産業経営大学": {
+  "source": "https://www.miyasankei-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.miyasankei-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "尚絅学院大学": {
+  "source": "https://www.shokei.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shokei.jp&size=128",
+  "type": "icon"
+ },
+ "山梨学院大学": {
+  "source": "https://www.ygu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ygu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "徳島文理大学": {
+  "source": "https://www.bunri-u.ac.jp/",
+  "url": "https://www.bunri-u.ac.jp/_themes/img/common/header/header-id.svg",
+  "type": "official"
+ },
+ "愛知医療学院大学": {
+  "source": "https://amcr.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://amcr.ac.jp&size=128",
+  "type": "icon"
+ },
+ "文化学園大学": {
+  "source": "https://bwu.bunka.ac.jp/",
+  "url": "https://bwu.bunka.ac.jp/common/images/logo_header@1x.png",
+  "type": "official"
+ },
+ "日本社会事業大学": {
+  "source": "https://www.jcsw.ac.jp/",
+  "url": "https://www.jcsw.ac.jp/img/common/logo.png",
+  "type": "official"
+ },
+ "明治国際医療大学": {
+  "source": "https://www.meiji-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.meiji-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "星城大学": {
+  "source": "https://www.seijoh-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.seijoh-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京保健医療専門職大学": {
+  "source": "https://www.tpu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tpu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京国際大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Tokyo_International_University_Logo.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Tokyo_International_University_Logo.png",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "JeffFernandezJP",
+  "type": "commons"
+ },
+ "東京情報大学": {
+  "source": "https://www.tuis.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tuis.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京有明医療大学": {
+  "source": "https://www.tau.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tau.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東海学園大学": {
+  "source": "https://www.tokaigakuen-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tokaigakuen-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "梅花女子大学": {
+  "source": "https://www.baika.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.baika.ac.jp&size=128",
+  "type": "icon"
+ },
+ "横浜創英大学": {
+  "source": "https://www.soei.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.soei.ac.jp&size=128",
+  "type": "icon"
+ },
+ "横浜薬科大学": {
+  "source": "https://www.hamayaku.ac.jp/",
+  "url": "https://www.hamayaku.ac.jp/img/img-com/logo.svg",
+  "type": "official"
+ },
+ "沖縄大学": {
+  "source": "https://www.okinawa-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.okinawa-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "清泉大学": {
+  "source": "https://u-seisen.ac.jp/",
+  "url": "https://u-seisen.ac.jp/common/img/logo-head-sp.png",
+  "type": "official"
+ },
+ "清泉女子大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Seisen_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Seisen_University_Logo.svg/250px-Seisen_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人清泉女子大学 清泉女子大学",
+  "type": "commons"
+ },
+ "熊本学園大学": {
+  "source": "https://www.kumagaku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kumagaku.ac.jp&size=128",
+  "type": "icon"
+ },
+ "環太平洋大学": {
+  "source": "https://ipu-japan.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://ipu-japan.ac.jp&size=128",
+  "type": "icon"
+ },
+ "相模女子大学": {
+  "source": "https://www.sagami-wu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sagami-wu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "神奈川工科大学": {
+  "source": "https://www.kait.jp/",
+  "url": "https://www.kait.jp/assets/images/logo@2x.png",
+  "type": "official"
+ },
+ "神戸松蔭大学": {
+  "source": "https://www.shoin.ac.jp/",
+  "url": "https://www.shoin.ac.jp/favicon.ico",
+  "type": "official"
+ },
+ "福井工業大学": {
+  "source": "https://www.fukui-ut.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fukui-ut.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福山大学": {
+  "source": "https://www.fukuyama-u.ac.jp/",
+  "url": "https://www.fukuyama-u.ac.jp/wp-content/uploads/2017/11/favicon.png",
+  "type": "icon"
+ },
+ "福山平成大学": {
+  "source": "https://www.heisei-u.ac.jp/",
+  "url": "https://www.heisei-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "第一薬科大学": {
+  "source": "https://www.daiichi-cps.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.daiichi-cps.ac.jp&size=128",
+  "type": "icon"
+ },
+ "純真学園大学": {
+  "source": "https://www.junshin-u.ac.jp/",
+  "url": "https://www.junshin-u.ac.jp/assets/img/common/favicon.ico",
+  "type": "icon"
+ },
+ "聖徳大学": {
+  "source": "https://www.seitoku-u.ac.jp/",
+  "url": "https://www.seitoku-u.ac.jp/cms/wp-content/themes/seitoku/images/favicon.ico",
+  "type": "icon"
+ },
+ "豊橋創造大学": {
+  "source": "https://www.sozo.ac.jp/",
+  "url": "https://www.sozo.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "跡見学園女子大学": {
+  "source": "https://www.atomi.ac.jp/univ/",
+  "url": "https://www.atomi.ac.jp/univ/img/common/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "金沢学院大学": {
+  "source": "https://www.kanazawa-gu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kanazawa-gu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "金沢星稜大学": {
+  "source": "https://www.seiryo-u.ac.jp/u/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.seiryo-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "長浜バイオ大学": {
+  "source": "https://www.nagahama-i-bio.ac.jp/",
+  "url": "https://www.nagahama-i-bio.ac.jp/assets/img/header_logo.jpg",
+  "type": "official"
+ },
+ "長野保健医療大学": {
+  "source": "https://shitoku.ac.jp/",
+  "url": "https://shitoku.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "開智大学": {
+  "source": "https://kaichi-start.kaichi.ac.jp/",
+  "url": "https://kaichi-start.kaichi.ac.jp/favicon.png",
+  "type": "official"
+ },
+ "関西福祉科学大学": {
+  "source": "https://www.fuksi-kagk-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fuksi-kagk-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "鶴見大学": {
+  "source": "https://www.tsurumi-u.ac.jp/",
+  "url": "https://www.tsurumi-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "鹿児島国際大学": {
+  "source": "https://www.iuk.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.iuk.ac.jp&size=128",
+  "type": "icon"
+ },
+ "鹿児島純心大学": {
+  "source": "https://www.k-junshin.ac.jp/jundai/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.k-junshin.ac.jp&size=128",
+  "type": "icon"
+ },
+ "ＹＩＣ学院大学": {
+  "source": "https://www.hju.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hju.ac.jp&size=128",
+  "type": "icon"
+ },
+ "かなざわ食マネジメント専門職大学": {
+  "source": "https://kanazawa-pu.ac.jp/",
+  "url": "https://kanazawa-pu.ac.jp/wpmain/wp-content/uploads/2022/04/cropped-kanazawashokumane_favicon-192x192.png",
+  "type": "icon"
+ },
+ "つくば国際大学": {
+  "source": "https://tius.ac.jp/",
+  "url": "https://tius.ac.jp/apple-touch-icon.webp",
+  "type": "official"
+ },
+ "びわこリハビリテーション専門職大学": {
+  "source": "https://bpur.aino.ac.jp/",
+  "url": "https://bpur.aino.ac.jp/include/common/images/common/favicon.png",
+  "type": "icon"
+ },
+ "びわこ成蹊スポーツ大学": {
+  "source": "https://biwako-seikei.jp/",
+  "url": "https://biwako-seikei.jp/common/img/header_img_logo.png",
+  "type": "official"
+ },
+ "ものつくり大学": {
+  "source": "https://www.iot.ac.jp/",
+  "url": "https://www.iot.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "コー・イノベーション大学": {
+  "source": "https://coiu.ac.jp/",
+  "url": "https://coiu.ac.jp/wp-content/themes/COIU/img/logo_icon_white.svg",
+  "type": "official"
+ },
+ "ビューティ＆ウェルネス専門職大学": {
+  "source": "https://www.b-w.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.b-w.ac.jp&size=128",
+  "type": "icon"
+ },
+ "フェリス女学院大学": {
+  "source": "https://www.ferris.ac.jp/",
+  "url": "https://www.ferris.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "上武大学": {
+  "source": "https://www.jobu.ac.jp/",
+  "url": "https://www.jobu.ac.jp/assets/images/common/hd_logo.svg",
+  "type": "official"
+ },
+ "中国学園大学": {
+  "source": "https://www.cjc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.cjc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "中央医療大学": {
+  "source": "https://chu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://chu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "中部学院大学": {
+  "source": "https://www.chubu-gu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.chubu-gu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "久留米工業大学": {
+  "source": "https://www.kurume-it.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kurume-it.ac.jp&size=128",
+  "type": "icon"
+ },
+ "九州共立大学": {
+  "source": "https://www.kyukyo-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyukyo-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "九州医療科学大学": {
+  "source": "https://www.phoenix.ac.jp/",
+  "url": "https://www.phoenix.ac.jp/cms/wp-content/themes/phoenix_wp/images/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "九州国際大学": {
+  "source": "https://www.kiu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kiu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "京都文教大学": {
+  "source": "https://www.kbu.ac.jp/kbu/",
+  "url": "https://www.kbu.ac.jp/kbu/common/images/favicon.ico",
+  "type": "official"
+ },
+ "京都看護大学": {
+  "source": "https://www.kyotokango.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kyotokango.ac.jp&size=128",
+  "type": "icon"
+ },
+ "人間総合科学大学": {
+  "source": "https://www.human.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.human.ac.jp&size=128",
+  "type": "icon"
+ },
+ "仙台青葉学院大学": {
+  "source": "https://seiyogakuin.ac.jp/university/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://seiyogakuin.ac.jp&size=128",
+  "type": "icon"
+ },
+ "作新学院大学": {
+  "source": "https://www.sakushin-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sakushin-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "修文大学": {
+  "source": "https://www.shubun.ac.jp/",
+  "url": "https://www.shubun.ac.jp/wp-content/uploads/favicon.png",
+  "type": "official"
+ },
+ "八戸工業大学": {
+  "source": "https://www.hi-tech.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hi-tech.ac.jp&size=128",
+  "type": "icon"
+ },
+ "北海道情報大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Hokkaido_Information_University_Badge.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Hokkaido_Information_University_Badge.svg/250px-Hokkaido_Information_University_Badge.svg.png",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Do nuko",
+  "type": "commons"
+ },
+ "北海道文教大学": {
+  "source": "https://www.do-bunkyodai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.do-bunkyodai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "北海道武蔵女子大学": {
+  "source": "https://www.hmu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hmu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "北翔大学": {
+  "source": "https://www.hokusho-u.ac.jp/",
+  "url": "https://www.hokusho-u.ac.jp/images/top_logo.png",
+  "type": "official"
+ },
+ "北陸大学": {
+  "source": "https://www.hokuriku-u.ac.jp/",
+  "url": "https://www.hokuriku-u.ac.jp/common/images/h1.png",
+  "type": "official"
+ },
+ "医療創生大学": {
+  "source": "https://www.isu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.isu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "南九州大学": {
+  "source": "https://www.nankyudai.ac.jp/index.html",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nankyudai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "同朋大学": {
+  "source": "https://www.doho.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.doho.ac.jp&size=128",
+  "type": "icon"
+ },
+ "名古屋経済大学": {
+  "source": "https://www.nagoya-ku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nagoya-ku.ac.jp&size=128",
+  "type": "icon"
+ },
+ "名古屋音楽大学": {
+  "source": "https://www.meion.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.meion.ac.jp&size=128",
+  "type": "icon"
+ },
+ "和光大学": {
+  "source": "https://www.wako.ac.jp/",
+  "url": "https://www.wako.ac.jp/assets/android-chrome-192x192.png",
+  "type": "official"
+ },
+ "四国大学": {
+  "source": "https://www.shikoku-u.ac.jp/",
+  "url": "https://www.shikoku-u.ac.jp/development/img/common/logo.svg",
+  "type": "official"
+ },
+ "四国学院大学": {
+  "source": "https://www.sg-u.ac.jp/",
+  "url": "https://www.sg-u.ac.jp/wp-content/themes/sg-u/android-chrome-256x256.png",
+  "type": "icon"
+ },
+ "四日市大学": {
+  "source": "https://www.yokkaichi-u.ac.jp/",
+  "url": "https://www.yokkaichi-u.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "国際工科専門職大学": {
+  "source": "https://www.iput.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.iput.ac.jp&size=128",
+  "type": "icon"
+ },
+ "埼玉学園大学": {
+  "source": "https://www.saigaku.ac.jp/",
+  "url": "https://www.saigaku.ac.jp/wp-content/uploads/2016/01/cropped-bbb-192x192.png",
+  "type": "official"
+ },
+ "埼玉工業大学": {
+  "source": "https://www.sit.ac.jp/",
+  "url": "https://www.sit.ac.jp/common/image/app-icon.png",
+  "type": "icon"
+ },
+ "大阪医療大学": {
+  "source": "https://iryou.osaka-geidai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://iryou.osaka-geidai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪女学院大学": {
+  "source": "https://www.wilmina.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.wilmina.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪常磐会大学": {
+  "source": "https://www.osaka-tokiwakai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.osaka-tokiwakai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪樟蔭女子大学": {
+  "source": "https://www.osaka-shoin.ac.jp/univ/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.osaka-shoin.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪物療大学": {
+  "source": "https://www.butsuryo.ac.jp/",
+  "url": "https://www.butsuryo.ac.jp/favicon.ico",
+  "type": "icon"
+ },
+ "大阪経済法科大学": {
+  "source": "https://www.keiho-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.keiho-u.ac.jp&size=128",
+  "type": "official"
+ },
+ "大阪観光大学": {
+  "source": "https://www.tourism.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tourism.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪青山大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Aoyama_college_mark.png",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Aoyama_college_mark.png",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "aoyama",
+  "type": "commons"
+ },
+ "太田医療科学大学": {
+  "source": "https://www.ota.ac.jp/univ/",
+  "url": "https://www.ota.ac.jp/univ/cms/wp-content/themes/ota_univ_2025/images/favicon.ico",
+  "type": "official"
+ },
+ "奥羽大学": {
+  "source": "https://www.ohu-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ohu-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "姫路大学": {
+  "source": "https://koutoku.ac.jp/himeji/",
+  "url": "https://koutoku.ac.jp/himeji/assets/img/logo.svg",
+  "type": "official"
+ },
+ "宝塚大学": {
+  "source": "https://www.takara-univ.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.takara-univ.ac.jp&size=128",
+  "type": "icon"
+ },
+ "富山国際大学": {
+  "source": "https://www.tuins.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tuins.ac.jp&size=128",
+  "type": "icon"
+ },
+ "尚絅大学": {
+  "source": "https://www.shokei-gakuen.ac.jp/univ/",
+  "url": "https://www.shokei-gakuen.ac.jp/image/favicon.ico",
+  "type": "official"
+ },
+ "山口学芸大学": {
+  "source": "https://www.y-gakugei.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.y-gakugei.ac.jp&size=128",
+  "type": "icon"
+ },
+ "山梨英和大学": {
+  "source": "https://www.yamanashi-eiwa.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.yamanashi-eiwa.ac.jp&size=128",
+  "type": "icon"
+ },
+ "岐阜医療科学大学": {
+  "source": "https://www.u-gifu-ms.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.u-gifu-ms.ac.jp&size=128",
+  "type": "icon"
+ },
+ "岐阜協立大学": {
+  "source": "https://www.gku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.gku.ac.jp&size=128",
+  "type": "icon"
+ },
+ "岡山医療専門職大学": {
+  "source": "https://opu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://opu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "岡山商科大学": {
+  "source": "https://www.osu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.osu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "平成国際大学": {
+  "source": "https://www.hiu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hiu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "広島工業大学": {
+  "source": "https://www.it-hiroshima.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.it-hiroshima.ac.jp&size=128",
+  "type": "icon"
+ },
+ "広島文教大学": {
+  "source": "https://www.h-bunkyo.ac.jp/university/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.h-bunkyo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "広島経済大学": {
+  "source": "https://www.hue.ac.jp/",
+  "url": "https://www.hue.ac.jp/qrctov00000000a8-img/header_logo.svg",
+  "type": "official"
+ },
+ "広島都市学園大学": {
+  "source": "https://www.hcu.ac.jp/",
+  "url": "https://www.hcu.ac.jp/wordpress/wp-content/uploads/2024/08/cropped-hcu_icon-192x192.jpg",
+  "type": "official"
+ },
+ "情報経営イノベーション専門職大学": {
+  "source": "https://www.i-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.i-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "愛知学泉大学": {
+  "source": "https://www.gakusen.ac.jp/u/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.gakusen.ac.jp&size=128",
+  "type": "icon"
+ },
+ "愛知東邦大学": {
+  "source": "https://www.aichi-toho.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.aichi-toho.ac.jp&size=128",
+  "type": "icon"
+ },
+ "愛知産業大学": {
+  "source": "https://www.asu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.asu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "文星芸術大学": {
+  "source": "https://geidai.bunsei.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://geidai.bunsei.ac.jp&size=128",
+  "type": "icon"
+ },
+ "新潟工科大学": {
+  "source": "https://www.niit.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.niit.ac.jp&size=128",
+  "type": "icon"
+ },
+ "新潟科学大学": {
+  "source": "https://www.nus.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nus.ac.jp&size=128",
+  "type": "icon"
+ },
+ "新潟経営大学": {
+  "source": "https://www.niigataum.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.niigataum.ac.jp&size=128",
+  "type": "icon"
+ },
+ "日本保健医療大学": {
+  "source": "https://www.jhsu.ac.jp/",
+  "url": "https://static.wixstatic.com/media/e4c299_04486c78ea73485c8fb03e20960f7ced~mv2.png",
+  "type": "official"
+ },
+ "日本保健大学": {
+  "source": "https://www.gifuhoken.ac.jp/",
+  "url": "https://www.gifuhoken.ac.jp/images/common/header_logo.png",
+  "type": "official"
+ },
+ "日本国際学園大学": {
+  "source": "https://www.japan-iu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.japan-iu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "日本女子体育大学": {
+  "source": "https://www.jwcpe.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.jwcpe.ac.jp&size=128",
+  "type": "official"
+ },
+ "日本文化大学": {
+  "source": "https://www.nihonbunka-u.ac.jp/",
+  "url": "https://nihonbunka-u.ac.jp/university_2022/wp-content/themes/nbu/assets/img/logo_footer_nihonbunka.png",
+  "type": "official"
+ },
+ "日本経済大学": {
+  "source": "https://www.jue.ac.jp/",
+  "url": "https://www.jue.ac.jp/wp/wp-content/themes/jue-re/img/logo-sp.svg",
+  "type": "official"
+ },
+ "日本薬科大学": {
+  "source": "https://www.nichiyaku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nichiyaku.ac.jp&size=128",
+  "type": "official"
+ },
+ "日本赤十字九州国際看護大学": {
+  "source": "https://www.jrckicn.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.jrckicn.ac.jp&size=128",
+  "type": "icon"
+ },
+ "日本赤十字広島看護大学": {
+  "source": "https://www.jrchcn.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.jrchcn.ac.jp&size=128",
+  "type": "icon"
+ },
+ "日本赤十字東北看護大学": {
+  "source": "https://www.rctohoku.ac.jp/",
+  "url": "https://www.rctohoku.ac.jp/wp/wp-content/uploads/2017/09/cropped-favicon2-192x192.png",
+  "type": "official"
+ },
+ "日本赤十字豊田看護大学": {
+  "source": "https://www.rctoyota.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.rctoyota.ac.jp&size=128",
+  "type": "icon"
+ },
+ "星槎道都大学": {
+  "source": "https://www.seisadohto.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.seisadohto.ac.jp&size=128",
+  "type": "icon"
+ },
+ "札幌保健医療大学": {
+  "source": "https://www.sapporo-hokeniryou-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sapporo-hokeniryou-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "札幌国際大学": {
+  "source": "https://www.siu.ac.jp/",
+  "url": "https://www.siu.ac.jp/assets/main/img/common/logo.webp",
+  "type": "official"
+ },
+ "札幌大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Sapporo_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Sapporo_University_Logo.svg/250px-Sapporo_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人札幌大学 札幌大学",
+  "type": "commons"
+ },
+ "杉野服飾大学": {
+  "source": "https://www.sugino-fc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sugino-fc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東亜大学": {
+  "source": "https://www.toua-u.ac.jp/",
+  "url": "https://www.toua-u.ac.jp/wp-content/uploads/2023/01/cropped-sitesymbol-192x192.jpg",
+  "type": "official"
+ },
+ "東京家政学院大学": {
+  "source": "https://www.kasei-gakuin.ac.jp/",
+  "url": "https://www.kasei-gakuin.ac.jp/tkgu_cms/wp-content/uploads/2022/04/cropped-favicon-512x512-1-192x192.png",
+  "type": "icon"
+ },
+ "東京情報デザイン専門職大学": {
+  "source": "https://www.tid.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tid.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京純心看護大学": {
+  "source": "https://www.t-junshin.ac.jp/univ/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.t-junshin.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東北文化学園大学": {
+  "source": "https://www.tbgu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tbgu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東北文教大学": {
+  "source": "https://www.t-bunkyo.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://www.t-bunkyo.jp&size=128",
+  "type": "official"
+ },
+ "東北生活文化大学": {
+  "source": "https://www.mishima.ac.jp/tsb/",
+  "url": "https://www.mishima.ac.jp/tsb/wp-content/uploads/2018/02/cropped-site-icon-192x192.png",
+  "type": "official"
+ },
+ "東日本国際大学": {
+  "source": "https://www.shk-ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shk-ac.jp&size=128",
+  "type": "icon"
+ },
+ "東洋学園大学": {
+  "source": "https://www.tyg.jp/",
+  "url": "https://www.tyg.jp/apple-touch-icon.png",
+  "type": "icon"
+ },
+ "東洋英和女学院大学": {
+  "source": "https://www.toyoeiwa.ac.jp/daigaku/index.html",
+  "url": "https://www.toyoeiwa.ac.jp/daigaku/assets/img/shared/webclip.png",
+  "type": "icon"
+ },
+ "東海学院大学": {
+  "source": "https://tokaigakuin-u.ac.jp/",
+  "url": "https://tokaigakuin-u.ac.jp/wp-content/themes/daigaku/images/renew02/apple-touch-icon.png",
+  "type": "official"
+ },
+ "東邦音楽大学": {
+  "source": "https://www.toho-music.ac.jp/",
+  "url": "https://www.toho-music.ac.jp/img/sns/toho_logo_white.png",
+  "type": "official"
+ },
+ "東都大学": {
+  "source": "https://www.tohto.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tohto.ac.jp&size=128",
+  "type": "icon"
+ },
+ "松山東雲女子大学": {
+  "source": "https://college.shinonome.ac.jp/",
+  "url": "https://college.shinonome.ac.jp/wp-content/themes/univ_theme/assets/img/favicon.png",
+  "type": "official"
+ },
+ "松本大学": {
+  "source": "https://www.matsumoto-u.ac.jp/",
+  "url": "https://www.matsumoto-u.ac.jp/apple-touch-icon.png",
+  "type": "official"
+ },
+ "松本歯科大学": {
+  "source": "https://www.mdu.ac.jp/",
+  "url": "https://www.mdu.ac.jp/assets/img/common/apple-touch-icon-precomposed.png",
+  "type": "icon"
+ },
+ "松本看護大学": {
+  "source": "https://www.mcon.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.mcon.ac.jp&size=128",
+  "type": "icon"
+ },
+ "柴田学園大学": {
+  "source": "https://univ.shibata.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://univ.shibata.ac.jp&size=128",
+  "type": "icon"
+ },
+ "桐朋学園大学": {
+  "source": "https://www.tohomusic.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tohomusic.ac.jp&size=128",
+  "type": "icon"
+ },
+ "梅光学院大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Baiko_Gakuin_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Baiko_Gakuin_University_Logo.svg/250px-Baiko_Gakuin_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人梅光学院 梅光学院大学",
+  "type": "commons"
+ },
+ "横浜商科大学": {
+  "source": "https://www.shodai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shodai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "横浜美術大学": {
+  "source": "https://www.yokohama-art.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.yokohama-art.ac.jp&size=128",
+  "type": "icon"
+ },
+ "武雄アジア大学": {
+  "source": "https://www.ta-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ta-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "比治山大学": {
+  "source": "https://www.hijiyama-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hijiyama-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "活水大学": {
+  "source": "https://www.kwassui.ac.jp/university/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kwassui.ac.jp&size=128",
+  "type": "icon"
+ },
+ "流通経済大学": {
+  "source": "https://www.rku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.rku.ac.jp&size=128",
+  "type": "icon"
+ },
+ "浦和大学": {
+  "source": "https://www.urawa.ac.jp/",
+  "url": "https://www.urawa.ac.jp/images/common/header_mainlogo.png",
+  "type": "official"
+ },
+ "滋慶医療科学大学": {
+  "source": "https://www.juhs.ac.jp/",
+  "url": "https://www.juhs.ac.jp/wpapp/wp-content/uploads/2023/09/cropped-2-09-192x192.jpg",
+  "type": "official"
+ },
+ "田園調布学園大学": {
+  "source": "https://www.dcu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.dcu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "盛岡大学": {
+  "source": "https://www.morioka-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.morioka-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "相愛大学": {
+  "source": "https://www.soai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.soai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "石巻専修大学": {
+  "source": "https://www.senshu-u.ac.jp/ishinomaki/",
+  "url": "https://www.senshu-u.ac.jp/ishinomaki/favicon.ico",
+  "type": "official"
+ },
+ "神奈川歯科大学": {
+  "source": "https://www.kdu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kdu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "神戸医療未来大学": {
+  "source": "https://www.kinwu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kinwu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "神戸国際大学": {
+  "source": "https://www.kobe-kiu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kobe-kiu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福岡女学院大学": {
+  "source": "https://www.fukujo.ac.jp/university/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fukujo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福岡女学院看護大学": {
+  "source": "https://ns.fukujo.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://ns.fukujo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福岡看護大学": {
+  "source": "https://www.fdcnet.ac.jp/ncol/index.php",
+  "url": "https://n.fdcnet.ac.jp/theme/ncol/favicon/apple-touch-icon.png",
+  "type": "official"
+ },
+ "秋田看護福祉大学": {
+  "source": "https://www.well.ac.jp/",
+  "url": "https://www.well.ac.jp/assets/themes/custom/assets/img/common/footer-logo.png",
+  "type": "official"
+ },
+ "種智院大学": {
+  "source": "https://www.shuchiin.ac.jp/",
+  "url": "https://www.shuchiin.ac.jp/common/img/common/logo.png",
+  "type": "official"
+ },
+ "第一工科大学": {
+  "source": "https://www.daiichi-koudai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.daiichi-koudai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "筑波技術大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:National_University_Corporation_Tsukuba_University_of_Technology_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/National_University_Corporation_Tsukuba_University_of_Technology_Logo.svg/250px-National_University_Corporation_Tsukuba_University_of_Technology_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "国立大学法人筑波技術大学",
+  "type": "commons"
+ },
+ "筑紫女学園大学": {
+  "source": "https://www.chikushi-u.ac.jp/",
+  "url": "https://www.chikushi-u.ac.jp/wp-content/uploads/2025/04/icon-512x512-1-400x400.png",
+  "type": "icon"
+ },
+ "美作大学": {
+  "source": "https://mimasaka.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://mimasaka.jp&size=128",
+  "type": "icon"
+ },
+ "羽衣国際大学": {
+  "source": "https://www.hagoromo.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hagoromo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "聖学院大学": {
+  "source": "https://www.seigakuin-univ.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.seigakuin-univ.ac.jp&size=128",
+  "type": "icon"
+ },
+ "育英大学": {
+  "source": "https://www.ikuei-g.ac.jp/university/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ikuei-g.ac.jp&size=128",
+  "type": "icon"
+ },
+ "至学館大学": {
+  "source": "https://www.sgk.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sgk.ac.jp&size=128",
+  "type": "icon"
+ },
+ "芦屋大学": {
+  "source": "https://www.ashiya-u.ac.jp/",
+  "url": "https://www.ashiya-u.ac.jp/common/h_logo.png",
+  "type": "official"
+ },
+ "花園大学": {
+  "source": "https://www.hanazono.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hanazono.ac.jp&size=128",
+  "type": "icon"
+ },
+ "藤女子大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Fuji_Women%27s_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Fuji_Women%27s_University_Logo.svg/250px-Fuji_Women%27s_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人藤学園 藤女子大学",
+  "type": "commons"
+ },
+ "西九州大学": {
+  "source": "https://www.nisikyu-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nisikyu-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "西南女学院大学": {
+  "source": "https://www.seinan-jo.ac.jp/",
+  "url": "https://www.seinan-jo.ac.jp/seinan-university/wp-content/themes/seinan_university/library/images/logo.svg",
+  "type": "official"
+ },
+ "西日本工業大学": {
+  "source": "https://www3.nishitech.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www3.nishitech.ac.jp&size=128",
+  "type": "icon"
+ },
+ "西武文理大学": {
+  "source": "https://www.bunri-c.ac.jp/univ/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.bunri-c.ac.jp&size=128",
+  "type": "icon"
+ },
+ "足利大学": {
+  "source": "https://ashikaga.ac.jp/",
+  "url": "https://ashikaga.ac.jp/wp-content/uploads/2023/12/favicon-300x300.png",
+  "type": "official"
+ },
+ "金城大学": {
+  "source": "https://www.kinjo.ac.jp/ku/",
+  "url": "https://www.kinjo.ac.jp/ku/icon-192.png",
+  "type": "official"
+ },
+ "鎮西学院大学": {
+  "source": "https://www.wesleyan.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.wesleyan.ac.jp&size=128",
+  "type": "icon"
+ },
+ "長岡崇徳大学": {
+  "source": "https://sutoku-u.ac.jp/",
+  "url": "https://sutoku-u.ac.jp/cms/wp-content/uploads/fbrfg/apple-touch-icon.png",
+  "type": "official"
+ },
+ "長崎国際大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Nagasaki_International_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Nagasaki_International_University_Logo.svg/250px-Nagasaki_International_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人九州文化学園 長崎国際大学",
+  "type": "commons"
+ },
+ "長崎外国語大学": {
+  "source": "https://www.nagasaki-gaigo.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nagasaki-gaigo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "長崎純心大学": {
+  "source": "https://www.n-junshin.ac.jp/univ/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.n-junshin.ac.jp&size=128",
+  "type": "icon"
+ },
+ "長崎総合科学大学": {
+  "source": "https://nias.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://nias.ac.jp&size=128",
+  "type": "icon"
+ },
+ "開志専門職大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Kaishi_Professional_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Kaishi_Professional_University_Logo.svg/250px-Kaishi_Professional_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人新潟総合学院 開志専門職大学",
+  "type": "commons"
+ },
+ "関東学園大学": {
+  "source": "https://www.kanto-gakuen.ac.jp/univer2/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kanto-gakuen.ac.jp&size=128",
+  "type": "icon"
+ },
+ "電動モビリティシステム専門職大学": {
+  "source": "https://www.mobility-ac.com/",
+  "url": "https://static.wixstatic.com/media/fcfe0f_48dc475adbf644f781131cd302fcde82%7Emv2.png/v1/fill/w_192%2Ch_192%2Clg_1%2Cusm_0.66_1.00_0.01/fcfe0f_48dc475adbf644f781131cd302fcde82%7Emv2.png",
+  "type": "official"
+ },
+ "静岡理工科大学": {
+  "source": "https://www.sist.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sist.ac.jp&size=128",
+  "type": "icon"
+ },
+ "静岡産業大学": {
+  "source": "https://www.ssu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ssu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "高千穂大学": {
+  "source": "https://www.takachiho.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.takachiho.jp&size=128",
+  "type": "official"
+ },
+ "高知健康科学大学": {
+  "source": "https://ko-ken-k3.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://ko-ken-k3.ac.jp&size=128",
+  "type": "icon"
+ },
+ "鳥取看護大学": {
+  "source": "https://www.tcn.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tcn.ac.jp&size=128",
+  "type": "icon"
+ },
+ "ＹＩＣ中京学院大学": {
+  "source": "https://www.chukyogakuin-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.chukyogakuin-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "いわて富士大学": {
+  "source": "https://www.fuji-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fuji-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "ぐんま未来大学": {
+  "source": "https://www.gmu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.gmu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "こども教育宝仙大学": {
+  "source": "https://hosen.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://hosen.ac.jp&size=128",
+  "type": "icon"
+ },
+ "アール医療専門職大学": {
+  "source": "https://a-ru.ac.jp/university/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://a-ru.ac.jp&size=128",
+  "type": "icon"
+ },
+ "エリザベト音楽大学": {
+  "source": "https://www.eum.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.eum.ac.jp&size=128",
+  "type": "icon"
+ },
+ "ノースアジア大学": {
+  "source": "https://www.nau.ac.jp/",
+  "url": "https://www.nau.ac.jp/assets/themes/custom/apple-touch-icon.png",
+  "type": "official"
+ },
+ "一宮研伸大学": {
+  "source": "https://www.ikc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ikc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "九州女子大学": {
+  "source": "https://www.kwuc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kwuc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "九州情報大学": {
+  "source": "https://www.kiis.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kiis.ac.jp&size=128",
+  "type": "icon"
+ },
+ "九州栄養福祉大学": {
+  "source": "https://www.knwu.ac.jp/",
+  "url": "https://www.knwu.ac.jp/common/logo_pc.png",
+  "type": "official"
+ },
+ "仁愛大学": {
+  "source": "https://www.jindai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.jindai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "仙台大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Sendai_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Sendai_University_Logo.svg/250px-Sendai_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人朴沢学園 仙台大学",
+  "type": "commons"
+ },
+ "仙台白百合大学": {
+  "source": "https://sendai-shirayuri.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://sendai-shirayuri.ac.jp&size=128",
+  "type": "icon"
+ },
+ "佐久大学": {
+  "source": "https://www.saku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.saku.ac.jp&size=128",
+  "type": "icon"
+ },
+ "健康科学大学": {
+  "source": "https://www.kenkoudai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kenkoudai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "八戸学院大学": {
+  "source": "https://www.hachinohe-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hachinohe-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "函館大学": {
+  "source": "https://www.hakodate-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hakodate-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "北洋大学": {
+  "source": "https://hokuyo.ac.jp/smarts/index/0/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://hokuyo.ac.jp&size=128",
+  "type": "icon"
+ },
+ "北海商科大学": {
+  "source": "https://www.hokkai.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hokkai.ac.jp&size=128",
+  "type": "icon"
+ },
+ "北海道千歳リハビリテーション大学": {
+  "source": "https://www.chitose-reha.ac.jp/",
+  "url": "https://www.chitose-reha.ac.jp/android-chrome-256x256.png",
+  "type": "official"
+ },
+ "北陸学院大学": {
+  "source": "https://www.hokurikugakuin.ac.jp/univ/",
+  "url": "https://www.hokurikugakuin.ac.jp/univ/wp_univ/wp-content/themes/hgu/img/common/apple-touch-icon.png",
+  "type": "official"
+ },
+ "名古屋産業大学": {
+  "source": "https://www.nagoya-su.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nagoya-su.ac.jp&size=128",
+  "type": "icon"
+ },
+ "和歌山信愛大学": {
+  "source": "https://www.wsu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.wsu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "嘉悦大学": {
+  "source": "https://www.kaetsu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kaetsu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "国立音楽大学": {
+  "source": "https://www.kunitachi.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kunitachi.ac.jp&size=128",
+  "type": "icon"
+ },
+ "国際ファッション専門職大学": {
+  "source": "https://www.piif.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.piif.ac.jp&size=128",
+  "type": "icon"
+ },
+ "多摩大学": {
+  "source": "https://www.tama.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tama.ac.jp&size=128",
+  "type": "icon"
+ },
+ "大阪行岡医療大学": {
+  "source": "https://www.yukioka-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.yukioka-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "宇部フロンティア大学": {
+  "source": "https://www.frontier-u.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.frontier-u.jp&size=128",
+  "type": "icon"
+ },
+ "宮崎国際大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:MIClogo.gif",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/MIClogo.gif/250px-MIClogo.gif",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Miyazakienglish",
+  "type": "commons"
+ },
+ "山陽学園大学": {
+  "source": "https://www.sguc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sguc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "岐阜女子大学": {
+  "source": "https://gijodai.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://gijodai.jp&size=128",
+  "type": "icon"
+ },
+ "岡崎大学": {
+  "source": "https://www.okazaki.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.okazaki.ac.jp&size=128",
+  "type": "icon"
+ },
+ "岩手保健医療大学": {
+  "source": "https://www.iwate-uhms.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.iwate-uhms.ac.jp&size=128",
+  "type": "icon"
+ },
+ "平成音楽大学": {
+  "source": "https://www.heisei-music.ac.jp/",
+  "url": "https://www.heisei-music.ac.jp/assets/images/apple-touch-icon.png",
+  "type": "official"
+ },
+ "広島文化学園大学": {
+  "source": "https://www.hbg.ac.jp/",
+  "url": "https://www.hbg.ac.jp/images/common/logo.svg",
+  "type": "official"
+ },
+ "弘前医療福祉大学": {
+  "source": "https://www.hirosakiuhw.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hirosakiuhw.jp&size=128",
+  "type": "icon"
+ },
+ "弘前学院大学": {
+  "source": "https://www.hirogaku.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.hirogaku.ac.jp&size=128",
+  "type": "icon"
+ },
+ "志學館大学": {
+  "source": "https://www.shigakukan.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shigakukan.ac.jp&size=128",
+  "type": "icon"
+ },
+ "愛国学園大学": {
+  "source": "https://www.aikoku-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.aikoku-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "敬和学園大学": {
+  "source": "https://www.keiwa-c.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.keiwa-c.ac.jp&size=128",
+  "type": "icon"
+ },
+ "新潟リハビリテーション大学": {
+  "source": "https://nur.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://nur.ac.jp&size=128",
+  "type": "icon"
+ },
+ "新潟産業大学": {
+  "source": "https://www.nsu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nsu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "新潟食料農業大学": {
+  "source": "https://nafu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://nafu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "日本ウェルネススポーツ大学": {
+  "source": "https://www.nihonwellness.jp/",
+  "url": "https://www.nihonwellness.jp/common/images/hdr_logo_01.jpg",
+  "type": "official"
+ },
+ "日本文理大学": {
+  "source": "https://www.nbu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nbu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "日本映画大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Japan_Institute_of_the_Moving_Image_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Japan_Institute_of_the_Moving_Image_Logo.svg/250px-Japan_Institute_of_the_Moving_Image_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人神奈川映像学園 日本映画大学",
+  "type": "commons"
+ },
+ "日本赤十字北海道看護大学": {
+  "source": "https://www.rchokkaido-cn.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.rchokkaido-cn.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東京基督教大学": {
+  "source": "https://www.tci.ac.jp/",
+  "url": "https://www.tci.ac.jp/img/common/logo.svg",
+  "type": "official"
+ },
+ "東京神学大学": {
+  "source": "https://www.tuts.ac.jp/",
+  "url": "https://www.tuts.ac.jp/shared/img/common/head-logo_sp.webp",
+  "type": "official"
+ },
+ "東京聖栄大学": {
+  "source": "https://www.tsc-05.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.tsc-05.ac.jp&size=128",
+  "type": "icon"
+ },
+ "東大阪大学": {
+  "source": "https://www.higashiosaka.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.higashiosaka.ac.jp&size=128",
+  "type": "icon"
+ },
+ "松蔭大学": {
+  "source": "https://www.shoin-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shoin-u.ac.jp&size=128",
+  "type": "icon"
+ },
+ "武蔵野学院大学": {
+  "source": "https://www.musashino.ac.jp/mgu/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.musashino.ac.jp&size=128",
+  "type": "icon"
+ },
+ "沖縄キリスト教学院大学": {
+  "source": "https://www.ocjc.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ocjc.ac.jp&size=128",
+  "type": "icon"
+ },
+ "浜松学院大学": {
+  "source": "https://www.hamagaku.ac.jp/hgu/",
+  "url": "https://www.hamagaku.ac.jp/hgu/common/images/head_logo.svg",
+  "type": "official"
+ },
+ "清和大学": {
+  "source": "https://www.seiwa-univ.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.seiwa-univ.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福岡国際音楽大学": {
+  "source": "https://fukuoka.takagigakuen.ac.jp/index.php",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://fukuoka.takagigakuen.ac.jp&size=128",
+  "type": "icon"
+ },
+ "福島学院大学": {
+  "source": "https://www.fukushima-college.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.fukushima-college.ac.jp&size=128",
+  "type": "icon"
+ },
+ "聖カタリナ大学": {
+  "source": "https://www.catherine.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.catherine.ac.jp&size=128",
+  "type": "icon"
+ },
+ "聖マリア学院大学": {
+  "source": "https://www.st-mary.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.st-mary.ac.jp&size=128",
+  "type": "icon"
+ },
+ "育英館大学": {
+  "source": "https://www.ikueikan.ac.jp/",
+  "url": "https://www.ikueikan.ac.jp/wp-content/uploads/2026/10/cropped-favicon-ik512-192x192.png",
+  "type": "official"
+ },
+ "至誠館大学": {
+  "source": "https://commons.wikimedia.org/wiki/File:Shiseikan_University_Logo.svg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Shiseikan_University_Logo.svg/250px-Shiseikan_University_Logo.svg.png",
+  "license": "Public domain",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "学校法人萩至誠館 至誠館大学",
+  "type": "commons"
+ },
+ "身延山大学": {
+  "source": "https://www.min.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.min.ac.jp&size=128",
+  "type": "icon"
+ },
+ "郡山女子大学": {
+  "source": "https://www.koriyama-kgc.ac.jp/",
+  "url": "https://www.koriyama-kgc.ac.jp/wp-content/themes/kgc2018/images/img-common/favicon-96x96.png",
+  "type": "official"
+ },
+ "鈴鹿大学": {
+  "source": "https://www.suzuka.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.suzuka.ac.jp&size=128",
+  "type": "icon"
+ },
+ "長岡大学": {
+  "source": "https://www.nagaokauniv.ac.jp/",
+  "url": "https://www.nagaokauniv.ac.jp/cms/wp-content/themes/nagaokauniv/apple-touch-icon-180x180.png",
+  "type": "official"
+ },
+ "関西看護医療大学": {
+  "source": "https://www.kki.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.kki.ac.jp&size=128",
+  "type": "icon"
+ },
+ "青森中央学院大学": {
+  "source": "https://www.aomoricgu.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.aomoricgu.ac.jp&size=128",
+  "type": "icon"
+ },
+ "静岡福祉大学": {
+  "source": "https://www.suw.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.suw.ac.jp&size=128",
+  "type": "icon"
+ },
+ "静岡英和学院大学": {
+  "source": "https://www.shizuoka-eiwa.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.shizuoka-eiwa.ac.jp&size=128",
+  "type": "icon"
+ },
+ "高松大学": {
+  "source": "https://www.takamatsu-u.ac.jp/",
+  "url": "https://www.takamatsu-u.ac.jp/wp-content/themes/takamatsu-u_2024/assets/images/common/logo_common.png",
+  "type": "official"
+ },
+ "高知リハビリテーション専門職大学": {
+  "source": "https://kpur.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://kpur.ac.jp&size=128",
+  "type": "icon"
+ },
+ "高知学園大学": {
+  "source": "https://kochi-gu.ac.jp/",
+  "url": "https://kochi-gu.ac.jp/wpsys/wp-content/uploads/2021/01/学園大学_アイコンのみ-150x150.jpg",
+  "type": "official"
+ },
+ "高野山大学": {
+  "source": "https://www.koyasan-u.ac.jp/",
+  "url": "https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.koyasan-u.ac.jp&size=128",
+  "type": "icon"
+ }
+}

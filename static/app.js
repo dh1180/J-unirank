@@ -182,46 +182,40 @@ function select(k, title, choices) {
     "</label>"
   );
 }
-function picture(u, large = false) {
-  const p = u.photo,
-    thumb = window.thumbs?.[u.id];
-  const src =
-    large && p ? p.url : thumb || (u.local ? "api/thumbs/" + u.id : p?.url);
+function universityMark(u, large = false) {
+  const src = window.marks?.[u.id] || (u.logo && "api/logos/" + u.id);
+  const initials = Array.from(u.ja).slice(0, 2).join("");
   return (
-    '<span class="pic ' +
-    (large ? "wide" : "") +
-    '"><span>' +
-    h(u.ja.slice(0, 2)) +
-    "</span>" +
+    '<span class="mark' +
+    (large ? " main-mark" : "") +
+    '" aria-hidden="true">' +
     (src
-      ? '<img alt="' +
-        h(u.ja) +
-        '" src="' +
-        h(src) +
-        '" ' +
-        (p && (large || u.local)
-          ? 'data-fallback="' +
-            h(large ? thumb || (u.local ? "api/thumbs/" + u.id : "") : p.url) +
-            '"'
-          : "") +
-        ' loading="lazy" referrerpolicy="no-referrer">'
-      : "") +
+      ? '<img src="' + h(src) + '" alt="" loading="' +
+        (large ? "eager" : "lazy") + '" data-fallback="' + h(initials) + '">'
+      : h(initials)) +
     "</span>"
   );
 }
-document.addEventListener(
-  "error",
-  (e) => {
-    let a = e.target;
-    if (a.tagName === "IMG" && a.parentElement?.classList.contains("pic")) {
-      if (a.dataset.fallback) {
-        a.src = a.dataset.fallback;
-        delete a.dataset.fallback;
-      } else a.remove();
-    }
-  },
-  true,
-);
+document.addEventListener("error", (event) => {
+  const target = event.target;
+  if (target.matches?.(".mark img")) {
+    target.parentElement.textContent = target.dataset.fallback;
+  }
+}, true);
+function markSource(mark) {
+  if (!mark) return "";
+  const title = mark.type === "commons"
+    ? t("로고 출처", "ロゴ出典")
+    : mark.type === "icon"
+      ? t("대학 공식 사이트 아이콘", "大学サイトのアイコン")
+      : t("대학 로고 출처", "大学ロゴの出典");
+  return '<small class="credit">' +
+    link(mark.source, title) +
+    (mark.author ? " · " + h(mark.author) : "") +
+    (mark.license ? " · " + link(mark.licenseUrl, mark.license) +
+      " · " + t("크기·여백 조정", "サイズ・余白の調整") : "") +
+    "</small>";
+}
 function header() {
   return (
     '<header><div class="wrap head">' +
@@ -399,7 +393,7 @@ function base(u, admission) {
     u.id +
     (admission ? '" data-entry="' + u.cuts.indexOf(admission) : "") +
     '">' +
-    picture(u) +
+    universityMark(u) +
     "<span><strong>" +
     name(u) +
     "</strong><small>" +
@@ -741,11 +735,11 @@ const helps = () =>
     "合格者最低点は過年度の実績、出願資格は出願の条件、選考基準は大学の判定基準です。年度、科目、配点が異なる数値の単純比較はできません。未確認は資料未収集を示します。出願前に必ず最新の募集要項をご確認ください。JASSOの渡日前入学許可に関する情報は調査時点のものです。目安点と実際の合格者最低点は異なります。",
   ) +
   "</p><h3>" +
-  t("대학 정보와 사진", "大学情報・写真") +
+  t("대학 정보와 로고", "大学情報・ロゴ") +
   "</h3><p>" +
   t(
-    "문부과학성 학교 코드(2026년 5월 잠정판)의 설립 유형과 본부 소재지를 기준으로 했어요. 2027년 신설·변경 예정 교명이 포함돼요. 한국어 교명과 학부명은 검색용 번역이에요. 영문명은 문부과학성 영문 대학 목록을 참고했어요. 캠퍼스 사진의 출처와 라이선스는 각 대학 상세에 표시돼요.",
-    "文科省学校コード（2026年5月暫定版）の設置区分と本部所在地に準拠。新設・改称予定の名称を含みます。韓国語名は検索用の訳です。写真のクレジットは各大学の詳細に表示しています。",
+    "문부과학성 학교 코드(2026년 5월 잠정판)의 설립 유형과 본부 소재지를 기준으로 했어요. 2027년 신설·변경 예정 교명이 포함돼요. 한국어 교명과 학부명은 검색용 번역이에요. 영문명은 문부과학성 영문 대학 목록을 참고했어요. 대학 식별용 로고와 공식 사이트 아이콘의 출처는 대학 상세에서 확인할 수 있어요. 각 로고의 권리는 해당 권리자에게 있어요.",
+    "文科省学校コード（2026年5月暫定版）の設置区分と本部所在地に準拠。新設・改称予定の名称を含みます。韓国語名は検索用の訳です。大学の識別に使用しているロゴや大学サイトのアイコンの出典は各大学の詳細に表示しています。各ロゴの権利はそれぞれの権利者に帰属します。",
   ) +
   "</p>" +
   link("https://www.mext.go.jp/b_menu/toukei/mext_01087.html", "文部科学省") +
@@ -784,11 +778,11 @@ function cutList(u) {
   return opts + visible.map(cut).join("");
 }
 function detail(u) {
-  const p = u.photo,
+  const p = u.logo,
     c = s.panel === "cuts";
   return (
     '<div class="intro">' +
-    picture(u, true) +
+    universityMark(u, true) +
     '<div><span class="year">' +
     type(u.type) +
     " · " +
@@ -800,15 +794,7 @@ function detail(u) {
     "</small>" +
     actions(u) +
     "</div></div>" +
-    (p
-      ? '<small class="credit">' +
-        link(p.source, p.author) +
-        " · " +
-        (p.licenseUrl ? link(p.licenseUrl, p.license) : h(p.license)) +
-        " · " +
-        t("자르기·축소", "トリミング・縮小") +
-        "</small>"
-      : "") +
+    markSource(p) +
     '<div class="switch"><button class="' +
     (!c ? "on" : "") +
     '" data-panel="score">' +

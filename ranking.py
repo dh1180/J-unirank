@@ -75,10 +75,10 @@ def prepare(build_spark=False):
         if batch.get("version") == version and batch.get("ranks") == expected:
             engine = "spark"
             expected = batch["ranks"]
-    photos = read("photos.json")
+    logos = read("logos.json")
     admissions = read("admissions.json")
     indexes = {
-        r["id"]: dict(r, rank=expected[r["id"]], photo=photos.get(r["ja"]), cuts=[])
+        r["id"]: dict(r, rank=expected[r["id"]], logo=logos.get(r["ja"]), cuts=[])
         for r in rows
     }
     for entry in admissions:
