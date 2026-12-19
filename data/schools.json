@@ -353,7 +353,7 @@
   "en": "Notre Dame Seishin University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 38.12,
+  "avg": 38.125,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -541,7 +541,7 @@
   "en": "Mie University",
   "lo": 40.0,
   "hi": 65.0,
-  "avg": 49.14,
+  "avg": 49.14473684210526,
   "count": 38,
   "bf": 0,
   "faculties": [
@@ -597,7 +597,7 @@
   "en": "Sophia University",
   "lo": 52.5,
   "hi": 65.0,
-  "avg": 61.34,
+  "avg": 61.339285714285715,
   "count": 28,
   "bf": 0,
   "faculties": [
@@ -717,7 +717,7 @@
   "en": "Chukyo University",
   "lo": 42.5,
   "hi": 52.5,
-  "avg": 46.94,
+  "avg": 46.94444444444444,
   "count": 27,
   "bf": 0,
   "faculties": [
@@ -820,7 +820,7 @@
   "en": "Chuo University",
   "lo": 55.0,
   "hi": 60.0,
-  "avg": 57.44,
+  "avg": 57.44444444444444,
   "count": 45,
   "bf": 0,
   "faculties": [
@@ -908,7 +908,7 @@
   "en": "Nakamura Gakuen University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 38.12,
+  "avg": 38.125,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -936,7 +936,7 @@
   "en": "Chubu University",
   "lo": 37.5,
   "hi": 50.0,
-  "avg": 40.69,
+  "avg": 40.689655172413794,
   "count": 29,
   "bf": 0,
   "faculties": [
@@ -1016,7 +1016,7 @@
   "en": "Kurume University",
   "lo": 35.0,
   "hi": 62.5,
-  "avg": 39.55,
+  "avg": 39.54545454545455,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -1180,7 +1180,7 @@
   "en": "Kyushu University",
   "lo": 52.5,
   "hi": 67.5,
-  "avg": 58.64,
+  "avg": 58.642857142857146,
   "count": 35,
   "bf": 0,
   "faculties": [
@@ -1267,7 +1267,7 @@
   "en": "Kyushu Institute of Technology",
   "lo": 50.0,
   "hi": 52.5,
-  "avg": 51.39,
+  "avg": 51.388888888888886,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -1359,7 +1359,7 @@
   "en": "Kyushu Sangyo University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 39.4,
+  "avg": 39.404761904761905,
   "count": 21,
   "bf": 0,
   "faculties": [
@@ -1475,7 +1475,7 @@
   "en": "Asia University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.61,
+  "avg": 38.611111111111114,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -1550,7 +1550,7 @@
   "ko": "교토고카대학",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -1602,7 +1602,7 @@
   "en": "Kyoto University of Foreign Studies",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.18,
+  "avg": 38.18181818181818,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -1626,7 +1626,7 @@
   "en": "Kyoto University",
   "lo": 60.0,
   "hi": 70.0,
-  "avg": 66.07,
+  "avg": 66.07142857142857,
   "count": 21,
   "bf": 0,
   "faculties": [
@@ -1681,7 +1681,7 @@
   "ko": "교토여자대학",
   "lo": 40.0,
   "hi": 47.5,
-  "avg": 43.65,
+  "avg": 43.65384615384615,
   "count": 13,
   "bf": 0,
   "faculties": [
@@ -1729,7 +1729,7 @@
   "en": "Kyoto Institute of Technology",
   "lo": 55.0,
   "hi": 57.5,
-  "avg": 55.36,
+  "avg": 55.357142857142854,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -1749,7 +1749,7 @@
   "en": "Kyoto City University of Arts",
   "lo": 42.5,
   "hi": 57.5,
-  "avg": 49.77,
+  "avg": 49.77272727272727,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -1793,7 +1793,7 @@
   "en": "Kyoto Prefectural University",
   "lo": 52.5,
   "hi": 62.5,
-  "avg": 57.08,
+  "avg": 57.083333333333336,
   "count": 12,
   "bf": 0,
   "faculties": [
@@ -1829,7 +1829,7 @@
   "en": "Kyoto University of Education",
   "lo": 42.5,
   "hi": 52.5,
-  "avg": 48.04,
+  "avg": 48.035714285714285,
   "count": 14,
   "bf": 0,
   "faculties": [
@@ -1877,7 +1877,7 @@
   "en": "Kyoto Tachibana University",
   "lo": 37.5,
   "hi": 47.5,
-  "avg": 42.84,
+  "avg": 42.84090909090909,
   "count": 22,
   "bf": 0,
   "faculties": [
@@ -1933,7 +1933,7 @@
   "en": "Kyoto Sangyo University",
   "lo": 40.0,
   "hi": 50.0,
-  "avg": 43.93,
+  "avg": 43.92857142857143,
   "count": 21,
   "bf": 0,
   "faculties": [
@@ -2013,7 +2013,7 @@
   "en": "Kyoto Seika University",
   "lo": 35.0,
   "hi": 50.0,
-  "avg": 41.09,
+  "avg": 41.09375,
   "count": 16,
   "bf": 0,
   "faculties": [
@@ -2073,7 +2073,7 @@
   "en": "Kyoto University of the Arts",
   "lo": 40.0,
   "hi": 50.0,
-  "avg": 45.42,
+  "avg": 45.416666666666664,
   "count": 24,
   "bf": 0,
   "faculties": [
@@ -2113,7 +2113,7 @@
   "en": "University of Human Environments",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 37.19,
+  "avg": 37.1875,
   "count": 8,
   "bf": 2,
   "faculties": [
@@ -2336,7 +2336,7 @@
   "en": "Saga University",
   "lo": 45.0,
   "hi": 62.5,
-  "avg": 49.17,
+  "avg": 49.166666666666664,
   "count": 18,
   "bf": 0,
   "faculties": [
@@ -2452,7 +2452,7 @@
   "en": "Shinshu University",
   "lo": 45.0,
   "hi": 62.5,
-  "avg": 50.22,
+  "avg": 50.22222222222222,
   "count": 45,
   "bf": 0,
   "faculties": [
@@ -2532,7 +2532,7 @@
   "en": "Kurashiki University of Science And The Arts",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 3,
   "bf": 2,
   "faculties": [
@@ -2704,7 +2704,7 @@
   "en": "Suwa University of Science",
   "lo": 45.0,
   "hi": 50.0,
-  "avg": 46.67,
+  "avg": 46.666666666666664,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -2795,7 +2795,7 @@
   "ko": "교리쓰여자대학",
   "lo": 40.0,
   "hi": 45.0,
-  "avg": 41.67,
+  "avg": 41.666666666666664,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -2871,7 +2871,7 @@
   "en": "Hyogo University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -2987,7 +2987,7 @@
   "en": "Beppu University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 4,
   "bf": 3,
   "faculties": [
@@ -3019,7 +3019,7 @@
   "en": "Maebashi Institute of Technology",
   "lo": 42.5,
   "hi": 50.0,
-  "avg": 44.17,
+  "avg": 44.166666666666664,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -3083,7 +3083,7 @@
   "en": "The University of Kitakyushu",
   "lo": 45.0,
   "hi": 50.0,
-  "avg": 47.86,
+  "avg": 47.857142857142854,
   "count": 14,
   "bf": 0,
   "faculties": [
@@ -3127,7 +3127,7 @@
   "en": "Hokusei Gakuen University",
   "lo": 37.5,
   "hi": 47.5,
-  "avg": 42.78,
+  "avg": 42.77777777777778,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -3203,7 +3203,7 @@
   "en": "Hokkai - Gakuen University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 38.44,
+  "avg": 38.4375,
   "count": 16,
   "bf": 0,
   "faculties": [
@@ -3319,7 +3319,7 @@
   "en": "Hokkaido University",
   "lo": 52.5,
   "hi": 67.5,
-  "avg": 61.02,
+  "avg": 61.01851851851852,
   "count": 27,
   "bf": 0,
   "faculties": [
@@ -3499,7 +3499,7 @@
   "en": "Hokkaido University of Science",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 38.27,
+  "avg": 38.26923076923077,
   "count": 13,
   "bf": 0,
   "faculties": [
@@ -3583,7 +3583,7 @@
   "en": "Kitasato University",
   "lo": 37.5,
   "hi": 62.5,
-  "avg": 45.87,
+  "avg": 45.869565217391305,
   "count": 23,
   "bf": 0,
   "faculties": [
@@ -3751,7 +3751,7 @@
   "en": "Chiba University of Commerce",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 40.42,
+  "avg": 40.416666666666664,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -3783,7 +3783,7 @@
   "en": "Chiba University",
   "lo": 42.5,
   "hi": 67.5,
-  "avg": 57.08,
+  "avg": 57.083333333333336,
   "count": 42,
   "bf": 0,
   "faculties": [
@@ -3843,7 +3843,7 @@
   "en": "Chiba Institute of Technology",
   "lo": 40.0,
   "hi": 47.5,
-  "avg": 43.12,
+  "avg": 43.125,
   "count": 16,
   "bf": 0,
   "faculties": [
@@ -3951,7 +3951,7 @@
   "en": "Senri Kinran University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 38.33,
+  "avg": 38.333333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -4075,7 +4075,7 @@
   "en": "Kibi International University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.79,
+  "avg": 36.785714285714285,
   "count": 7,
   "bf": 4,
   "faculties": [
@@ -4111,7 +4111,7 @@
   "en": "Doshisha University",
   "lo": 55.0,
   "hi": 62.5,
-  "avg": 59.41,
+  "avg": 59.4078947368421,
   "count": 38,
   "bf": 0,
   "faculties": [
@@ -4182,7 +4182,7 @@
   "ko": "도시샤여자대학",
   "lo": 37.5,
   "hi": 47.5,
-  "avg": 43.08,
+  "avg": 43.07692307692308,
   "count": 13,
   "bf": 0,
   "faculties": [
@@ -4282,7 +4282,7 @@
   "en": "Nagoya University of Foreign Studies",
   "lo": 42.5,
   "hi": 50.0,
-  "avg": 45.18,
+  "avg": 45.17857142857143,
   "count": 14,
   "bf": 0,
   "faculties": [
@@ -4310,7 +4310,7 @@
   "en": "Nagoya University",
   "lo": 52.5,
   "hi": 67.5,
-  "avg": 59.48,
+  "avg": 59.479166666666664,
   "count": 24,
   "bf": 0,
   "faculties": [
@@ -4362,7 +4362,7 @@
   "en": "Nagoya University of Arts And Sciences",
   "lo": 42.5,
   "hi": 47.5,
-  "avg": 45.62,
+  "avg": 45.625,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -4446,7 +4446,7 @@
   "en": "Nagoya Institute of Technology",
   "lo": 57.5,
   "hi": 60.0,
-  "avg": 57.78,
+  "avg": 57.77777777777778,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -4466,7 +4466,7 @@
   "en": "Nagoya City University",
   "lo": 50.0,
   "hi": 65.0,
-  "avg": 56.96,
+  "avg": 56.964285714285715,
   "count": 14,
   "bf": 0,
   "faculties": [
@@ -4682,7 +4682,7 @@
   "en": "Meijo University",
   "lo": 45.0,
   "hi": 52.5,
-  "avg": 49.06,
+  "avg": 49.0625,
   "count": 24,
   "bf": 0,
   "faculties": [
@@ -4878,7 +4878,7 @@
   "en": "Wakayama University",
   "lo": 35.0,
   "hi": 55.0,
-  "avg": 47.19,
+  "avg": 47.1875,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -4914,7 +4914,7 @@
   "en": "Wakayama Medical University",
   "lo": 50.0,
   "hi": 62.5,
-  "avg": 55.83,
+  "avg": 55.833333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -4941,7 +4941,7 @@
   "ko": "이즈미대학",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -4960,7 +4960,7 @@
   "ko": "와요여자대학",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 37.08,
+  "avg": 37.083333333333336,
   "count": 6,
   "bf": 3,
   "faculties": [
@@ -5080,7 +5080,7 @@
   "en": "Shitennoji University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.41,
+  "avg": 38.40909090909091,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -5160,7 +5160,7 @@
   "en": "Shijonawate Gakuen University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.67,
+  "avg": 36.666666666666664,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -5184,7 +5184,7 @@
   "en": "Kokushikan University",
   "lo": 37.5,
   "hi": 50.0,
-  "avg": 42.33,
+  "avg": 42.333333333333336,
   "count": 15,
   "bf": 0,
   "faculties": [
@@ -5276,7 +5276,7 @@
   "en": "International University of Health And Welfare",
   "lo": 35.0,
   "hi": 67.5,
-  "avg": 40.09,
+  "avg": 40.092592592592595,
   "count": 27,
   "bf": 0,
   "faculties": [
@@ -5415,7 +5415,7 @@
   "en": "Kokugakuin University",
   "lo": 50.0,
   "hi": 57.5,
-  "avg": 53.67,
+  "avg": 53.666666666666664,
   "count": 15,
   "bf": 0,
   "faculties": [
@@ -5455,7 +5455,7 @@
   "en": "Sonoda University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -5483,7 +5483,7 @@
   "en": "Josai International University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 36.56,
+  "avg": 36.5625,
   "count": 8,
   "bf": 1,
   "faculties": [
@@ -5519,7 +5519,7 @@
   "en": "Josai University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.56,
+  "avg": 35.55555555555556,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -5579,7 +5579,7 @@
   "en": "Saitama University",
   "lo": 45.0,
   "hi": 57.5,
-  "avg": 53.3,
+  "avg": 53.30357142857143,
   "count": 28,
   "bf": 0,
   "faculties": [
@@ -5663,7 +5663,7 @@
   "en": "Saitama Prefectural University",
   "lo": 45.0,
   "hi": 50.0,
-  "avg": 47.19,
+  "avg": 47.1875,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -5707,7 +5707,7 @@
   "en": "Tama Art University",
   "lo": 40.0,
   "hi": 52.5,
-  "avg": 45.67,
+  "avg": 45.666666666666664,
   "count": 15,
   "bf": 0,
   "faculties": [
@@ -5727,7 +5727,7 @@
   "en": "Oita University",
   "lo": 40.0,
   "hi": 62.5,
-  "avg": 46.12,
+  "avg": 46.125,
   "count": 20,
   "bf": 0,
   "faculties": [
@@ -5811,7 +5811,7 @@
   "en": "Yamato University",
   "lo": 42.5,
   "hi": 50.0,
-  "avg": 45.79,
+  "avg": 45.78947368421053,
   "count": 19,
   "bf": 0,
   "faculties": [
@@ -5850,7 +5850,7 @@
   "ko": "오쓰마여자대학",
   "lo": 35.0,
   "hi": 50.0,
-  "avg": 40.42,
+  "avg": 40.416666666666664,
   "count": 18,
   "bf": 0,
   "faculties": [
@@ -5890,7 +5890,7 @@
   "en": "Otemae University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 37.86,
+  "avg": 37.857142857142854,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -5934,7 +5934,7 @@
   "en": "Daito Bunka University",
   "lo": 37.5,
   "hi": 45.0,
-  "avg": 40.45,
+  "avg": 40.45454545454545,
   "count": 22,
   "bf": 0,
   "faculties": [
@@ -5982,7 +5982,7 @@
   "en": "Taisho University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.12,
+  "avg": 38.125,
   "count": 12,
   "bf": 1,
   "faculties": [
@@ -6058,7 +6058,7 @@
   "en": "Osaka University of Human Sciences",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -6237,7 +6237,7 @@
   "en": "Osaka Medical and Pharmaceutical University",
   "lo": 45.0,
   "hi": 67.5,
-  "avg": 53.33,
+  "avg": 53.333333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -6265,7 +6265,7 @@
   "en": "Osaka University of Commerce",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 36.88,
+  "avg": 36.875,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -6293,7 +6293,7 @@
   "en": "Osaka International University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.07,
+  "avg": 36.07142857142857,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -6381,7 +6381,7 @@
   "en": "Osaka Ohtani University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.21,
+  "avg": 38.214285714285715,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -6433,7 +6433,7 @@
   "en": "Osaka Gakuin University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 36.43,
+  "avg": 36.42857142857143,
   "count": 7,
   "bf": 2,
   "faculties": [
@@ -6477,7 +6477,7 @@
   "en": "Osaka Institute of Technology",
   "lo": 40.0,
   "hi": 45.0,
-  "avg": 42.94,
+  "avg": 42.94117647058823,
   "count": 17,
   "bf": 0,
   "faculties": [
@@ -6529,7 +6529,7 @@
   "en": "Osaka Seikei University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 39.13,
+  "avg": 39.130434782608695,
   "count": 23,
   "bf": 0,
   "faculties": [
@@ -6573,7 +6573,7 @@
   "en": "Osaka Kyoiku University",
   "lo": 40.0,
   "hi": 50.0,
-  "avg": 46.35,
+  "avg": 46.34615384615385,
   "count": 26,
   "bf": 0,
   "faculties": [
@@ -6672,7 +6672,7 @@
   "en": "Osaka Sangyo University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.39,
+  "avg": 35.39473684210526,
   "count": 19,
   "bf": 0,
   "faculties": [
@@ -6808,7 +6808,7 @@
   "en": "Osaka University of Arts",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.93,
+  "avg": 38.92857142857143,
   "count": 14,
   "bf": 1,
   "faculties": [
@@ -6972,7 +6972,7 @@
   "en": "Tenri University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 37.14,
+  "avg": 37.142857142857146,
   "count": 14,
   "bf": 0,
   "faculties": [
@@ -7051,7 +7051,7 @@
   "en": "Nara University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -7074,7 +7074,7 @@
   "ko": "나라여자대학",
   "lo": 50.0,
   "hi": 60.0,
-  "avg": 54.77,
+  "avg": 54.77272727272727,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -7106,7 +7106,7 @@
   "en": "Naragakuen University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.33,
+  "avg": 38.333333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -7214,7 +7214,7 @@
   "en": "Joshibi University of Art And Design",
   "lo": 37.5,
   "hi": 50.0,
-  "avg": 43.33,
+  "avg": 43.333333333333336,
   "count": 15,
   "bf": 0,
   "faculties": [
@@ -7286,7 +7286,7 @@
   "en": "Gakushuin University",
   "lo": 55.0,
   "hi": 60.0,
-  "avg": 57.38,
+  "avg": 57.375,
   "count": 20,
   "bf": 0,
   "faculties": [
@@ -7374,7 +7374,7 @@
   "en": "Utsunomiya University",
   "lo": 42.5,
   "hi": 52.5,
-  "avg": 48.68,
+  "avg": 48.6764705882353,
   "count": 17,
   "bf": 0,
   "faculties": [
@@ -7413,7 +7413,7 @@
   "ko": "야스다여자대학",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 39.17,
+  "avg": 39.166666666666664,
   "count": 18,
   "bf": 0,
   "faculties": [
@@ -7461,7 +7461,7 @@
   "en": "Takarazuka University of Medical and Health Care",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.36,
+  "avg": 35.357142857142854,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -7512,7 +7512,7 @@
   "ko": "짓센여자대학",
   "lo": 37.5,
   "hi": 47.5,
-  "avg": 43.12,
+  "avg": 43.125,
   "count": 12,
   "bf": 0,
   "faculties": [
@@ -7552,7 +7552,7 @@
   "en": "Muroran Institute of Technology",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 39.17,
+  "avg": 39.166666666666664,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -7576,7 +7576,7 @@
   "en": "Miyagi University",
   "lo": 45.0,
   "hi": 47.5,
-  "avg": 45.83,
+  "avg": 45.833333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -7635,7 +7635,7 @@
   "en": "Miyagi University of Education",
   "lo": 45.0,
   "hi": 50.0,
-  "avg": 47.14,
+  "avg": 47.142857142857146,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -7699,7 +7699,7 @@
   "en": "University of Miyazaki",
   "lo": 42.5,
   "hi": 62.5,
-  "avg": 48.86,
+  "avg": 48.86363636363637,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -7855,7 +7855,7 @@
   "en": "Toyama Prefectural University",
   "lo": 42.5,
   "hi": 45.0,
-  "avg": 44.72,
+  "avg": 44.72222222222222,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -7883,7 +7883,7 @@
   "en": "Senshu University",
   "lo": 42.5,
   "hi": 52.5,
-  "avg": 49.12,
+  "avg": 49.125,
   "count": 20,
   "bf": 0,
   "faculties": [
@@ -8075,7 +8075,7 @@
   "en": "Onomichi City University",
   "lo": 42.5,
   "hi": 50.0,
-  "avg": 46.67,
+  "avg": 46.666666666666664,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -8099,7 +8099,7 @@
   "en": "Yamaguchi University",
   "lo": 42.5,
   "hi": 62.5,
-  "avg": 48.58,
+  "avg": 48.58108108108108,
   "count": 37,
   "bf": 0,
   "faculties": [
@@ -8207,7 +8207,7 @@
   "en": "Yamagata University",
   "lo": 42.5,
   "hi": 62.5,
-  "avg": 47.12,
+  "avg": 47.125,
   "count": 20,
   "bf": 0,
   "faculties": [
@@ -8255,7 +8255,7 @@
   "en": "Yamagata Prefectural University of Health Sciences",
   "lo": 45.0,
   "hi": 47.5,
-  "avg": 45.83,
+  "avg": 45.833333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -8295,7 +8295,7 @@
   "en": "University of Yamanashi",
   "lo": 42.5,
   "hi": 67.5,
-  "avg": 47.61,
+  "avg": 47.61363636363637,
   "count": 22,
   "bf": 0,
   "faculties": [
@@ -8519,7 +8519,7 @@
   "en": "Gifu University",
   "lo": 40.0,
   "hi": 65.0,
-  "avg": 50.86,
+  "avg": 50.86206896551724,
   "count": 29,
   "bf": 0,
   "faculties": [
@@ -8602,7 +8602,7 @@
   "en": "Gifu Shotoku Gakuen University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 39.83,
+  "avg": 39.833333333333336,
   "count": 15,
   "bf": 0,
   "faculties": [
@@ -8702,7 +8702,7 @@
   "en": "Okayama University",
   "lo": 50.0,
   "hi": 65.0,
-  "avg": 54.55,
+  "avg": 54.55357142857143,
   "count": 28,
   "bf": 0,
   "faculties": [
@@ -8758,7 +8758,7 @@
   "en": "Okayama University of Science",
   "lo": 35.0,
   "hi": 57.5,
-  "avg": 38.95,
+  "avg": 38.94736842105263,
   "count": 19,
   "bf": 7,
   "faculties": [
@@ -8909,7 +8909,7 @@
   "en": "Iwate University",
   "lo": 42.5,
   "hi": 62.5,
-  "avg": 46.29,
+  "avg": 46.293103448275865,
   "count": 29,
   "bf": 0,
   "faculties": [
@@ -8945,7 +8945,7 @@
   "en": "Iwate Prefectural University",
   "lo": 42.5,
   "hi": 47.5,
-  "avg": 44.38,
+  "avg": 44.375,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -8977,7 +8977,7 @@
   "en": "Shimane University",
   "lo": 37.5,
   "hi": 62.5,
-  "avg": 47.33,
+  "avg": 47.333333333333336,
   "count": 15,
   "bf": 0,
   "faculties": [
@@ -9021,7 +9021,7 @@
   "en": "The University of Shimane",
   "lo": 40.0,
   "hi": 47.5,
-  "avg": 44.72,
+  "avg": 44.72222222222222,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -9053,7 +9053,7 @@
   "en": "Sojo University",
   "lo": 35.0,
   "hi": 52.5,
-  "avg": 39.77,
+  "avg": 39.77272727272727,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -9089,7 +9089,7 @@
   "en": "Kyoto Saga University of Arts",
   "lo": 42.5,
   "hi": 50.0,
-  "avg": 44.72,
+  "avg": 44.72222222222222,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -9109,7 +9109,7 @@
   "en": "Kawasaki University of Medical Welfare",
   "lo": 35.0,
   "hi": 47.5,
-  "avg": 40.94,
+  "avg": 40.9375,
   "count": 8,
   "bf": 8,
   "faculties": [
@@ -9185,7 +9185,7 @@
   "en": "Kogakuin University",
   "lo": 47.5,
   "hi": 52.5,
-  "avg": 51.39,
+  "avg": 51.388888888888886,
   "count": 18,
   "bf": 0,
   "faculties": [
@@ -9217,7 +9217,7 @@
   "en": "Teikyo University",
   "lo": 35.0,
   "hi": 65.0,
-  "avg": 40.67,
+  "avg": 40.670731707317074,
   "count": 41,
   "bf": 0,
   "faculties": [
@@ -9273,7 +9273,7 @@
   "en": "Teikyo Heisei University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.14,
+  "avg": 36.13636363636363,
   "count": 22,
   "bf": 7,
   "faculties": [
@@ -9313,7 +9313,7 @@
   "en": "Teikyo University of Science",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 36.93,
+  "avg": 36.93181818181818,
   "count": 22,
   "bf": 0,
   "faculties": [
@@ -9341,7 +9341,7 @@
   "en": "Tezukayama University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.79,
+  "avg": 36.785714285714285,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -9429,7 +9429,7 @@
   "en": "Tokiwa University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.67,
+  "avg": 36.666666666666664,
   "count": 6,
   "bf": 4,
   "faculties": [
@@ -9457,7 +9457,7 @@
   "en": "Tokoha University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 36.04,
+  "avg": 36.041666666666664,
   "count": 12,
   "bf": 8,
   "faculties": [
@@ -9629,7 +9629,7 @@
   "en": "Hiroshima InternationalUniversity",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.56,
+  "avg": 36.5625,
   "count": 16,
   "bf": 0,
   "faculties": [
@@ -9669,7 +9669,7 @@
   "en": "Hiroshima University",
   "lo": 40.0,
   "hi": 65.0,
-  "avg": 53.07,
+  "avg": 53.06818181818182,
   "count": 44,
   "bf": 0,
   "faculties": [
@@ -9769,7 +9769,7 @@
   "en": "Hiroshima City University",
   "lo": 42.5,
   "hi": 50.0,
-  "avg": 46.67,
+  "avg": 46.666666666666664,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -9921,7 +9921,7 @@
   "en": "Hirosaki University",
   "lo": 40.0,
   "hi": 62.5,
-  "avg": 45.8,
+  "avg": 45.80357142857143,
   "count": 28,
   "bf": 0,
   "faculties": [
@@ -9985,7 +9985,7 @@
   "en": "Tokushima University",
   "lo": 40.0,
   "hi": 62.5,
-  "avg": 48.26,
+  "avg": 48.26086956521739,
   "count": 23,
   "bf": 0,
   "faculties": [
@@ -10029,7 +10029,7 @@
   "en": "Tokushima Bunri University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 36.67,
+  "avg": 36.666666666666664,
   "count": 3,
   "bf": 20,
   "faculties": [
@@ -10149,7 +10149,7 @@
   "en": "Ehime University",
   "lo": 40.0,
   "hi": 62.5,
-  "avg": 47.6,
+  "avg": 47.604166666666664,
   "count": 24,
   "bf": 0,
   "faculties": [
@@ -10281,7 +10281,7 @@
   "en": "Aichi University",
   "lo": 42.5,
   "hi": 50.0,
-  "avg": 46.58,
+  "avg": 46.578947368421055,
   "count": 19,
   "bf": 0,
   "faculties": [
@@ -10481,7 +10481,7 @@
   "en": "Aichi Shukutoku University",
   "lo": 35.0,
   "hi": 47.5,
-  "avg": 41.77,
+  "avg": 41.770833333333336,
   "count": 24,
   "bf": 0,
   "faculties": [
@@ -10605,7 +10605,7 @@
   "en": "Aichi University of The Arts",
   "lo": 37.5,
   "hi": 52.5,
-  "avg": 46.92,
+  "avg": 46.92307692307692,
   "count": 13,
   "bf": 0,
   "faculties": [
@@ -10629,7 +10629,7 @@
   "en": "Keio University",
   "lo": 57.5,
   "hi": 72.5,
-  "avg": 65.31,
+  "avg": 65.3125,
   "count": 16,
   "bf": 0,
   "faculties": [
@@ -10685,7 +10685,7 @@
   "en": "Seijo University",
   "lo": 52.5,
   "hi": 55.0,
-  "avg": 53.18,
+  "avg": 53.18181818181818,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -10717,7 +10717,7 @@
   "en": "Seian University of Art And Design",
   "lo": 37.5,
   "hi": 42.5,
-  "avg": 41.56,
+  "avg": 41.5625,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -10737,7 +10737,7 @@
   "en": "Seikei University",
   "lo": 47.5,
   "hi": 57.5,
-  "avg": 53.12,
+  "avg": 53.125,
   "count": 16,
   "bf": 0,
   "faculties": [
@@ -10777,7 +10777,7 @@
   "en": "Takushoku University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.83,
+  "avg": 38.833333333333336,
   "count": 15,
   "bf": 0,
   "faculties": [
@@ -10905,7 +10905,7 @@
   "en": "Keiai University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.67,
+  "avg": 36.666666666666664,
   "count": 3,
   "bf": 1,
   "faculties": [
@@ -10973,7 +10973,7 @@
   "en": "Bunka Gakuen University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -11001,7 +11001,7 @@
   "en": "Bunkyo University",
   "lo": 35.0,
   "hi": 55.0,
-  "avg": 45.74,
+  "avg": 45.74074074074074,
   "count": 27,
   "bf": 0,
   "faculties": [
@@ -11125,7 +11125,7 @@
   "en": "Niigata University of International And Information Studies",
   "lo": 40.0,
   "hi": 42.5,
-  "avg": 41.67,
+  "avg": 41.666666666666664,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -11149,7 +11149,7 @@
   "en": "Niigata University",
   "lo": 42.5,
   "hi": 65.0,
-  "avg": 49.72,
+  "avg": 49.72222222222222,
   "count": 27,
   "bf": 0,
   "faculties": [
@@ -11245,7 +11245,7 @@
   "en": "University of Niigata Prefecture",
   "lo": 47.5,
   "hi": 50.0,
-  "avg": 48.12,
+  "avg": 48.125,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -11344,7 +11344,7 @@
   "en": "Niigata Seiryo University",
   "lo": 40.0,
   "hi": 45.0,
-  "avg": 43.12,
+  "avg": 43.125,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -11388,7 +11388,7 @@
   "en": "Niimi University",
   "lo": 42.5,
   "hi": 45.0,
-  "avg": 43.33,
+  "avg": 43.333333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -11511,7 +11511,7 @@
   "en": "Japan Healthcare University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.79,
+  "avg": 36.785714285714285,
   "count": 7,
   "bf": 1,
   "faculties": [
@@ -11701,7 +11701,7 @@
   "ko": "일본여자대학",
   "lo": 45.0,
   "hi": 57.5,
-  "avg": 50.78,
+  "avg": 50.78125,
   "count": 16,
   "bf": 0,
   "faculties": [
@@ -11749,7 +11749,7 @@
   "en": "Nippon Institute of Technology",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.88,
+  "avg": 36.875,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -12168,7 +12168,7 @@
   "en": "Waseda University",
   "lo": 57.5,
   "hi": 70.0,
-  "avg": 65.62,
+  "avg": 65.625,
   "count": 40,
   "bf": 0,
   "faculties": [
@@ -12284,7 +12284,7 @@
   "en": "Meisei University",
   "lo": 37.5,
   "hi": 47.5,
-  "avg": 40.77,
+  "avg": 40.76923076923077,
   "count": 26,
   "bf": 0,
   "faculties": [
@@ -12372,7 +12372,7 @@
   "en": "Meiji University",
   "lo": 55.0,
   "hi": 62.5,
-  "avg": 59.14,
+  "avg": 59.14473684210526,
   "count": 38,
   "bf": 0,
   "faculties": [
@@ -12428,7 +12428,7 @@
   "en": "Meiji Gakuin University",
   "lo": 47.5,
   "hi": 57.5,
-  "avg": 53.09,
+  "avg": 53.088235294117645,
   "count": 17,
   "bf": 0,
   "faculties": [
@@ -12492,7 +12492,7 @@
   "en": "Meikai University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 36.11,
+  "avg": 36.111111111111114,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -12532,7 +12532,7 @@
   "en": "Seijoh University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -12604,7 +12604,7 @@
   "en": "SHOWA Medical University",
   "lo": 40.0,
   "hi": 67.5,
-  "avg": 44.32,
+  "avg": 44.31818181818182,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -12635,7 +12635,7 @@
   "ko": "쇼와여자대학",
   "lo": 42.5,
   "hi": 52.5,
-  "avg": 46.91,
+  "avg": 46.911764705882355,
   "count": 17,
   "bf": 0,
   "faculties": [
@@ -12942,7 +12942,7 @@
   "en": "Kyorin University",
   "lo": 35.0,
   "hi": 65.0,
-  "avg": 41.76,
+  "avg": 41.76470588235294,
   "count": 17,
   "bf": 1,
   "faculties": [
@@ -13022,7 +13022,7 @@
   "en": "Tokyo Healthcare University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.61,
+  "avg": 38.611111111111114,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -13158,7 +13158,7 @@
   "en": "Tokyo University of Foreign Studies",
   "lo": 55.0,
   "hi": 62.5,
-  "avg": 58.42,
+  "avg": 58.416666666666664,
   "count": 30,
   "bf": 0,
   "faculties": [
@@ -13186,7 +13186,7 @@
   "en": "The University of Tokyo",
   "lo": 67.5,
   "hi": 72.5,
-  "avg": 69.17,
+  "avg": 69.16666666666667,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -13288,7 +13288,7 @@
   "en": "Tokyo Gakugei University",
   "lo": 45.0,
   "hi": 57.5,
-  "avg": 51.46,
+  "avg": 51.458333333333336,
   "count": 36,
   "bf": 0,
   "faculties": [
@@ -13404,7 +13404,7 @@
   "en": "Tokyo University of Technology",
   "lo": 37.5,
   "hi": 45.0,
-  "avg": 41.96,
+  "avg": 41.964285714285715,
   "count": 14,
   "bf": 0,
   "faculties": [
@@ -13444,7 +13444,7 @@
   "en": "Tokyo Polytechnic University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.06,
+  "avg": 38.05555555555556,
   "count": 9,
   "bf": 2,
   "faculties": [
@@ -13488,7 +13488,7 @@
   "en": "Tokyo University of Information Sciences",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 4,
   "bf": 1,
   "faculties": [
@@ -13532,7 +13532,7 @@
   "en": "Tokyo Seitoku University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.88,
+  "avg": 36.875,
   "count": 4,
   "bf": 1,
   "faculties": [
@@ -13564,7 +13564,7 @@
   "en": "Tokyo Ariake University of Medical And Health Sciences",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -13632,7 +13632,7 @@
   "en": "Tokyo University of Marine Science And Technology",
   "lo": 50.0,
   "hi": 57.5,
-  "avg": 54.06,
+  "avg": 54.0625,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -13851,7 +13851,7 @@
   "en": "Tokyo University of The Arts",
   "lo": 37.5,
   "hi": 62.5,
-  "avg": 53.17,
+  "avg": 53.166666666666664,
   "count": 15,
   "bf": 0,
   "faculties": [
@@ -13899,7 +13899,7 @@
   "en": "Tokyo University of Agriculture And Technology",
   "lo": 55.0,
   "hi": 62.5,
-  "avg": 56.59,
+  "avg": 56.59090909090909,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -13923,7 +13923,7 @@
   "en": "Tokyo University of Agriculture",
   "lo": 35.0,
   "hi": 52.5,
-  "avg": 47.17,
+  "avg": 47.17391304347826,
   "count": 23,
   "bf": 0,
   "faculties": [
@@ -13983,7 +13983,7 @@
   "en": "Tokyo City University",
   "lo": 45.0,
   "hi": 55.0,
-  "avg": 50.13,
+  "avg": 50.13157894736842,
   "count": 19,
   "bf": 0,
   "faculties": [
@@ -14035,7 +14035,7 @@
   "en": "Tokyo Metropolitan University",
   "lo": 50.0,
   "hi": 60.0,
-  "avg": 56.85,
+  "avg": 56.84782608695652,
   "count": 23,
   "bf": 0,
   "faculties": [
@@ -14115,7 +14115,7 @@
   "en": "Tokyo College of Music",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 35.71,
+  "avg": 35.714285714285715,
   "count": 7,
   "bf": 1,
   "faculties": [
@@ -14187,7 +14187,7 @@
   "en": "Tohoku University",
   "lo": 50.0,
   "hi": 67.5,
-  "avg": 61.19,
+  "avg": 61.19047619047619,
   "count": 21,
   "bf": 0,
   "faculties": [
@@ -14243,7 +14243,7 @@
   "en": "Tohoku Gakuin University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 41.72,
+  "avg": 41.71875,
   "count": 16,
   "bf": 0,
   "faculties": [
@@ -14303,7 +14303,7 @@
   "en": "Tohoku Institute of Technology",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.56,
+  "avg": 36.5625,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -14439,7 +14439,7 @@
   "en": "Tohoku University of Art & Design",
   "lo": 42.5,
   "hi": 50.0,
-  "avg": 45.39,
+  "avg": 45.39473684210526,
   "count": 19,
   "bf": 0,
   "faculties": [
@@ -14527,7 +14527,7 @@
   "en": "Toyo University",
   "lo": 42.5,
   "hi": 55.0,
-  "avg": 48.8,
+  "avg": 48.79807692307692,
   "count": 52,
   "bf": 0,
   "faculties": [
@@ -14675,7 +14675,7 @@
   "en": "Tokai University",
   "lo": 35.0,
   "hi": 65.0,
-  "avg": 40.93,
+  "avg": 40.92741935483871,
   "count": 62,
   "bf": 0,
   "faculties": [
@@ -14783,7 +14783,7 @@
   "en": "Tokai Gakuen University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.36,
+  "avg": 35.357142857142854,
   "count": 7,
   "bf": 1,
   "faculties": [
@@ -14931,7 +14931,7 @@
   "en": "Matsuyama University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.43,
+  "avg": 36.42857142857143,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -15115,7 +15115,7 @@
   "en": "Momoyama Gakuin University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 40.62,
+  "avg": 40.625,
   "count": 12,
   "bf": 0,
   "faculties": [
@@ -15215,7 +15215,7 @@
   "en": "J.F.Oberlin University",
   "lo": 35.0,
   "hi": 50.0,
-  "avg": 39.88,
+  "avg": 39.875,
   "count": 20,
   "bf": 0,
   "faculties": [
@@ -15259,7 +15259,7 @@
   "en": "Ohkagakuen University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.33,
+  "avg": 38.333333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -15310,7 +15310,7 @@
   "ko": "바이카여자대학",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.28,
+  "avg": 35.27777777777778,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -15346,7 +15346,7 @@
   "en": "Morinomiya University of Medical Sciences",
   "lo": 42.5,
   "hi": 50.0,
-  "avg": 45.31,
+  "avg": 45.3125,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -15402,7 +15402,7 @@
   "en": "Sugiyama Jogakuen University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 36.88,
+  "avg": 36.875,
   "count": 12,
   "bf": 0,
   "faculties": [
@@ -15490,7 +15490,7 @@
   "en": "Yokohama National University",
   "lo": 52.5,
   "hi": 62.5,
-  "avg": 58.81,
+  "avg": 58.80952380952381,
   "count": 21,
   "bf": 0,
   "faculties": [
@@ -15526,7 +15526,7 @@
   "en": "Yokohama City University",
   "lo": 52.5,
   "hi": 67.5,
-  "avg": 57.08,
+  "avg": 57.083333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -15582,7 +15582,7 @@
   "en": "Yokohama University of Pharmacy",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 3,
   "bf": 1,
   "faculties": [
@@ -15601,7 +15601,7 @@
   "type": "私立",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 40.8,
+  "avg": 40.79545454545455,
   "count": 22,
   "bf": 1,
   "faculties": [
@@ -15669,7 +15669,7 @@
   "en": "Musashi University",
   "lo": 50.0,
   "hi": 55.0,
-  "avg": 52.71,
+  "avg": 52.708333333333336,
   "count": 12,
   "bf": 0,
   "faculties": [
@@ -15701,7 +15701,7 @@
   "en": "Musashino University",
   "lo": 40.0,
   "hi": 47.5,
-  "avg": 43.69,
+  "avg": 43.69047619047619,
   "count": 21,
   "bf": 0,
   "faculties": [
@@ -15789,7 +15789,7 @@
   "en": "Musashino Art University",
   "lo": 40.0,
   "hi": 52.5,
-  "avg": 46.73,
+  "avg": 46.73076923076923,
   "count": 13,
   "bf": 0,
   "faculties": [
@@ -15813,7 +15813,7 @@
   "en": "Musashino Academia Musicae",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -15876,7 +15876,7 @@
   "en": "Edogawa University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 37.92,
+  "avg": 37.916666666666664,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -15920,7 +15920,7 @@
   "en": "Okinawa International University",
   "lo": 35.0,
   "hi": 47.5,
-  "avg": 40.23,
+  "avg": 40.22727272727273,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -15952,7 +15952,7 @@
   "en": "Okinawa University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -16024,7 +16024,7 @@
   "en": "Hosei University",
   "lo": 55.0,
   "hi": 60.0,
-  "avg": 56.71,
+  "avg": 56.71052631578947,
   "count": 38,
   "bf": 0,
   "faculties": [
@@ -16171,7 +16171,7 @@
   "en": "University of Marketing And Distribution Sciences",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 38.21,
+  "avg": 38.214285714285715,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -16299,7 +16299,7 @@
   "en": "Shukutoku University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.08,
+  "avg": 38.07692307692308,
   "count": 13,
   "bf": 2,
   "faculties": [
@@ -16443,7 +16443,7 @@
   "en": "Shonan Institute of Technology",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -16555,7 +16555,7 @@
   "en": "The University of Shiga Prefecture",
   "lo": 45.0,
   "hi": 52.5,
-  "avg": 48.65,
+  "avg": 48.65384615384615,
   "count": 13,
   "bf": 0,
   "faculties": [
@@ -16607,7 +16607,7 @@
   "en": "Kumamoto University",
   "lo": 47.5,
   "hi": 65.0,
-  "avg": 52.98,
+  "avg": 52.98076923076923,
   "count": 26,
   "bf": 0,
   "faculties": [
@@ -16695,7 +16695,7 @@
   "en": "Prefectural University of Kumamoto",
   "lo": 45.0,
   "hi": 50.0,
-  "avg": 46.43,
+  "avg": 46.42857142857143,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -16751,7 +16751,7 @@
   "en": "Dokkyo University",
   "lo": 45.0,
   "hi": 50.0,
-  "avg": 48.41,
+  "avg": 48.40909090909091,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -16831,7 +16831,7 @@
   "en": "University of The Ryukyus",
   "lo": 37.5,
   "hi": 62.5,
-  "avg": 44.92,
+  "avg": 44.916666666666664,
   "count": 30,
   "bf": 0,
   "faculties": [
@@ -16911,7 +16911,7 @@
   "en": "University of Occupational and Environmental Health, Japan",
   "lo": 37.5,
   "hi": 65.0,
-  "avg": 48.33,
+  "avg": 48.333333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -16935,7 +16935,7 @@
   "en": "Sanno University",
   "lo": 37.5,
   "hi": 45.0,
-  "avg": 41.67,
+  "avg": 41.666666666666664,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -16987,7 +16987,7 @@
   "en": "Konan University",
   "lo": 45.0,
   "hi": 55.0,
-  "avg": 48.59,
+  "avg": 48.59375,
   "count": 16,
   "bf": 0,
   "faculties": [
@@ -17106,7 +17106,7 @@
   "en": "Shiraume Gakuen University",
   "lo": 37.5,
   "hi": 40.0,
-  "avg": 38.33,
+  "avg": 38.333333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -17150,7 +17150,7 @@
   "en": "Hakuoh University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.33,
+  "avg": 38.333333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -17178,7 +17178,7 @@
   "en": "Kogakkan University",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 36.79,
+  "avg": 36.785714285714285,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -17230,7 +17230,7 @@
   "en": "Mejiro University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 39.69,
+  "avg": 39.6875,
   "count": 16,
   "bf": 0,
   "faculties": [
@@ -17337,7 +17337,7 @@
   "en": "Prefectural University of Hiroshima",
   "lo": 42.5,
   "hi": 52.5,
-  "avg": 47.08,
+  "avg": 47.083333333333336,
   "count": 12,
   "bf": 0,
   "faculties": [
@@ -17365,7 +17365,7 @@
   "en": "Ishikawa Prefectural University",
   "lo": 45.0,
   "hi": 47.5,
-  "avg": 45.83,
+  "avg": 45.833333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -17433,7 +17433,7 @@
   "en": "Kanagawa University",
   "lo": 40.0,
   "hi": 50.0,
-  "avg": 45.73,
+  "avg": 45.725806451612904,
   "count": 31,
   "bf": 0,
   "faculties": [
@@ -17493,7 +17493,7 @@
   "en": "Kanagawa Institute of Technology",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 6,
   "bf": 3,
   "faculties": [
@@ -17609,7 +17609,7 @@
   "en": "Kobe University",
   "lo": 55.0,
   "hi": 67.5,
-  "avg": 59.77,
+  "avg": 59.765625,
   "count": 32,
   "bf": 0,
   "faculties": [
@@ -17668,7 +17668,7 @@
   "ko": "고베여자대학",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 38.86,
+  "avg": 38.86363636363637,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -17744,7 +17744,7 @@
   "en": "Kobe Gakuin University",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 40.17,
+  "avg": 40.166666666666664,
   "count": 15,
   "bf": 1,
   "faculties": [
@@ -17844,7 +17844,7 @@
   "en": "Kobe Tokiwa University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 38.12,
+  "avg": 38.125,
   "count": 4,
   "bf": 1,
   "faculties": [
@@ -17896,7 +17896,7 @@
   "en": "Kobe Design University",
   "lo": 40.0,
   "hi": 45.0,
-  "avg": 41.88,
+  "avg": 41.875,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -17936,7 +17936,7 @@
   "en": "Kobe Shinwa University",
   "lo": 37.5,
   "hi": 40.0,
-  "avg": 39.38,
+  "avg": 39.375,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -17964,7 +17964,7 @@
   "en": "Kanda University of International Studies",
   "lo": 40.0,
   "hi": 50.0,
-  "avg": 43.86,
+  "avg": 43.86363636363637,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -18040,7 +18040,7 @@
   "en": "Fukui University of Technology",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 4,
   "bf": 4,
   "faculties": [
@@ -18112,7 +18112,7 @@
   "en": "Fukuyama University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.23,
+  "avg": 35.22727272727273,
   "count": 11,
   "bf": 3,
   "faculties": [
@@ -18148,7 +18148,7 @@
   "en": "Fukuyama City University",
   "lo": 45.0,
   "hi": 47.5,
-  "avg": 45.62,
+  "avg": 45.625,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -18176,7 +18176,7 @@
   "en": "Fukuyama Heisei University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 3,
   "bf": 2,
   "faculties": [
@@ -18204,7 +18204,7 @@
   "en": "Fukuoka International University of Health and Welfare",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 40.42,
+  "avg": 40.416666666666664,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -18247,7 +18247,7 @@
   "en": "Fukuoka University",
   "lo": 37.5,
   "hi": 62.5,
-  "avg": 45.81,
+  "avg": 45.80882352941177,
   "count": 34,
   "bf": 0,
   "faculties": [
@@ -18371,7 +18371,7 @@
   "en": "Fukuoka Institute of Technology",
   "lo": 35.0,
   "hi": 42.5,
-  "avg": 37.71,
+  "avg": 37.708333333333336,
   "count": 12,
   "bf": 0,
   "faculties": [
@@ -18403,7 +18403,7 @@
   "en": "University of Teacher Education Fukuoka",
   "lo": 40.0,
   "hi": 52.5,
-  "avg": 44.91,
+  "avg": 44.907407407407405,
   "count": 27,
   "bf": 0,
   "faculties": [
@@ -18463,7 +18463,7 @@
   "en": "Fukuoka Prefectural University",
   "lo": 40.0,
   "hi": 47.5,
-  "avg": 43.12,
+  "avg": 43.125,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -18751,7 +18751,7 @@
   "en": "Ritsumeikan Asia Pacific University",
   "lo": 50.0,
   "hi": 52.5,
-  "avg": 50.83,
+  "avg": 50.833333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -18779,7 +18779,7 @@
   "en": "Ritsumeikan University",
   "lo": 52.5,
   "hi": 57.5,
-  "avg": 54.77,
+  "avg": 54.76744186046512,
   "count": 43,
   "bf": 0,
   "faculties": [
@@ -18859,7 +18859,7 @@
   "en": "Rikkyo University",
   "lo": 55.0,
   "hi": 65.0,
-  "avg": 58.64,
+  "avg": 58.63636363636363,
   "count": 33,
   "bf": 0,
   "faculties": [
@@ -19023,7 +19023,7 @@
   "en": "University of Tsukuba",
   "lo": 55.0,
   "hi": 65.0,
-  "avg": 59.74,
+  "avg": 59.741379310344826,
   "count": 29,
   "bf": 0,
   "faculties": [
@@ -19127,7 +19127,7 @@
   "en": "Junshin Gakuen University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 3,
   "bf": 1,
   "faculties": [
@@ -19167,7 +19167,7 @@
   "en": "Gunma Paz University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.79,
+  "avg": 36.785714285714285,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -19195,7 +19195,7 @@
   "en": "Gunma University of Health And Welfare",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 39.29,
+  "avg": 39.285714285714285,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -19227,7 +19227,7 @@
   "en": "Gunma University",
   "lo": 40.0,
   "hi": 62.5,
-  "avg": 47.74,
+  "avg": 47.73809523809524,
   "count": 21,
   "bf": 0,
   "faculties": [
@@ -19521,7 +19521,7 @@
   "en": "Seirei Christopher University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 37.08,
+  "avg": 37.083333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -19657,7 +19657,7 @@
   "en": "Shibaura Institute of Technology",
   "lo": 50.0,
   "hi": 60.0,
-  "avg": 55.48,
+  "avg": 55.48076923076923,
   "count": 26,
   "bf": 0,
   "faculties": [
@@ -19797,7 +19797,7 @@
   "en": "Ibaraki University",
   "lo": 42.5,
   "hi": 55.0,
-  "avg": 48.55,
+  "avg": 48.54838709677419,
   "count": 31,
   "bf": 0,
   "faculties": [
@@ -19904,7 +19904,7 @@
   "en": "Fujita Health University",
   "lo": 42.5,
   "hi": 65.0,
-  "avg": 49.58,
+  "avg": 49.583333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -19996,7 +19996,7 @@
   "en": "Seinan Gakuin University",
   "lo": 47.5,
   "hi": 52.5,
-  "avg": 49.38,
+  "avg": 49.375,
   "count": 12,
   "bf": 0,
   "faculties": [
@@ -20107,7 +20107,7 @@
   "en": "Toyohashi Sozo University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -20195,7 +20195,7 @@
   "en": "Atomi University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 4,
   "bf": 1,
   "faculties": [
@@ -20247,7 +20247,7 @@
   "en": "Kindai University",
   "lo": 35.0,
   "hi": 65.0,
-  "avg": 46.21,
+  "avg": 46.206896551724135,
   "count": 58,
   "bf": 0,
   "faculties": [
@@ -20398,7 +20398,7 @@
   "en": "Tsuru University",
   "lo": 50.0,
   "hi": 55.0,
-  "avg": 51.67,
+  "avg": 51.666666666666664,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -20478,7 +20478,7 @@
   "en": "Kinjogakuin University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 35.68,
+  "avg": 35.68181818181818,
   "count": 11,
   "bf": 1,
   "faculties": [
@@ -20590,7 +20590,7 @@
   "en": "Kanazawa Gakuin University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 8,
   "bf": 4,
   "faculties": [
@@ -20634,7 +20634,7 @@
   "en": "Kanazawa Institute of Technology",
   "lo": 37.5,
   "hi": 40.0,
-  "avg": 37.97,
+  "avg": 37.96875,
   "count": 16,
   "bf": 1,
   "faculties": [
@@ -20702,7 +20702,7 @@
   "en": "Kanazawa College of Art",
   "lo": 47.5,
   "hi": 52.5,
-  "avg": 50.36,
+  "avg": 50.357142857142854,
   "count": 7,
   "bf": 0,
   "faculties": [
@@ -20742,7 +20742,7 @@
   "en": "Suzuka University of Medical Science",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 36.15,
+  "avg": 36.15384615384615,
   "count": 13,
   "bf": 0,
   "faculties": [
@@ -20797,7 +20797,7 @@
   "ko": "가마쿠라여자대학",
   "lo": 37.5,
   "hi": 42.5,
-  "avg": 39.58,
+  "avg": 39.583333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -20981,7 +20981,7 @@
   "en": "Nagasaki University",
   "lo": 42.5,
   "hi": 65.0,
-  "avg": 49.88,
+  "avg": 49.875,
   "count": 20,
   "bf": 0,
   "faculties": [
@@ -21121,7 +21121,7 @@
   "en": "Nagahama Institute of Bio-Science And Technology",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -21141,7 +21141,7 @@
   "en": "Nagano University of Health And Medicine",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -21456,7 +21456,7 @@
   "en": "Kansai University of International Studies",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 37.92,
+  "avg": 37.916666666666664,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -21600,7 +21600,7 @@
   "en": "Kwansei Gakuin University",
   "lo": 50.0,
   "hi": 57.5,
-  "avg": 52.57,
+  "avg": 52.56944444444444,
   "count": 36,
   "bf": 0,
   "faculties": [
@@ -21692,7 +21692,7 @@
   "en": "Kansai University of Social Welfare",
   "lo": 37.5,
   "hi": 42.5,
-  "avg": 39.38,
+  "avg": 39.375,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -21720,7 +21720,7 @@
   "en": "Kansai University of Welfare Sciences",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.62,
+  "avg": 35.625,
   "count": 8,
   "bf": 0,
   "faculties": [
@@ -21828,7 +21828,7 @@
   "en": "Aoyama Gakuin University",
   "lo": 55.0,
   "hi": 62.5,
-  "avg": 58.21,
+  "avg": 58.214285714285715,
   "count": 28,
   "bf": 0,
   "faculties": [
@@ -21916,7 +21916,7 @@
   "en": "Aomori Public University",
   "lo": 37.5,
   "hi": 40.0,
-  "avg": 38.33,
+  "avg": 38.333333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -21964,7 +21964,7 @@
   "en": "Aomori University of Health And Welfare",
   "lo": 37.5,
   "hi": 42.5,
-  "avg": 40.62,
+  "avg": 40.625,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -21984,7 +21984,7 @@
   "en": "National University Corporation Shizuoka University",
   "lo": 45.0,
   "hi": 55.0,
-  "avg": 50.61,
+  "avg": 50.608108108108105,
   "count": 37,
   "bf": 0,
   "faculties": [
@@ -22104,7 +22104,7 @@
   "en": "University of Shizuoka",
   "lo": 47.5,
   "hi": 60.0,
-  "avg": 50.83,
+  "avg": 50.833333333333336,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -22204,7 +22204,7 @@
   "en": "Juntendo University",
   "lo": 37.5,
   "hi": 70.0,
-  "avg": 48.18,
+  "avg": 48.18181818181818,
   "count": 11,
   "bf": 0,
   "faculties": [
@@ -22315,7 +22315,7 @@
   "ko": "고마자와여자대학",
   "lo": 37.5,
   "hi": 40.0,
-  "avg": 38.33,
+  "avg": 38.333333333333336,
   "count": 3,
   "bf": 4,
   "faculties": [
@@ -22351,7 +22351,7 @@
   "en": "Komazawa University",
   "lo": 40.0,
   "hi": 52.5,
-  "avg": 49.29,
+  "avg": 49.285714285714285,
   "count": 21,
   "bf": 0,
   "faculties": [
@@ -22463,7 +22463,7 @@
   "en": "Takasaki University of Health And Welfare",
   "lo": 35.0,
   "hi": 45.0,
-  "avg": 37.78,
+  "avg": 37.77777777777778,
   "count": 9,
   "bf": 0,
   "faculties": [
@@ -22607,7 +22607,7 @@
   "en": "Kochi University",
   "lo": 42.5,
   "hi": 62.5,
-  "avg": 45.22,
+  "avg": 45.21739130434783,
   "count": 23,
   "bf": 0,
   "faculties": [
@@ -22703,7 +22703,7 @@
   "en": "University of Kochi",
   "lo": 42.5,
   "hi": 47.5,
-  "avg": 44.38,
+  "avg": 44.375,
   "count": 4,
   "bf": 0,
   "faculties": [
@@ -22755,7 +22755,7 @@
   "en": "Tottori University",
   "lo": 42.5,
   "hi": 62.5,
-  "avg": 48.65,
+  "avg": 48.65384615384615,
   "count": 13,
   "bf": 0,
   "faculties": [
@@ -22827,7 +22827,7 @@
   "en": "Tsurumi University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 36.88,
+  "avg": 36.875,
   "count": 4,
   "bf": 1,
   "faculties": [
@@ -22851,7 +22851,7 @@
   "en": "The International University of Kagoshima",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 3,
   "bf": 3,
   "faculties": [
@@ -22883,7 +22883,7 @@
   "en": "Kagoshima University",
   "lo": 40.0,
   "hi": 62.5,
-  "avg": 47.93,
+  "avg": 47.926829268292686,
   "count": 41,
   "bf": 0,
   "faculties": [
@@ -22935,7 +22935,7 @@
   "en": "Kagoshima Immaculate Heart University",
   "lo": 35.0,
   "hi": 37.5,
-  "avg": 35.83,
+  "avg": 35.833333333333336,
   "count": 3,
   "bf": 0,
   "faculties": [
@@ -22979,7 +22979,7 @@
   "en": "Reitaku University",
   "lo": 35.0,
   "hi": 40.0,
-  "avg": 37.14,
+  "avg": 37.142857142857146,
   "count": 14,
   "bf": 0,
   "faculties": [
@@ -23015,7 +23015,7 @@
   "en": "Azabu University",
   "lo": 37.5,
   "hi": 60.0,
-  "avg": 44.58,
+  "avg": 44.583333333333336,
   "count": 6,
   "bf": 0,
   "faculties": [
@@ -23039,7 +23039,7 @@
   "en": "Ryukoku University",
   "lo": 37.5,
   "hi": 52.5,
-  "avg": 43.24,
+  "avg": 43.23529411764706,
   "count": 34,
   "bf": 0,
   "faculties": [
@@ -23103,7 +23103,7 @@
   "en": "SBC Tokyo Medical University",
   "lo": 37.5,
   "hi": 40.0,
-  "avg": 39.17,
+  "avg": 39.166666666666664,
   "count": 3,
   "bf": 0,
   "faculties": [

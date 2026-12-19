@@ -17,7 +17,45 @@ with sync_playwright() as ctx:
     get = p.locator
     get(".school").first.wait_for()
     assert get(".rank").count() == 20
-    assert get(".rank").all_inner_texts()[:3] == ["1", "1", "3"]
+    assert get(".rank").all_inner_texts()[:9] == [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "6",
+        "6",
+        "9",
+    ]
+    assert get(".scores strong").all_inner_texts()[:5] == [
+        "69.167",
+        "66.071",
+        "65.625",
+        "65.500",
+        "65.313",
+    ]
+    assert get(".school strong").all_inner_texts()[:3] == [
+        "도쿄대학",
+        "교토대학",
+        "와세다대학",
+    ]
+    assert "평균 편차치" in get(".headings").inner_text()
+    assert get(".scores small").first.inner_text() == "67.5 – 72.5"
+    p.select_option("[data-filter=sort]", "hi")
+    assert get(".rank").all_inner_texts()[:2] == ["1", "5"]
+    assert get(".scores strong").all_inner_texts()[:2] == ["72.5", "72.5"]
+    p.select_option("[data-filter=sort]", "lo")
+    assert get(".scores strong").first.inner_text() == "67.5"
+    p.select_option("[data-filter=sort]", "")
+    get("[data-type=私立]").click()
+    assert get(".rank").first.inner_text() == "3"
+    assert get(".scores strong").first.inner_text() == "65.625"
+    get("[data-act=reset]").click()
+    p.fill("#query", "立教大学")
+    assert get(".rank").inner_text() == "26"
+    assert get(".scores strong").inner_text() == "58.636"
+    get("[data-act=reset]").click()
     p.wait_for_function('document.querySelector(".school img")?.naturalWidth>0')
     mark = get(".school .mark img").first
     assert mark.evaluate("e => getComputedStyle(e).objectFit") == "contain"
@@ -26,6 +64,7 @@ with sync_playwright() as ctx:
     get(".school").first.click()
     assert get("#modal .main-mark img").get_attribute("src") == first
     assert get("#modal .credit a").first.is_visible()
+    assert get("#modal .facts b").all_inner_texts() == ["1위", "69.167", "67.5 – 72.5"]
     p.keyboard.press("Escape")
     # Simulate a missing logo. A school label should remain in its place.
     mark.evaluate("e => e.dispatchEvent(new Event('error'))")
@@ -115,6 +154,7 @@ with sync_playwright() as ctx:
     assert get(".school").count() == 1
     get(".school").first.click()
     assert "72.5" in get("#modal").inner_text()
+    assert get(".facts b").all_inner_texts()[:2] == ["5위", "65.313"]
     get("#modal .heart").click()
     p.keyboard.press("Escape")
     p.reload()
@@ -131,6 +171,11 @@ with sync_playwright() as ctx:
     get("nav [data-nav=compare]").click()
     assert get(".comp").count() == 3
     assert get(".comp .mark img").count() == 3
+    assert get(".comp").first.locator("dd").all_inner_texts() == [
+        "1",
+        "69.167",
+        "67.5 – 72.5",
+    ]
     get(".comp [data-comp]").first.click()
     assert get(".comp").count() == 2
     get("nav [data-nav=eju]").click()
@@ -165,6 +210,6 @@ with sync_playwright() as ctx:
     assert get(".empty").is_visible()
     assert not errors, errors
     print(
-        "PASS: Korean/Japanese, 6 widths, bilingual major search, source pages, logos, pagination, filters, favorites, compare, admission detail"
+        "PASS: mean ranks, tie order, filters, detail/compare, Korean/Japanese, 6 widths, bilingual major search, source pages, logos, pagination, filters, favorites, compare, admission detail"
     )
     b.close()

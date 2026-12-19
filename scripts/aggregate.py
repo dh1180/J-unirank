@@ -71,7 +71,7 @@ def aggregate(folder):
                 **names[uni],
                 lo=lo,
                 hi=hi,
-                avg=round(mean(scores), 2) if scores else None,
+                avg=mean(scores) if scores else None,
                 count=len(scores),
                 bf=len(entries) - len(scores),
                 faculties=[[f, translation[f]] for f in field],
