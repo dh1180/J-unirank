@@ -32,7 +32,7 @@ with sync_playwright() as ctx:
     assert get(".school .mark").first.inner_text() == "東京"
     for lang in ["ko", "ja"]:
         assert get("html").get_attribute("lang") == lang
-        for tab in ["rank", "eju", "compare", "saved"]:
+        for tab in ["rank", "major", "eju", "compare", "saved"]:
             get("nav [data-nav=" + tab + "]").click()
             for width in (320, 375, 430, 768, 940, 1280):
                 p.set_viewport_size({"width": width, "height": 906})
@@ -42,6 +42,72 @@ with sync_playwright() as ctx:
                     width,
                 )
         get(".language").click()
+    get("nav [data-nav=rank]").click()
+    p.fill("#query", "교토대 정보")
+    assert get(".unit-hint").count() == 1
+    assert "67.5" in get(".unit-hint").inner_text()
+    get("[data-act=majors]").click()
+    assert get("#query").input_value() == "교토대 정보"
+    assert get(".majorline .school").count() == 1
+    assert "공학부" in get(".m-faculty").inner_text()
+    assert get(".m-score button").inner_text() == "67.5"
+    assert get(".m-score a").get_attribute("href").endswith("g_dai_k05.pdf#page=1")
+    get(".m-name").click()
+    p.reload()
+    get(".unit-item.selected").first.wait_for()
+    assert "정보학" in get(".unit-item.selected").inner_text()
+    assert get(".unit-item").count() == 21
+    p.fill("#unit-query", "의학과")
+    assert get(".unit-item").count() == 1
+    assert "70.0" in get(".unit-item").inner_text()
+    p.fill("#unit-query", "NOT FOUND")
+    assert get("#unit-list .note").is_visible()
+    get("#modal [data-act=close]").click()
+    assert not get("#modal").is_visible()
+    for q in ["京都大学 情報", "京大 情報", "교토대학교정보학과"]:
+        p.fill("#query", q)
+        assert get(".majorline .school").count() == 1, q
+        assert "67.5" in get(".m-score button").inner_text()
+    p.fill("#query", "의학과")
+    assert get(".resultbar strong").inner_text() == "80", get(".resultbar").inner_text()
+    p.fill("#query", "도쿄대학")
+    assert get(".majorline .school").count() == 6
+    assert get(".m-name strong").first.inner_text() == "이과3류"
+    get("[data-act=reset]").click()
+    assert get(".resultbar strong").inner_text() == "6,678"
+    get('[data-subject="컴퓨터공학"]').click()
+    total = get(".resultbar strong").inner_text()
+    assert int(total) > 100
+    p.fill("#query", "컴공")
+    assert get(".resultbar strong").inner_text() == total
+    get('button[data-page="2"]').first.click()
+    assert get("button.current").inner_text() == "2"
+    p.select_option("[data-filter=band]", "65-100")
+    assert all(float(v) >= 65 for v in get(".m-score button").all_inner_texts())
+    p.fill("#query", "교토대")
+    get("[data-type=国立]").click()
+    p.select_option("[data-filter=pref]", "京都府")
+    p.select_option("[data-filter=sort]", "asc")
+    scores = [float(v) for v in get(".m-score button").all_inner_texts()]
+    assert scores and scores == sorted(scores) and scores[0] >= 65
+    get("[data-act=reset]").click()
+    p.select_option("[data-filter=band]", "bf")
+    assert get(".resultbar strong").inner_text() == "660"
+    assert set(get(".m-score button").all_inner_texts()) == {"BF"}
+    get(".language").click()
+    get("[data-act=reset]").click()
+    p.fill("#query", "早稲田 経済学科")
+    assert "経済" in get(".m-name").first.inner_text()
+    assert (
+        get(".m-score a").first.get_attribute("href").endswith("g_dai_s03.pdf#page=13")
+    )
+    assert get(".m-score button").first.inner_text() == "70.0"
+    p.set_viewport_size({"width": 320, "height": 800})
+    get(".m-name").first.click()
+    assert get("#modal").evaluate("el => el.scrollWidth <= el.clientWidth")
+    p.keyboard.press("Escape")
+    get(".language").click()
+    p.set_viewport_size({"width": 1280, "height": 906})
     get("nav [data-nav=rank]").click()
     get('button[data-page="2"]').first.click()
     assert get("button.current").inner_text() == "2"
@@ -99,6 +165,6 @@ with sync_playwright() as ctx:
     assert get(".empty").is_visible()
     assert not errors, errors
     print(
-        "PASS: Korean/Japanese, 6 widths, logos, pagination, filters, favorites, compare, admission detail"
+        "PASS: Korean/Japanese, 6 widths, bilingual major search, source pages, logos, pagination, filters, favorites, compare, admission detail"
     )
     b.close()
