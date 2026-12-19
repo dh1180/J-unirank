@@ -610,10 +610,12 @@ function cut(c, personal = null) {
     (personal ? scoreFeedback(c, personal) : "") +
     examTags(c) +
     "<p>" +
-    h(t(c.summaryKo, c.summaryJa)).replace(
-      /(\d{3}\/\d{3}|\d{3}[点점])/g,
-      "<strong>$1</strong>",
-    ) +
+    h(t(c.summaryKo, c.summaryJa))
+      .replace(/\d{3}\/\d{3}|\d{3}[点점]/g, "<strong>$&</strong>")
+      .replace(
+        /((?:기술(?:\(작문\))?|작문|서술|記述)[은도はも]?\s*)(\d{1,2}(?:\/50(?!\d)|[점点]))/g,
+        "$1<strong>$2</strong>",
+      ) +
     "</p>" +
     link(c.source, c.title + " " + c.page) +
     "</article>"
