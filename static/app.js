@@ -208,7 +208,7 @@ function update(push = false) {
 }
 function logo() {
   return `<button class="brand" data-nav="rank">
-    <img class="brand-mark" src="mark.svg?v=3" width="34" height="34" alt="">
+    <img class="brand-mark" src="mark.svg?v=4" width="34" height="34" alt="">
     <img class="brand-name" src="logotype.svg?v=3" width="100" height="23" alt="J-unirank">
   </button>`;
 }
