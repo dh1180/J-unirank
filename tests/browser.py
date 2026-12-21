@@ -16,6 +16,21 @@ with sync_playwright() as ctx:
     p.goto(target, wait_until="domcontentloaded")
     get = p.locator
     get(".school").first.wait_for()
+    for area in ("header", "footer"):
+        brand = get(f"{area} .brand")
+        assert brand.get_by_alt_text("J-unirank").is_visible()
+        assert brand.locator(".brand-mark").get_attribute("src") == get(
+            'link[rel="icon"][type="image/svg+xml"]'
+        ).get_attribute("href")
+    p.evaluate("""async () => {
+        const icons = document.querySelectorAll('link[rel=icon], link[rel=apple-touch-icon]');
+        for (const icon of icons) {
+            const img = new Image();
+            img.src = icon.href;
+            await img.decode();
+        }
+        await Promise.all(Array.from(document.querySelectorAll('.brand img'), img => img.decode()));
+    }""")
     assert get(".rank").count() == 20
     assert get(".rank").all_inner_texts()[:9] == [
         "1",
