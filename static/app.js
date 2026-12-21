@@ -207,7 +207,10 @@ function update(push = false) {
   history[push ? "pushState" : "replaceState"]({}, "", url());
 }
 function logo() {
-  return '<button class="brand" data-nav="rank"><img src="mark.svg" width="39" height="39" alt="">J-unirank</button>';
+  return `<button class="brand" data-nav="rank">
+    <img class="brand-mark" src="mark.svg?v=2" width="34" height="34" alt="">
+    <img class="brand-name" src="logotype.svg" width="99" height="23" alt="J-unirank">
+  </button>`;
 }
 function select(k, title, choices) {
   return (
@@ -403,7 +406,9 @@ function hero() {
 }
 function footer() {
   return (
-    '<footer><div class="wrap"><b>J-unirank</b><span>' +
+    '<footer><div class="wrap">' +
+    logo() +
+    "<span>" +
     t(
       "2027학년도 편차치 예측 기준 · 대학 본부 소재지 기준",
       "2027年度 予想偏差値・本部所在地を表示",

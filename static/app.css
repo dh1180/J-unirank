@@ -130,15 +130,14 @@ footer .wrap,
   gap: 66px;
 }
 .brand {
-  gap: 7px;
-  font-family: Arial, sans-serif;
-  letter-spacing: -1.3px;
-  font-size: 26px;
-  font-weight: 850;
-  color: var(--navy);
+  flex: none;
+  gap: 9px;
+  font-size: 23px;
 }
-.brand img {
-  display: block;
+.brand-name {
+  height: 1em;
+  width: auto;
+  aspect-ratio: 8773 / 2048;
 }
 nav {
   gap: 36px;
@@ -603,14 +602,14 @@ footer .wrap {
   color: #65758a;
   flex-wrap: wrap;
 }
-footer b {
-  font:
-    bold 18px Arial,
-    sans-serif;
-  letter-spacing: -0.05em;
-  color: var(--navy);
+footer .brand {
+  font-size: 20px;
 }
-footer button {
+footer .brand-mark {
+  width: 28px;
+  height: 28px;
+}
+footer [data-act="help"] {
   margin-left: auto;
 }
 .empty,
@@ -860,6 +859,12 @@ article a {
     padding: 12px;
   }
 }
+@media (max-width: 1100px) {
+  .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+}
 @media (max-width: 920px) {
   .hero {
     background-size:
@@ -871,9 +876,6 @@ article a {
   }
   .head {
     gap: 20px;
-  }
-  .brand {
-    font-size: 22px;
   }
   nav {
     gap: 17px;
@@ -934,9 +936,9 @@ article a {
     gap: 0;
     padding-top: 10px;
   }
-  .brand img {
-    width: 32px;
-    height: 32px;
+  header .brand-mark {
+    width: 29px;
+    height: 29px;
   }
   .language {
     border: none;
@@ -1137,7 +1139,7 @@ article a {
     flex-direction: column;
     gap: 10px;
   }
-  footer button {
+  footer [data-act="help"] {
     margin: 0;
   }
   .inside {

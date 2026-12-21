@@ -300,6 +300,10 @@ class ApiTests(unittest.TestCase):
                 "/landscape.svg",
                 "/app.css",
                 "/mark.svg",
+                "/logotype.svg",
+                "/favicon.ico",
+                "/icon-512.png",
+                "/apple-touch-icon.png",
             ]:
                 self.assertEqual(client.get(path).status_code, 200)
             schools = client.get("/api/catalog").json()

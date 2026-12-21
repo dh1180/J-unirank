@@ -1,6 +1,7 @@
 """Build a portable bilingual demo. No backend required to view the snapshot."""
 
 import json
+import re
 import sys
 from base64 import b64encode
 from pathlib import Path
@@ -14,10 +15,15 @@ def load(name):
     return (static / name).read_text("utf8")
 
 
-def svg(name):
-    return (
-        "data:image/svg+xml;base64," + b64encode((static / name).read_bytes()).decode()
-    )
+def inline_images(text):
+    types = {".svg": "svg+xml", ".ico": "x-icon", ".png": "png"}
+
+    def embed(match):
+        path = static / match[1]
+        data = b64encode(path.read_bytes()).decode()
+        return f'"data:image/{types[path.suffix]};base64,{data}"'
+
+    return re.sub(r'"([\w-]+\.(?:svg|ico|png))(?:\?v=[\w.-]+)?"', embed, text)
 
 
 def safe(value):
@@ -32,10 +38,8 @@ for file in (ROOT / "data" / "thumbs").glob("*.json"):
 html = load("index.html").replace(
     '<link rel="stylesheet" href="app.css">', "<style>" + load("app.css") + "</style>"
 )
-js = load("app.js").replace("mark.svg", svg("mark.svg"))
-html = html.replace("mark.svg", svg("mark.svg")).replace(
-    "landscape.svg", svg("landscape.svg")
-)
+js = inline_images(load("app.js"))
+html = inline_images(html)
 for filename in ("majors.js", "planner.js"):
     html = html.replace(
         f'<script src="{filename}"></script>', "<script>" + load(filename) + "</script>"
