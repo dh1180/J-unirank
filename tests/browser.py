@@ -15,7 +15,69 @@ with sync_playwright() as ctx:
     p.route("https://**/*", lambda r: r.abort())
     p.goto(target, wait_until="domcontentloaded")
     get = p.locator
-    get(".school").first.wait_for()
+    get(".majorline .school").first.wait_for()
+
+    def visit(tab):
+        get("header.site-head").wait_for()
+        if tab in {"saved", "compare"}:
+            visit("directory")
+            get(f".ranking-tabs [data-nav={tab}]").click()
+            return
+        if tab == "groups":
+            visit("rank")
+            get(".ranking-tabs [data-nav=groups]").click()
+            return
+        if tab == "eju":
+            get("header .brand").click()
+            get("[data-mode=eju]").click()
+            return
+        link = get(f"header [data-nav={tab}]:visible").first
+        if not link.count():
+            get("[data-act=menu]").click()
+        link.click()
+
+    def swap_language():
+        get(".language").select_option(
+            "ja" if get("html").get_attribute("lang") == "ko" else "ko"
+        )
+
+    assert "입결 찾기" in get("h1").inner_text()
+    assert get(".resultbar strong").inner_text() == "6,018"
+    get("[data-metrics]").uncheck()
+    assert get(".resultbar strong").inner_text() == "6,678"
+    get(".quick-compare summary").click()
+    get("[data-preset='300']").click()
+    get("#quick-score button[type=submit]").click()
+    assert get("#score-form [name=jp]").input_value() == "300"
+    assert "300" not in p.url
+    assert get(".position-bar").count()
+    get("[data-act=clear-score]").click()
+
+    visit("directory")
+    p.fill("#query", "도쿄대학")
+    get(".directory-card .profile").first.click()
+    get(".campus summary").click()
+    assert "3,063" in get(".campus").inner_text()
+    assert "文京区" in get(".campus").inner_text()
+    get("[data-act=close]").click()
+    visit("rank")
+    get(".ranking-tabs [data-nav=indicators]").click()
+    assert get(".resultbar strong").inner_text() == "749"
+    get("[data-indicator=units]").click()
+    assert get(".resultbar strong").inner_text() == "774"
+    visit("ai")
+    get("[data-prompt='0']").click()
+    assert "67.5" in get(".advice-source").first.inner_text()
+    get("[data-advice-clear]").click()
+    get("[data-prompt='1']").click()
+    assert "680" in get(".advice-source").first.inner_text()
+    assert "히토쓰바시" not in p.url
+    get("[data-advice-clear]").click()
+    get("#ask input").first.fill("<script>unknownquery</script>")
+    get("#ask input").first.press("Enter")
+    assert get(".turn h3").inner_text() == "<script>unknownquery</script>"
+    assert not get(".turn script").count()
+    visit("rank")
     for area in ("header", "footer"):
         brand = get(f"{area} .brand")
         assert brand.get_by_alt_text("J-unirank").is_visible()
@@ -87,7 +149,7 @@ with sync_playwright() as ctx:
     for lang in ["ko", "ja"]:
         assert get("html").get_attribute("lang") == lang
         for tab in ["rank", "major", "eju", "score", "groups", "compare", "saved"]:
-            get("nav [data-nav=" + tab + "]").click()
+            visit(tab)
             for width in (320, 375, 430, 768, 940, 1280):
                 p.set_viewport_size({"width": width, "height": 906})
                 assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
@@ -95,8 +157,9 @@ with sync_playwright() as ctx:
                     tab,
                     width,
                 )
-        get(".language").click()
-    get("nav [data-nav=rank]").click()
+        swap_language()
+    visit("rank")
+    p.set_viewport_size({"width": 1440, "height": 950})
     p.fill("#query", "교토대 정보")
     assert get(".unit-hint").count() == 1
     assert "67.5" in get(".unit-hint").inner_text()
@@ -128,7 +191,7 @@ with sync_playwright() as ctx:
     assert get(".majorline .school").count() == 6
     assert get(".m-name strong").first.inner_text() == "이과3류"
     get("[data-act=reset]").click()
-    assert get(".resultbar strong").inner_text() == "6,678"
+    assert get(".resultbar strong").inner_text() == "6,018"
     get('[data-subject="컴퓨터공학"]').click()
     total = get(".resultbar strong").inner_text()
     assert int(total) > 100
@@ -148,7 +211,7 @@ with sync_playwright() as ctx:
     p.select_option("[data-filter=band]", "bf")
     assert get(".resultbar strong").inner_text() == "660"
     assert set(get(".m-score button").all_inner_texts()) == {"BF"}
-    get(".language").click()
+    swap_language()
     get("[data-act=reset]").click()
     p.fill("#query", "早稲田 経済学科")
     assert "経済" in get(".m-name").first.inner_text()
@@ -160,9 +223,9 @@ with sync_playwright() as ctx:
     get(".m-name").first.click()
     assert get("#modal").evaluate("el => el.scrollWidth <= el.clientWidth")
     p.keyboard.press("Escape")
-    get(".language").click()
+    swap_language()
     p.set_viewport_size({"width": 1280, "height": 906})
-    get("nav [data-nav=rank]").click()
+    visit("rank")
     get('button[data-page="2"]').first.click()
     assert get("button.current").inner_text() == "2"
     p.fill("#query", "게이오대")
@@ -173,9 +236,9 @@ with sync_playwright() as ctx:
     get("#modal .heart").click()
     p.keyboard.press("Escape")
     p.reload()
-    get("nav [data-nav=saved]").click()
+    visit("saved")
     assert "慶應義塾大学" in get(".school").inner_text()
-    get("nav [data-nav=rank]").click()
+    visit("rank")
     get("[data-type=国立]").click()
     p.select_option("[data-filter=pref]", "東京都")
     p.fill("#query", "도쿄대학")
@@ -183,7 +246,7 @@ with sync_playwright() as ctx:
     get("[data-act=reset]").click()
     for i in range(4):
         get(".line .add").nth(i).click()
-    get("nav [data-nav=compare]").click()
+    visit("compare")
     assert get(".comp").count() == 3
     assert get(".comp .mark img").count() == 3
     assert get(".comp").first.locator("dd").all_inner_texts() == [
@@ -193,7 +256,7 @@ with sync_playwright() as ctx:
     ]
     get(".comp [data-comp]").first.click()
     assert get(".comp").count() == 2
-    get("nav [data-nav=eju]").click()
+    visit("eju")
     p.fill("#query", "히토츠바시 경제")
     p.select_option("[data-filter=kind]", "admitted_min")
     p.select_option("[data-filter=year]", "2026")
@@ -203,14 +266,14 @@ with sync_playwright() as ctx:
     get("[data-kind=eligibility]").click()
     assert "680" in get("#modal article").first.inner_text()
     p.keyboard.press("Escape")
-    get(".language").click()
+    swap_language()
     assert "最低点" in get("article").first.inner_text()
-    get("nav [data-nav=eju]").click()
+    visit("eju")
     p.select_option("[data-filter=year]", "survey-2025")
     assert "2025年調査" in get("article").first.inner_text()
     p.select_option("[data-filter=kind]", "guideline")
     assert "目安点" in get("article").first.inner_text()
-    get("nav [data-nav=eju]").click()
+    visit("eju")
     p.fill("#query", "大阪大学 工学部")
     p.select_option("[data-filter=kind]", "eligibility")
     assert "25点" in get(".cutline article p strong").all_inner_texts()
@@ -230,8 +293,8 @@ with sync_playwright() as ctx:
     p.fill("#query", "xxx-no-match-xxx")
     assert get(".empty").is_visible()
     # Different groups overlap, but filters never replace national ranks.
-    get(".language").click()
-    get("nav [data-nav=groups]").click()
+    swap_language()
+    visit("groups")
     assert get(".group-choices button").count() == 8
     assert get(".rank").count() == 7
     get("[data-group=gmarch]").first.click()
@@ -239,13 +302,13 @@ with sync_playwright() as ctx:
     get("[data-group-tab=major]").click()
     assert get("[data-filter=group]").input_value() == "gmarch"
     assert get(".majorline .school").count()
-    get("nav [data-nav=rank]").click()
+    visit("rank")
     p.fill("#query", "MARCH")
     assert get(".rank").count() == 5
     p.fill("#query", "소케이")
     assert get(".rank").all_inner_texts() == ["3", "5"]
 
-    get("nav [data-nav=eju]").click()
+    visit("eju")
     get("[data-exam=interview]").click()
     get("[data-exam=essay]").click()
     assert get(".cutline").count() > 0
@@ -263,7 +326,7 @@ with sync_playwright() as ctx:
     p.select_option("[data-filter=kind]", "prearrival")
     assert get(".resultbar strong").inner_text() == "514"
 
-    get("nav [data-nav=score]").click()
+    visit("score")
     submit = get("#score-form button[type=submit]")
     submit.click()
     assert get("#score-error").inner_text()
@@ -297,9 +360,9 @@ with sync_playwright() as ctx:
     submit.click()
     assert get(".feedback.pass").count() == 1
     get("[data-status=pass]").click()
-    get(".language").click()
+    swap_language()
     assert "得点基準" in get(".feedback.pass").inner_text()
-    get(".language").click()
+    swap_language()
     get("[data-exam-school]").click()
     assert "一橋大学" in get(".cutline .school").first.text_content()
     assert "히토쓰바시대학" in get(".cutline .school").first.inner_text()

@@ -58,8 +58,13 @@ const prefKo =
     " ",
   );
 const types = ["国立", "公立", "私立"];
-const parse = () => new URLSearchParams(location.hash.slice(1));
-const language = (v) => (v === "ja" ? "ja" : "ko");
+const route = () =>
+  location.pathname === document.documentElement.dataset.path
+    ? document.documentElement.dataset
+    : {};
+const parse = () =>
+  new URLSearchParams(location.hash.slice(1) || route().query || "");
+const language = (v) => (["ja", "en", "zh"].includes(v) ? v : "ko");
 let db = [],
   scoreYears = [],
   map,
@@ -67,11 +72,12 @@ let db = [],
     parse().get("lang") ||
       read("lang", navigator.language.startsWith("ja") ? "ja" : "ko"),
   );
-const t = (ko, ja) => (lang === "ja" ? ja : ko);
+const t = (ko, ja) =>
+  lang === "ja" ? ja : lang === "ko" ? ko : localize(ko, ja, lang);
 const pref = (v) => t(prefKo[prefJa.indexOf(v)] || v, v);
 const type = (v) => t(["국립", "공립", "사립"][types.indexOf(v)], v);
-const name = (u) => h(t(u.ko, u.ja)),
-  sub = (u) => h(t(u.ja, u.ko));
+const name = (u) => h(lang === "en" && u.en ? u.en : t(u.ko, u.ja)),
+  sub = (u) => h(lang === "ko" || lang === "en" ? u.ja : u.ko);
 const kinds = [
   "admitted_min",
   "eligibility",
@@ -105,28 +111,8 @@ const kind = (k) =>
       "EJU利用科目",
     ][kinds.indexOf(k)],
   );
-const tabs = ["rank", "major", "eju", "score", "groups", "compare", "saved"];
-const label = (tab) =>
-  t(
-    [
-      "편차치 순위",
-      "학과 검색",
-      "유학생 전형",
-      "내 점수",
-      "대학군",
-      "대학 비교",
-      "관심 대학",
-    ][tabs.indexOf(tab)],
-    [
-      "偏差値ランキング",
-      "学科検索",
-      "留学生入試",
-      "成績判定",
-      "大学群",
-      "大学比較",
-      "お気に入り",
-    ][tabs.indexOf(tab)],
-  );
+const tabs = Object.keys(pageLabels);
+const label = (tab) => t(...pageLabels[tab]);
 const clean = (s) =>
   s
     .normalize("NFKC")
@@ -170,7 +156,10 @@ function state() {
   const p = parse(),
     get = (k) => p.get(k) || "";
   return {
-    tab: tabs.includes(get("tab")) ? get("tab") : "rank",
+    tab: tabs.includes(get("tab")) ? get("tab") : "major",
+    metrics: get("metrics"),
+    indicator: get("indicator"),
+    result: get("result"),
     q: get("q"),
     type: get("type"),
     pref: get("pref"),
@@ -204,10 +193,16 @@ function url() {
   return "#" + p;
 }
 function update(push = false) {
-  history[push ? "pushState" : "replaceState"]({}, "", url());
+  history[push ? "pushState" : "replaceState"](
+    {},
+    "",
+    location.protocol === "file:"
+      ? url()
+      : location.pathname + location.search + url(),
+  );
 }
 function logo() {
-  return `<button class="brand" data-nav="rank">
+  return `<button class="brand" data-nav="major">
     <img class="brand-mark" src="mark.svg?v=5" width="34" height="34" alt="">
     <img class="brand-name" src="logotype.svg?v=3" width="100" height="23" alt="J-unirank">
   </button>`;
@@ -286,139 +281,6 @@ function markSource(mark) {
     "</small>"
   );
 }
-function header() {
-  return (
-    '<header><div class="wrap head">' +
-    logo() +
-    "<nav>" +
-    tabs
-      .map(
-        (tab) =>
-          '<button data-nav="' +
-          tab +
-          '" aria-label="' +
-          label(tab) +
-          '" class="' +
-          (tab === s.tab ? "on" : "") +
-          '">' +
-          (tab === "saved" ? icon("heart", 17) : "") +
-          '<span class="nav-full">' +
-          label(tab) +
-          '</span><span class="nav-abbr">' +
-          t(
-            ["순위", "학과", "유학생", "내 점수", "대학군", "비교", "관심"][
-              tabs.indexOf(tab)
-            ],
-            ["順位", "学科", "留学生", "成績", "大学群", "比較", "保存"][
-              tabs.indexOf(tab)
-            ],
-          ) +
-          "</span>" +
-          (tab === "compare" && comp.size ? " <b>" + comp.size + "</b>" : "") +
-          "</button>",
-      )
-      .join("") +
-    '</nav><button class="language" data-act="lang">' +
-    icon("globe", 17) +
-    t("日本語", "한국어") +
-    "</button></div></header>"
-  );
-}
-function hero() {
-  const e = s.tab === "eju",
-    c = s.tab === "compare";
-  const major = s.tab === "major";
-  const score = s.tab === "score",
-    cluster = s.tab === "groups";
-  let title = score
-    ? t("내 점수로 대학 찾기", "成績で大学を探す")
-    : cluster
-      ? t("일본 대학군별 순위", "大学群別ランキング")
-      : major
-        ? t("학과별 편차치 검색", "学科別偏差値検索")
-        : e
-          ? t("유학생 전형과 본고사", "留学生入試と個別試験")
-          : s.tab === "rank"
-            ? t("일본 대학 편차치 순위", "日本の大学偏差値ランキング")
-            : label(s.tab);
-  const note = score
-    ? t(
-        "EJU와 어학 성적을 학부별 출원 기준과 비교하세요.",
-        "EJU・語学成績を学部ごとの出願基準と比較できます。",
-      )
-    : cluster
-      ? t(
-          "대학군을 선택하면 소속 대학을 평균 편차치순으로 볼 수 있어요.",
-          "大学群を選択すると平均偏差値順に所属大学を確認できます。",
-        )
-      : major
-        ? t(
-            "같은 전공을 여러 대학에서 찾아 예상 편차치를 비교하세요.",
-            "学部や学科から大学を探して、予想偏差値を比較できます。",
-          )
-        : e
-          ? t(
-              "대학이 공개한 합격자 최저점과 지원 조건을 구분해 확인하세요.",
-              "合格者の最低点と出願に必要な条件を区別して確認できます。",
-            )
-          : c
-            ? t(
-                "최대 3개 대학의 편차치와 유학생 전형을 비교하세요.",
-                "最大3校の偏差値と留学生入試を比較できます。",
-              )
-            : s.tab === "saved"
-              ? t(
-                  "이 브라우저에 저장한 대학을 모아 보세요.",
-                  "このブラウザで保存した大学の一覧です。",
-                )
-              : t(
-                  "모집단위별 예상 편차치의 평균이 높은 대학부터 보여드려요.",
-                  "募集単位ごとの予想偏差値を平均し、高い順に表示します。",
-                );
-  return (
-    '<div class="wrap"><section class="hero"><div class="eyebrow"><i></i>' +
-    (e || score ? t("연도별", "年度別") : t("2027학년도", "2027年度")) +
-    "<span></span>" +
-    t("일본 대학 입시", "大学入試") +
-    "</div><h1>" +
-    title +
-    "</h1><p>" +
-    note +
-    '</p><div class="search">' +
-    icon("search", 21) +
-    '<input type="search" id="query" autocomplete="off" aria-label="' +
-    t("검색", "検索") +
-    '" placeholder="' +
-    (e || score
-      ? t("대학, 학부, EJU 또는 JLPT 검색", "大学名・学部・EJU・JLPTで検索")
-      : major
-        ? t("학과 또는 대학명과 학과를 입력하세요", "学科名・大学名で検索")
-        : t(
-            "대학명, 학과명, 지역을 검색하세요",
-            "大学名・学科・地域から検索",
-          )) +
-    '" value="' +
-    h(s.q) +
-    '"><button data-act="go">' +
-    t("검색", "検索") +
-    "</button></div></section></div>"
-  );
-}
-function footer() {
-  return (
-    '<footer><div class="wrap">' +
-    logo() +
-    "<span>" +
-    t(
-      "2027학년도 편차치 예측 기준 · 대학 본부 소재지 기준",
-      "2027年度 予想偏差値・本部所在地を表示",
-    ) +
-    '</span><button data-act="help">' +
-    icon("book", 16) +
-    t("데이터 출처 및 산정 기준", "データ出典・算出方法") +
-    "</button></div></footer>"
-  );
-}
 function filters() {
   const e = s.tab === "eju";
   const score = s.tab === "score";
@@ -473,21 +335,30 @@ function filters() {
           )
         : s.tab === "major"
           ? majorFilters()
-          : select("sort", t("평균 편차치순", "平均偏差値順"), [
-              ["hi", t("최고 편차치순", "最高偏差値順")],
-              ["lo", t("최저 편차치순", "最低偏差値順")],
-              ["name", t("이름순", "大学名順")],
-            ])) +
+          : s.tab === "indicators"
+            ? ""
+            : s.tab === "directory"
+              ? select("sort", t("대학명순", "大学名順"), [
+                  ["avgFirst", t("평균 편차치순", "平均偏差値順")],
+                  ["hi", t("최고 편차치순", "最高偏差値順")],
+                ])
+              : select("sort", t("평균 편차치순", "平均偏差値順"), [
+                  ["hi", t("최고 편차치순", "最高偏差値順")],
+                  ["lo", t("최저 편차치순", "最低偏差値順")],
+                  ["name", t("이름순", "大学名順")],
+                ])) +
     "</div></div>"
   );
 }
-function actions(u) {
+function actions(u, p) {
   const f = fav.has(u.id),
     b = comp.has(u.id),
     x = t("관심 대학", "お気に入り"),
     y = t("비교", "比較");
   return (
-    '<div class="acts"><button class="heart ' +
+    '<div class="acts">' +
+    (p ? majorFavorite(u, p) : "") +
+    '<button class="heart ' +
     (f ? "chosen" : "") +
     '" data-fav="' +
     u.id +
@@ -653,7 +524,7 @@ function find(hits) {
   if (s.tab === "score") return scoreResults(schools);
   if (s.tab === "major") return unitsFor(schools);
   const query = unitQuery(s.q);
-  if (q && (s.tab === "rank" || s.tab === "saved")) {
+  if (q && ["rank", "saved", "directory", "indicators"].includes(s.tab)) {
     for (const u of schools) {
       if (query.some((words) => words.every((w) => schoolMatches(u, w))))
         continue;
@@ -686,7 +557,8 @@ function find(hits) {
   });
   if (["lo", "hi"].includes(s.sort))
     a.sort((a, b) => (b[s.sort] || 0) - (a[s.sort] || 0));
-  if (s.sort === "name") a.sort((a, b) => name(a).localeCompare(name(b), lang));
+  if (s.sort === "name" || (s.tab === "directory" && !s.sort))
+    a.sort((a, b) => name(a).localeCompare(name(b), lang));
   return a;
 }
 function pagination(n) {
@@ -798,6 +670,24 @@ function compare() {
   );
 }
 function results() {
+  const container = $("#results");
+  if (accountTabs.includes(s.tab)) {
+    container.innerHTML = accountPage();
+    return;
+  }
+  if (voteTabs.includes(s.tab)) {
+    container.innerHTML = votePage();
+    voteRender();
+    return;
+  }
+  if (s.tab === "ai") {
+    container.innerHTML = advisorPage();
+    return;
+  }
+  if (s.tab === "indicators" || s.tab === "directory") {
+    container.innerHTML = browseUniversities();
+    return;
+  }
   if (s.tab === "compare") {
     $("#results").innerHTML = compare();
     return;
@@ -869,6 +759,7 @@ function results() {
     "</span></div>";
   const reset =
     s.band ||
+    s.metrics ||
     s.q ||
     s.kind ||
     s.type ||
@@ -882,7 +773,7 @@ function results() {
     (cluster ? groupChooser() : "") +
     filters() +
     (s.tab === "eju" ? examFilters() : personal ? scoreSummary(all) : "") +
-    (major && !s.q ? quickSubjects() : "") +
+    (major ? metricControl() : "") +
     (hits.size && s.tab === "rank" ? unitSummary(hits) : "") +
     '<div class="resultbar"><div><b>' +
     title +
@@ -902,7 +793,7 @@ function results() {
     icon("info", 15) +
     t("산정 기준 및 출처", "算出方法・出典") +
     "</button></div>" +
-    (e || major ? '<p class="note list-note">' + desc + "</p>" : "") +
+    (e ? '<p class="note list-note">' + desc + "</p>" : "") +
     (n
       ? '<section class="table">' +
         (major ? unitHead() : e ? "" : head) +
@@ -926,7 +817,8 @@ function results() {
           : '<button data-nav="rank">' + label("rank")) +
         icon("arrow") +
         "</button></div>") +
-    (e || major ? "" : '<p class="center note">' + desc + "</p>");
+    (e ? "" : '<p class="center note">' + desc + "</p>") +
+    (major || s.tab === "eju" ? exploreSchools() : "");
 }
 const dlg = $("#modal");
 const helps = () =>
@@ -1045,7 +937,9 @@ function detail(u) {
     "</small>" +
     actions(u) +
     "</div></div>" +
+    schoolLinks(u) +
     markSource(p) +
+    campusInfo(u) +
     membership(u) +
     '<div class="switch"><button class="' +
     (!c && !major ? "on" : "") +
@@ -1137,6 +1031,8 @@ function modal() {
     if (dlg.open) dlg.close();
     return;
   }
+  if (u && (!dlg.open || dlg.dataset.school !== u.id)) trackVisit(u);
+  dlg.dataset.school = u?.id || "";
   dlg.innerHTML =
     '<div class="dialogbar"><button data-act="close" aria-label="' +
     t("닫기", "閉じる") +
@@ -1151,19 +1047,10 @@ function modal() {
 function render() {
   document.documentElement.lang = lang;
   document.title =
+    (!location.hash && route().title) ||
     "J-unirank · " + (map.has(s.id) ? name(map.get(s.id)) : label(s.tab));
-  $("#app").innerHTML =
-    header() +
-    hero() +
-    (s.tab === "score" ? scoreForm() : "") +
-    '<main class="wrap" id="results"></main>' +
-    footer();
+  $("#app").innerHTML = pageShell();
   syncForm();
-  const nav = $("nav"),
-    active = nav.querySelector(".on");
-  if (active && nav.scrollWidth > nav.clientWidth)
-    nav.scrollLeft =
-      active.offsetLeft - nav.clientWidth / 2 + active.clientWidth / 2;
   results();
   modal();
 }
@@ -1217,9 +1104,8 @@ document.addEventListener("click", (ev) => {
   const el = ev.target.closest("button");
   if (!el) return;
   const d = el.dataset;
-  if (planAction(d)) return;
-  if ((d.nav === "major" && s.tab === "rank") || d.act === "majors")
-    return go("major", s.q, true);
+  if (shellAction(d, el) || planAction(d)) return;
+  if (d.act === "majors") return go("major", s.q, true);
   if (d.subject) {
     s.q = d.subject;
     s.page = 1;
@@ -1229,13 +1115,6 @@ document.addEventListener("click", (ev) => {
     return;
   }
   if (d.nav) return go(d.nav);
-  if (d.act === "lang") {
-    lang = t("ja", "ko");
-    save("lang", lang);
-    update();
-    render();
-    return;
-  }
   if (d.act === "reset")
     return go(s.tab, "", false, s.tab === "groups" ? { group: s.group } : {});
   if (d.act === "go") {
@@ -1309,7 +1188,8 @@ document.addEventListener("click", (ev) => {
           : t("대학 비교에 추가했어요.", "大学比較に追加しました。"),
       );
     }
-    save(d.fav ? "fav" : "comp", [...set]);
+    if (!accountUser()) save(d.fav ? "fav" : "comp", [...set]);
+    accountSync();
     refresh();
     return;
   }
@@ -1343,9 +1223,17 @@ document.addEventListener("keydown", (e) => {
     $("#results").scrollIntoView({ block: "start" });
 });
 document.addEventListener("change", (e) => {
+  if (e.target.matches(".language")) {
+    lang = language(e.target.value);
+    save("lang", lang);
+    update();
+    render();
+    return;
+  }
   const k = e.target.dataset.filter;
   if (k) {
     s[k] = e.target.value;
+    if (k === "band" && s.band) s.metrics = "";
     if (
       k === "kind" &&
       s.kind &&
@@ -1414,10 +1302,19 @@ async function init() {
         alias,
         ...terms,
         u.pref,
+        u.profile?.address || "",
+        ...(u.profile?.campuses || []).flatMap((c) => [c.label, c.address]),
         prefKo[prefJa.indexOf(u.pref)],
       ].join("|"),
     );
   }
+  const options = window.catalog
+    ? {}
+    : fetch("api/health")
+        .then((r) => r.json())
+        .catch(() => ({}));
+  await initAccount();
+  advisor.enabled = (await options).ai === true;
   s = state();
   render();
 }

@@ -5,6 +5,7 @@
 const majorSynonyms = [
   [
     [
+      "计算机科学",
       "컴공",
       "컴퓨터공학",
       "컴퓨터공학과",
@@ -21,7 +22,16 @@ const majorSynonyms = [
     /コンピュータ|情報工|情報科|計算機|情報理工|^情報$|ソフトウェア/,
   ],
   [
-    ["기계과", "기계공", "기계공학", "기계공학과", "機械工学", "機械工学科"],
+    [
+      "Mechanical Engineering",
+      "机械工程",
+      "기계과",
+      "기계공",
+      "기계공학",
+      "기계공학과",
+      "機械工学",
+      "機械工学科",
+    ],
     /機械/,
   ],
   [["화공", "화공과", "화학공학과", "화학공학"], /化学工|化工/],
@@ -40,14 +50,20 @@ const majorSynonyms = [
     /データサイエンス|データ科学/,
   ],
   [["인공지능", "AI", "인공지능학과", "AI학과"], /人工知能|AI/],
-  [["간호학과", "간호학", "간호", "간호대", "看護学科"], /看護/],
-  [["의대", "의학과", "의예과", "医学科", "의학"], /^医$|^医学$/],
+  [
+    ["Nursing", "护理学", "간호학과", "간호학", "간호", "간호대", "看護学科"],
+    /看護/,
+  ],
+  [
+    ["Medicine", "医学", "의대", "의학과", "의예과", "医学科", "의학"],
+    /^医$|^医学$/,
+  ],
   [["약대", "약학과", "薬学科"], /^薬$|^薬学$|^薬\(/],
   [["치대", "치의학과", "치의예과", "歯学科"], /^歯$|^歯学$/],
   [["수의대", "수의학과", "수의예과", "獣医学科"], /^獣医$|^獣医学$/],
   [["법학과", "법학", "법대", "法学科"], /^法$|法律|法学/],
-  [["경영", "경영학과", "경영학", "経営学科"], /経営/],
-  [["경제", "경제학과", "경제학", "経済学科"], /経済/],
+  [["Management", "经营学", "경영", "경영학과", "경영학", "経営学科"], /経営/],
+  [["Economics", "经济学", "경제", "경제학과", "경제학", "経済学科"], /経済/],
   [["건축학과", "건축학", "建築学科"], /建築/],
   [["물리치료학과", "물리치료", "물리치료학"], /理学療法/],
 ];
@@ -121,7 +137,7 @@ function unitMatches(u, p, query) {
   );
 }
 function scoreMatches(value) {
-  if (!s.band) return true;
+  if (!s.band) return s.metrics === "all" || value != null;
   if (s.band === "bf") return value == null;
   if (value == null) return false;
   if (s.band === "scored") return true;
@@ -145,7 +161,7 @@ function unitsFor(schools) {
   const collator = new Intl.Collator(locale);
   return matches.sort((a, b) => {
     if (s.sort === "name")
-      return collator.compare(a[0][lang], b[0][lang]) || byScore(a, b);
+      return collator.compare(name(a[0]), name(b[0])) || byScore(a, b);
     return byScore(a, b);
   });
 }
@@ -247,7 +263,7 @@ function unitRow([u, p]) {
     "</button>" +
     unitSource(u, p) +
     "</div>" +
-    actions(u) +
+    actions(u, p) +
     "</div>"
   );
 }
@@ -346,7 +362,9 @@ function unitList(u, q = "") {
         num(p.score) +
         "</b>" +
         unitSource(u, p) +
-        "</div></div>",
+        "</div>" +
+        majorFavorite(u, p) +
+        "</div>",
     )
     .join("");
 }

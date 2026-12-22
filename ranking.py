@@ -88,6 +88,7 @@ def prepare(build_spark=False):
         if batch.get("version") == version and batch.get("ranks") == expected:
             engine = "spark"
             expected = batch["ranks"]
+    profiles = read("profiles.json")
     logos = read("logos.json")
     admissions = read("admissions.json")
     for file in sorted((DATA / "admissions").glob("*.json")):
@@ -99,6 +100,7 @@ def prepare(build_spark=False):
         for r in rows
     }
     for school, row in indexes.items():
+        row["profile"] = profiles.get(row["ja"])
         row["groups"] = [
             {k: v for k, v in g.items() if k != "members"} | {"order": i}
             for i, g in enumerate(groups)
