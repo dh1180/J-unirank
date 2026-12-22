@@ -222,7 +222,7 @@ function scoreForm() {
       ${scoreSelect("jlpt", t("JLPT 합격 급수", "JLPT 合格級"), [["", t("선택 안 함", "未選択")], ...["5", "4", "3", "2", "1"].map((n) => [n, "N" + (6 - Number(n))])])}
       ${fields(["jlptN1", "jlptN2", "jpt"])}
     </div></details>
-    <div class="score-bottom"><p>${t("응시한 과목만 입력하세요. 점수는 새로고침하면 지워지며 서버로 보내지 않아요.", "受験した科目のみ入力してください。点数は再読み込みで消え、サーバーには送信されません。")}</p>
+    <div class="score-bottom">${accountScoreButton()}
     <button type="submit">${t("내 점수로 찾기", "成績で探す")} ${icon("arrow", 17)}</button></div>
     <div id="score-error" role="alert"></div>
   </form></div>`;
@@ -307,11 +307,18 @@ function testExplanation(test) {
       : "")
   );
 }
+function positionBar({ keys, min, sum, state }) {
+  if (!min || ["other", "missing"].includes(state) || keys.includes("jlpt"))
+    return "";
+  const max = keys.reduce((acc, k) => acc + scoreKeys[k][2], 0);
+  const pct = (value) => Math.min(100, (100 * value) / max);
+  return `<i class="position-bar" aria-hidden="true"><i style="width:${pct(sum)}%"></i><i style="left:${pct(min)}%"></i></i>`;
+}
 function scoreFeedback(c, { status, clauses }) {
   return `<div class="feedback ${status}"><b>${verdict(status)}</b>${clauses
     .map(
       (clause) =>
-        `<span class="${clause.status}">${h(clause.tests.map(testExplanation).join(t(" 또는 ", " または ")))}</span>`,
+        `<span class="${clause.status}">${clause.tests.map((test) => h(testExplanation(test)) + positionBar(test)).join(t(" 또는 ", " または "))}</span>`,
     )
     .join("")}
     ${c.partial || !clauses.length ? `<span>${t("별도 조건 또는 대체 기준을 모집요강에서 확인하세요.", "別途の条件や代替基準を募集要項で確認してください。")}</span>` : ""}</div>`;

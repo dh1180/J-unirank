@@ -13,10 +13,9 @@ CMD ["python", "ranking.py", "--spark"]
 
 FROM base AS web
 RUN useradd -m web && mkdir -p /db && chown web /db
-COPY app.py ./
+COPY app.py start.py accounts.py votes.py seo.py advisor.py ./
 COPY static ./static
-USER web
 ENV DB_PATH=/db
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=12s CMD python -c "import os,urllib.request;urllib.request.urlopen('http://127.0.0.1:'+os.getenv('PORT','8000')+'/api/health')"
-CMD ["sh", "-c", "exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["python", "start.py"]

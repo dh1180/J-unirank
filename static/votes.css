@@ -1,0 +1,622 @@
+#ju-votes {
+  --vs-line: var(--stroke);
+  padding-bottom: 32px;
+  overflow-wrap: anywhere;
+}
+#ju-votes[aria-busy="true"] [data-vs] {
+  cursor: progress;
+}
+.vs-play {
+  max-width: 920px;
+  margin: 0 auto;
+}
+.vs-intro {
+  text-align: center;
+  padding: 28px 0;
+}
+.vs-intro h1 {
+  font-size: 34px;
+  letter-spacing: -0.05em;
+}
+.vs-intro p,
+.vs-caption,
+.vs-message {
+  color: var(--muted);
+  text-align: center;
+  margin-top: 12px;
+  line-height: 1.65;
+}
+.vs-caption {
+  font-size: 13px;
+}
+.vs-message {
+  padding: 60px 0;
+}
+.vs-message p {
+  margin-bottom: 16px;
+}
+.vs-panel,
+.vs-board {
+  padding: 28px;
+  border-radius: 20px;
+  border: 1px solid var(--vs-line);
+  background: #fff;
+}
+.vs-bar,
+.vs-count,
+.vs-filters,
+.vs-actions,
+.vs-notice,
+.vs-feedback,
+.vs-select,
+.vs-face small {
+  display: flex;
+  align-items: center;
+}
+.vs-bar {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.vs-filters {
+  padding: 4px;
+  border-radius: 30px;
+  background: #f2f4f7;
+}
+.vs-filters button {
+  flex: 1 1 auto;
+  min-width: 66px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 28px;
+  color: #536179;
+}
+.vs-filters button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 1px 4px #1023421a;
+}
+.vs-filters button:hover {
+  color: var(--accent);
+}
+.vs-count {
+  padding: 8px 14px;
+  white-space: nowrap;
+  border-radius: 28px;
+  color: var(--ink);
+  background: var(--soft);
+  font-size: 14px;
+}
+.vs-count b {
+  color: var(--accent);
+  margin-left: 6px;
+}
+.vs-mode {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 14px;
+  text-align: center;
+}
+.vs-feedback {
+  justify-content: center;
+  min-height: 38px;
+}
+.vs-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 6px 0;
+}
+.vs-receipt b {
+  color: var(--ink);
+}
+.vs-receipt em,
+.vs-receipt svg:first-child {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--green);
+}
+.vs-arena {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  position: relative;
+}
+.vs-team {
+  --team: var(--accent);
+  --pale: #fff7f6;
+  --edge: #f1d4d2;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
+}
+.vs-team:nth-child(2) {
+  --team: #0c786d;
+  --pale: #f2faf8;
+  --edge: #c9e6e1;
+}
+.vs-pick {
+  border: 1.5px solid var(--edge);
+  border-radius: 16px;
+  min-height: 336px;
+  padding: 26px 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  color: var(--ink);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+  background: linear-gradient(to bottom, var(--pale), #fff 75%);
+  gap: 16px;
+}
+.vs-face {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  align-self: start;
+}
+.vs-face[hidden] {
+  display: none;
+}
+.vs-face strong {
+  line-height: 1.3;
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.vs-face .main-mark {
+  width: 104px;
+  height: 104px;
+  padding: 7px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--vs-line);
+}
+.vs-kind {
+  font-size: 12px;
+  color: var(--team);
+  font-weight: bold;
+  border-radius: 24px;
+  background: var(--pale);
+  border: 1px solid var(--edge);
+  padding: 4px 10px;
+}
+.vs-face small {
+  gap: 3px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.vs-select {
+  color: var(--team);
+  justify-content: center;
+  font-size: 14px;
+  gap: 6px;
+  font-weight: 700;
+}
+.vs-reference {
+  width: 100%;
+  max-width: 260px;
+  place-self: center;
+}
+.vs-reference > span {
+  display: block;
+  color: var(--muted);
+  background: white;
+  width: 100%;
+  border: 1px solid var(--edge);
+  padding: 9px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.vs-reference b {
+  display: block;
+  margin-top: 3px;
+  color: var(--team);
+  font-size: 19px;
+}
+.vs-pick.vs-picked,
+.vs-pick:focus-visible {
+  background: var(--pale);
+  border-color: var(--team);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .vs-pick:hover {
+    background: var(--pale);
+    border-color: var(--team);
+    color: var(--ink);
+  }
+}
+.vs-badge {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 4px solid white;
+  background: var(--navy);
+  color: white;
+  font-weight: 800;
+  width: 54px;
+  height: 54px;
+  font-size: 17px;
+  pointer-events: none;
+}
+.vs-toggle {
+  font-size: 13px;
+  min-height: 42px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.vs-toggle:hover,
+.vs-toggle[aria-expanded="true"] {
+  color: var(--team);
+}
+.vs-actions {
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.vs-btn {
+  border: 1px solid var(--vs-line);
+  border-radius: 10px;
+  font-weight: 650;
+  padding: 11px 18px;
+  min-height: 44px;
+  font-size: 14px;
+  background: white;
+}
+.vs-btn:hover {
+  background: var(--soft);
+}
+.vs-btn.vs-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: white;
+}
+.vs-btn.vs-primary:hover {
+  background: #bf2b36;
+}
+.vs-btn:disabled,
+.vs-btn:disabled:hover {
+  cursor: not-allowed;
+  color: #65738a;
+  background: #ecf0f5;
+}
+.vs-keys {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.vs-keys kbd {
+  font-family: inherit;
+  border: 1px solid var(--vs-line);
+  border-radius: 5px;
+  padding: 2px 5px;
+}
+.vs-notice {
+  background: #f6f8fa;
+  margin: 16px 0 22px;
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: #52627a;
+  font-size: 14px;
+  line-height: 1.6;
+  gap: 9px;
+}
+.vs-podium {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+.vs-best {
+  position: relative;
+  flex-direction: column;
+  border: 1px solid var(--vs-line);
+  background: white;
+  padding: 20px 16px;
+  border-radius: 16px;
+  gap: 8px;
+}
+.vs-best:first-child {
+  border-color: #f4d7d9;
+  background: linear-gradient(var(--soft), #fff 90%);
+}
+.vs-best .main-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+.vs-best b {
+  font-size: 18px;
+}
+.vs-best strong {
+  color: var(--accent);
+  font-size: 21px;
+}
+.vs-best small,
+.vs-board small {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: normal;
+}
+.vs-place {
+  font-size: 15px;
+  font-weight: bold;
+  color: #56647b;
+  white-space: nowrap;
+}
+.vs-best .vs-place,
+.vs-list li:nth-child(-n + 3) .vs-place {
+  color: var(--accent);
+}
+.vs-best .vs-place {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+}
+.vs-best:hover {
+  border-color: var(--accent);
+}
+.vs-board {
+  padding: 0;
+  overflow: hidden;
+}
+.vs-board h2 {
+  font-size: 19px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--vs-line);
+}
+.vs-board h2 small {
+  display: inline-block;
+  margin-left: 4px;
+}
+.vs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.vs-list li + li {
+  border-top: 1px solid var(--vs-line);
+}
+.vs-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 56px 50px minmax(0, 1fr) auto 96px 18px;
+  gap: 18px;
+  padding: 16px 24px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.vs-row .mark {
+  width: 50px;
+  height: 50px;
+}
+.vs-row:hover {
+  background: #fafbfc;
+}
+.vs-row > svg {
+  color: #98a3b2;
+}
+.vs-school {
+  text-align: left;
+  font-size: 17px;
+}
+.vs-school small,
+.vs-rating small {
+  display: block;
+  margin-top: 4px;
+}
+.vs-rating {
+  text-align: right;
+  font-size: 18px;
+  font-weight: 700;
+}
+.vs-more,
+.vs-play textarea {
+  display: block;
+  margin: 20px auto;
+}
+.vs-play textarea {
+  width: 100%;
+  max-width: 460px;
+  min-height: 90px;
+}
+@media (max-width: 760px) {
+  .vs-intro {
+    padding: 18px 0;
+  }
+  .vs-intro h1 {
+    font-size: 25px;
+  }
+  .vs-intro p {
+    font-size: 14px;
+  }
+  .vs-panel {
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .vs-bar {
+    gap: 8px;
+  }
+  .vs-filters {
+    padding: 3px;
+  }
+  .vs-filters button {
+    min-width: 0;
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 8px 9px;
+  }
+  .vs-count {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .vs-feedback {
+    min-height: 24px;
+  }
+  .vs-mode,
+  .vs-receipt,
+  .vs-caption {
+    font-size: 12px;
+  }
+  .vs-arena {
+    gap: 10px;
+  }
+  .vs-pick {
+    min-height: 238px;
+    padding: 14px 11px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+  .vs-face {
+    gap: 7px;
+  }
+  .vs-face strong {
+    font-size: 16px;
+  }
+  .vs-face .main-mark {
+    width: 68px;
+    height: 68px;
+    padding: 4px;
+    font-size: 18px;
+  }
+  .vs-face small,
+  .vs-kind,
+  .vs-reference > span {
+    font-size: 11px;
+  }
+  .vs-reference > span {
+    padding: 6px 2px;
+  }
+  .vs-reference b {
+    font-size: 15px;
+  }
+  .vs-select,
+  .vs-toggle {
+    font-size: 12px;
+  }
+  .vs-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+    border-width: 3px;
+  }
+  .vs-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .vs-actions button:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  .vs-btn {
+    font-size: 13px;
+    padding: 8px 9px;
+  }
+  .vs-keys {
+    display: none;
+  }
+  .vs-notice {
+    padding: 12px;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+  .vs-podium {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .vs-board,
+  .vs-best {
+    border-radius: 12px;
+  }
+  .vs-best,
+  .vs-row {
+    display: grid;
+    grid-template-columns: 36px 38px minmax(0, 1fr) auto;
+    column-gap: 9px;
+    row-gap: 3px;
+    padding: 12px;
+  }
+  .vs-best .vs-place {
+    position: static;
+  }
+  .vs-best .mark,
+  .vs-row .mark {
+    width: 38px;
+    height: 38px;
+    font-size: 13px;
+  }
+  .vs-best b,
+  .vs-school {
+    font-size: 14px;
+    text-align: left;
+  }
+  .vs-best strong,
+  .vs-rating {
+    font-size: 15px;
+    text-align: right;
+  }
+  .vs-board h2 {
+    font-size: 16px;
+    padding: 14px;
+  }
+  .vs-best small,
+  .vs-board small {
+    font-size: 11px;
+  }
+  .vs-best small,
+  .vs-games {
+    grid-area: 2 / 3;
+    text-align: left;
+  }
+  .vs-row .vs-place,
+  .vs-row .mark,
+  .vs-rating,
+  .vs-best .vs-place,
+  .vs-best .mark,
+  .vs-best strong {
+    grid-row: 1 / 3;
+  }
+  .vs-rating,
+  .vs-best strong {
+    grid-column: 4;
+  }
+  .vs-school small,
+  .vs-row > svg {
+    display: none;
+  }
+  .vs-place {
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .vs-panel {
+    padding: 10px;
+  }
+  .vs-filters button {
+    padding: 8px 6px;
+  }
+  .vs-best,
+  .vs-row {
+    padding: 10px 8px;
+    column-gap: 5px;
+  }
+  .vs-face strong {
+    font-size: 14px;
+  }
+  .vs-btn {
+    font-size: 12px;
+  }
+}

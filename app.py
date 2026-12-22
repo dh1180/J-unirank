@@ -1,4 +1,4 @@
-"""Read-only API. Exactly one process owns the RocksDB volume."""
+"""Read-only catalog and optional community API. Exactly one process owns the RocksDB volume."""
 
 import json
 import os
@@ -10,10 +10,14 @@ from time import perf_counter_ns
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from rocksdict import Options, Rdict, WriteBatch
 
+import accounts
+import advisor
+import seo
+import votes
 from ranking import ROOT, encode, ordered, prepare, rank_order
 
 
@@ -33,6 +37,9 @@ def scan(db, prefix, limit=None):
 @asynccontextmanager
 async def lifespan(app):
     engine, rows = prepare()
+    app.state.schools = {row["id"]: row for row in rows}
+    if community_enabled():
+        votes.initialize(rows)
     logos = {}
     for path in (ROOT / "data" / "thumbs").glob("*.json"):
         for key, data in json.loads(path.read_bytes()).items():
@@ -72,6 +79,8 @@ async def lifespan(app):
         cuts = [c for r in rows for c in r["cuts"]]
         app.state.info = {
             "engine": engine,
+            "community": community_enabled(),
+            "ai": advisor.configured() and community_enabled(),
             "storage": "RocksDB",
             "version": version,
             "reused": reused,
@@ -96,6 +105,41 @@ async def lifespan(app):
 
 app = FastAPI(title="J-unirank", version="1.0", lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=1500)
+app.include_router(accounts.router)
+app.include_router(advisor.router)
+app.include_router(votes.router)
+app.include_router(seo.router)
+
+
+def community_enabled():
+    # Keep credentials, votes and account state off ephemeral deployment disks.
+    if not os.getenv("RAILWAY_ENVIRONMENT_ID"):
+        return True
+    mount = os.getenv("RAILWAY_VOLUME_MOUNT_PATH")
+    if not mount:
+        return False
+    path = Path(
+        os.environ.get("JU_DB_PATH")
+        or Path(os.getenv("DB_PATH", "/db")) / "community.sqlite3"
+    )
+    return path.resolve().is_relative_to(Path(mount).resolve()) and os.access(
+        path.parent, os.W_OK
+    )
+
+
+@app.middleware("http")
+async def community_guard(request, call_next):
+    if request.url.path.startswith(("/api/account", "/api/vs", "/api/advisor")):
+        if not community_enabled():
+            return JSONResponse(
+                {"detail": "storage_unavailable"},
+                status_code=503,
+                headers={"Cache-Control": "no-store"},
+            )
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+    return await call_next(request)
 
 
 @app.get("/api/health")

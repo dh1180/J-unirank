@@ -1,8 +1,14 @@
 *
 !requirements.txt
 !app.py
+!accounts.py
+!votes.py
 !ranking.py
 !data
 !data/**
 !static
 !static/**
+
+!start.py
+!seo.py
+!advisor.py
