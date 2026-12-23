@@ -2,7 +2,7 @@
 
 // The on-device retrieval path works with the offline export, too. Track
 // at most six questions in memory, and never share them across accounts.
-const advisor = { turns: [], owner: null, enabled: false };
+const advisor = { turns: [], owner: null, enabled: false, local: false };
 const adviceText = (...args) => accountText(...args);
 const examples = () => [
   adviceText(
@@ -414,7 +414,7 @@ function specialAnswer({ row: r, file, phase, faculty, major, track }) {
       ? L("2차 ", "二次", "Round 2 ", "第二轮")
       : "";
   const stats = [];
-  const add = (title, n) => stats.push(title + " <b>" + h(value(n)) + "</b>");
+  const add = (title, n) => stats.push(`<span>${title}<b>${h(value(n))}</b></span>`);
   add(L("모집인원", "募集人員", "Capacity", "招生人数"), r[10]);
   if (!final) add(L("지원자", "志願者", "Applicants", "报名人数"), r[3]);
   if (holistic) {
@@ -433,7 +433,7 @@ function specialAnswer({ row: r, file, phase, faculty, major, track }) {
   add(stage + L("응시자", "受験者", "Examined", "应考人数"), r[4]);
   add(stage + L("합격자", "合格者", "Admitted", "录取人数"), r[5]);
   const url = `https://www.keinet.ne.jp/exam/past/result/${phase}/${file}.html`;
-  return `<p><strong>2026 ${L(...admissionPhases[phase])}</strong> · ${h(heading)}</p><p>${stats.join(" · ")}</p>${link(url, "Kei-Net")}`;
+  return `<p><strong>2026 ${L(...admissionPhases[phase])}</strong> · ${h(heading)}</p><div class="advice-stats">${stats.join("")}</div>${link(url, "Kei-Net")}`;
 }
 function admissionAnswer(record, past, wantMinimum) {
   const { row: r, faculty, major, track, phase, file } = record;
@@ -458,7 +458,7 @@ function admissionAnswer(record, past, wantMinimum) {
   const base = "https://www.keinet.ne.jp/exam/";
   const stats = [],
     refs = [];
-  const add = (label, value) => stats.push(label + " <b>" + h(value) + "</b>");
+  const add = (label, value) => stats.push(`<span>${label}<b>${h(value)}</b></span>`);
   if (past) {
     const labels = [
       L("지원자", "志願者", "Applicants", "报名人数"),
@@ -507,7 +507,7 @@ function admissionAnswer(record, past, wantMinimum) {
       link(base + "ranking/2027/" + file + "#page=" + r[7], "Kei-Net PDF"),
     );
   }
-  return `<p><strong>${title}</strong> · ${h(heading)}</p><p>${stats.join(" · ")}</p>${refs.join(" · ")}`;
+  return `<p><strong>${title}</strong> · ${h(heading)}</p><div class="advice-stats">${stats.join("")}</div>${refs.join(" · ")}`;
 }
 function answerCard({ u, p, c, ref, series, record, minimum }, i) {
   if (record) {
@@ -531,10 +531,32 @@ function advisorPage() {
     user = accountUser()?.id || 0;
   if (advisor.owner !== user) {
     advisor.owner = user;
+    advisor.local = false;
     advisor.turns = [];
   }
   const hasResults = advisor.turns.length > 0;
   const enabled = advisor.enabled && user;
+  const gated = advisor.enabled && account.available && !user && !advisor.local;
+  const prompts = examples().map((x, i) =>
+    `<button data-prompt="${i}">${x} ${icon("arrow", 16)}</button>`
+  );
+  // Only the index of a public example may follow the user across login.
+  let initial = !hasResults && s.q ? s.q.slice(0,800) : "";
+  if (enabled && !hasResults) {
+    try {
+      const choice = sessionStorage.getItem("junirank.advisorExample");
+      if (choice !== null) {
+        sessionStorage.removeItem("junirank.advisorExample");
+        initial ||= examples()[Number(choice)] || "";
+      }
+    } catch {}
+  }
+  const gate = `<div class="advisor-entry">
+    <button class="advisor-login" data-nav="login" data-next="/ai/">${L("로그인하고 AI 입결 검색하기","ログインしてAI入試検索","Sign in to use AI admissions search","登录后使用 AI 招生查询")}<span>${icon("arrow",21)}</span></button>
+    <div class="advisor-note"><small>${L("로그인하면 공개 입시 자료를 바탕으로 AI 답변을 받을 수 있어요.","ログインすると公開資料に基づくAI回答を利用できます。","Sign in for AI answers based on public admissions data.","登录后可根据公开招生信息获取 AI 回答。")}</small>
+      <button data-nav="register" data-next="/ai/">${L("회원가입","新規登録","Register","注册")}</button></div>
+    <button class="advice-local" data-advice-local>${L("로그인 없이 공개 자료 검색","ログインせずに公開資料を検索","Search public records as a guest","无需登录即可查询公开资料")} →</button>
+  </div>`;
   return `<section class="advisor"><div class="advice-head"><h1>${icon("book", 25)} ${L("AI 입결 검색", "AI入試検索", "AI admissions search", "AI 入学查询")}</h1>
  ${hasResults ? `<button data-advice-clear>${icon("reset", 15)}${L("새 질문", "新しい質問", "Start over", "新问题")}</button>` : ""}</div>
  <div class="advisor-feed" aria-live="polite">
@@ -542,11 +564,8 @@ function advisorPage() {
    !hasResults
      ? `<h2>${L("어떤 대학과 학과가 궁금하세요?", "どの大学・学科について知りたいですか？", "Which school or program interests you?", "你想了解哪所大学或专业？")}</h2>
  <p>${L("대학명과 함께 입시결과, 전형별 예상 편차치, 유학생 출원 조건을 물어보세요.", "大学名と入試結果、方式別予想、留学生の出願条件について質問できます。", "Ask about outcomes, forecasts or international eligibility by university.", "可提问录取结果、招生预测及留学生报考条件。")}</p>
- <div class="question-grid">${examples()
-   .map(
-     (x, i) => `<button data-prompt="${i}">${x} ${icon("arrow", 16)}</button>`,
-   )
-   .join("")}</div>`
+ <div class="question-grid">${prompts.slice(0,4).join("")}</div>
+ ${gated ? "" : `<details class="advisor-examples"><summary>${L("질문 예시 더 보기", "質問例をもっと見る", "More examples", "更多示例")}</summary><div class="question-grid">${prompts.slice(4).join("")}</div></details>`}`
      : ""
  }
  ${advisor.turns
@@ -565,17 +584,18 @@ function advisorPage() {
  ${failed ? `<p>${L("AI 답변을 가져오지 못해 관련 자료를 보여드려요.", "AIの回答を取得できないため関連資料を表示します。", "AI is unavailable. Showing matching records.", "AI 暂不可用，显示相关资料。")}</p>` : ""}
  ${unsupported ? `<p>${L("일반선발은 2026학년도 입시결과와 2027학년도 전형별 예상치, 학교추천형과 종합형은 2026학년도 결과를 검색할 수 있어요.", "一般選抜は2026年度の結果と2027年度の予想、学校推薦型・総合型は2026年度の結果を検索できます。", "Search 2026 selection results or 2027 general selection forecasts.", "可以查询2026年选拔结果或2027年一般选拔预测。")}</p>` : ""}
  ${unavailable ? `<p>${L("입시 자료를 불러오지 못했어요. 잠시 후 다시 질문해 주세요.", "入試データを取得できません。再度お試しください。", "Unable to load admissions data. Please try again.", "无法加载入学资料，请重试。")}</p>` : ""}
+ ${matches.length ? `<h4>${L("입결 검색 결과","入試検索結果","Admissions results","招生查询结果")}</h4>` : ""}
  ${matches.map(answerCard).join("")}
  ${matches[0]?.series === "special" ? `<p>${L("공개되지 않은 인원은 –로 표시해요. 경쟁률과 최저점은 이 자료에 없어요.", "未掲載の人数は – です。この資料には倍率と最低点がありません。", "Missing counts are shown as –. The source does not include ratios or minimum scores.", "未公布人数以 – 表示。资料中没有竞争比和最低分。")}</p>` : ""}
  ${matches.length || pending || unavailable || unsupported ? "" : `<p>${L("일치하는 자료가 없어요. 대학명이나 학과명을 더해 보세요.", "該当資料がありません。大学名や学科名を追加してください。", "No matching records. Try adding a school or program name.", "未找到匹配的资料。请添加大学或专业名称。")}</p>`}
  </div>`,
    )
    .join("")}</div>
- <form id="ask"><label><input aria-label="${t("AI 입결", "AI入試検索")}" maxlength="800" required autocomplete="off" placeholder="${L("대학 입시에 대해 질문하세요", "入試について質問", "Ask about admissions", "请输入入学问题")}">
+ ${gated ? gate : `<form id="ask"><label><input id="ai-question" aria-describedby="ai-length" value="${h(initial)}" aria-label="${t("AI 입결", "AI入試検索")}" maxlength="800" required autocomplete="off" placeholder="${hasResults ? L("이어서 질문하세요","続けて質問してください","Ask a follow-up","继续提问") : L("대학 입시에 대해 질문하세요", "入試について質問", "Ask about admissions", "请输入入学问题")}">
  <button type="submit" aria-label="${t("검색", "検索")}">${icon("arrow", 21)}</button></label>
  ${enabled ? `<label class="allow-ai"><input type="checkbox" name="generate">${L("질문과 공개 입시 자료를 OpenAI로 보내 답변 받기", "質問と公開資料をOpenAIに送って回答を受け取る", "Send my question and public data to OpenAI for an answer", "将问题及公开数据发送至 OpenAI 以获取回答")}</label>` : ""}
- <small>${L("기본 검색은 이 기기에서 공개 입시 자료를 찾아 보여줘요. 합격 예측은 제공하지 않아요.", "通常の検索はこの端末で公開資料を検索します。合否予測は行いません。", "Local search retrieves public records on this device. It does not predict admission.", "默认在本机检索公开资料，不预测录取结果。")}</small>
- ${advisor.enabled && !user ? `<button data-nav="login" type="button">${t("로그인", "ログイン")} ${icon("right", 15)}</button>` : ""}</form></section>`;
+ <div class="advisor-note"><small>${hasResults ? L("이전 질문의 조건을 이어서 검색해요. 합격 여부는 예측하지 않아요.","前の質問の条件を引き継ぎます。合否予測は行いません。","Follow-ups use your previous search. This does not predict admission.","将沿用之前的查询条件，不预测录取结果。") : L("기본 검색은 이 기기에서 공개 입시 자료를 찾아 보여줘요. 합격 예측은 제공하지 않아요.", "通常の検索はこの端末で公開資料を検索します。合否予測は行いません。", "Local search retrieves public records on this device. It does not predict admission.", "默认在本机检索公开资料，不预测录取结果。")}</small><small id="ai-length">${initial.length} / 800</small></div>
+ ${advisor.enabled && account.available && !user ? `<button data-nav="login" data-next="/ai/" type="button">${t("로그인", "ログイン")} ${icon("right", 15)}</button>` : ""}</form>`}</section>`;
 }
 async function askAdvisor(question, generate = false) {
   if (!question) return;
@@ -621,8 +641,13 @@ async function askAdvisor(question, generate = false) {
     const current = $("#ask input").value;
     results();
     $("#ask input").value = current;
+    $("#ai-length").textContent = current.length + " / 800";
   }
 }
+document.addEventListener("input", (e) => {
+  if (e.target.id === "ai-question")
+    $("#ai-length").textContent = e.target.value.length + " / 800";
+});
 document.addEventListener("submit", (e) => {
   if (e.target.id !== "ask") return;
   e.preventDefault();
@@ -634,7 +659,23 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("click", (e) => {
   const el = e.target.closest("button");
   if (!el) return;
-  if (el.hasAttribute("data-prompt")) askAdvisor(examples()[el.dataset.prompt]);
+  if (el.hasAttribute("data-advice-local")) {
+    advisor.local = true;
+    results();
+    $("#ai-question").focus();
+  }
+  if (el.hasAttribute("data-prompt")) {
+    const question = examples()[el.dataset.prompt];
+    if (!$("#ask")) {
+      try { sessionStorage.setItem("junirank.advisorExample", el.dataset.prompt); } catch {}
+      return go("login", "", false, { next: "/ai/" });
+    }
+    if (advisor.enabled && accountUser()) {
+      $("#ai-question").value = question;
+      $("#ai-length").textContent = question.length + " / 800";
+      $("#ai-question").focus();
+    } else askAdvisor(question);
+  }
   if (el.hasAttribute("data-advice-clear")) {
     advisor.turns = [];
     results();

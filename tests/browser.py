@@ -76,7 +76,7 @@ with sync_playwright() as ctx:
     assert not get("dialog[open]").count()
     assert "도쿄대학" in get(".university h1").inner_text()
     if not target.startswith("file:"):
-        assert p.url.endswith("/universities/8302c97c77/")
+        assert p.url.endswith("/admissions/university/8302c97c77/")
     get(".uni-tabs [data-panel=past]").click()
     p.select_option("[data-filter=phase]", "front")
     assert get(".admission-row").count() == 6
@@ -134,9 +134,9 @@ with sync_playwright() as ctx:
     assert "文京区" in get(".campus").inner_text()
     get("[data-act=close]").click()
     visit("rank")
-    get(".ranking-tabs [data-nav=indicators]").click()
+    get(".rank-indicators [data-nav=indicators]").click()
     assert get(".resultbar strong").inner_text() == "749"
-    get("[data-indicator=units]").click()
+    get(".rank-indicators [data-indicator=units]").click()
     assert get(".resultbar strong").inner_text() == "774"
     visit("ai")
     get("[data-prompt='0']").click()
@@ -224,7 +224,7 @@ with sync_playwright() as ctx:
     get(".school").first.click()
     assert get(".university .main-mark img").get_attribute("src") == first
     assert get(".university .credit a").first.is_visible()
-    assert get(".university .facts b").all_inner_texts() == [
+    assert get(".university .uni-admission-metrics strong").all_inner_texts()[:3] == [
         "1위",
         "69.167",
         "67.5 – 72.5",
@@ -321,7 +321,10 @@ with sync_playwright() as ctx:
     assert get(".school").count() == 1
     get(".school").first.click()
     assert "72.5" in get(".university").inner_text()
-    assert get(".facts b").all_inner_texts()[:2] == ["5위", "65.313"]
+    assert get(".uni-admission-metrics strong").all_inner_texts()[:2] == [
+        "5위",
+        "65.313",
+    ]
     get(".uni-head .heart").click()
     p.keyboard.press("Escape")
     get(".university").wait_for(state="detached")

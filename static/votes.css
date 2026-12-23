@@ -1,622 +1,603 @@
-#ju-votes {
-  --vs-line: var(--stroke);
-  padding-bottom: 32px;
-  overflow-wrap: anywhere;
+/* The vote, preference list and shared snapshots use independent widths. */
+#ju-votes { margin: 26px auto 40px; text-align: left; font-variant-numeric: tabular-nums; }
+#ju-votes .mark img { padding: 0; }
+#ju-votes[aria-busy=true] [data-vs] { cursor: progress; }
+#ju-votes [disabled] { opacity: .55; cursor: default; }
+.vs-btn {
+  padding: 11px 16px; border-radius: 10px; background: white;
+  color: var(--ink); border: 1px solid var(--stroke); font-weight: 680; font-size: 14px;
 }
-#ju-votes[aria-busy="true"] [data-vs] {
-  cursor: progress;
+.vs-primary, .vs-primary:hover { background: var(--accent); border-color: transparent; color: white; }
+.vs-caption, .vs-notice, .vs-mode { color: var(--muted); font-size: 13px; line-height: 1.65; margin-top: 14px; }
+.vs-notice { display: flex; gap: 8px; align-items: baseline; }
+.vs-message { padding: 36px 12px; text-align: center; }
+.vs-message .vs-btn, .vs-intro .vs-actions { margin-top: 16px; }
+.vote-header h1 { letter-spacing: -.045em; }
+.vote-panel, .ranking-personal { margin-inline: auto; background: white; border: 1px solid var(--stroke); border-radius: 16px; }
+.vote-panel .vs-choice { display: flex; flex-direction: column; width: 100%; overflow-wrap: anywhere; }
+.vs-kind-tabs .chip { padding: 8px 14px; font-size: 13px; font-weight: 650; }
+.vs-reference {
+  display: block; position: absolute; z-index: 5; inset: auto 14px 56px;
+  max-height: calc(100% - 60px); overflow-y: auto;
+  visibility: hidden; opacity: 0; transform: translateY(8px);
+  transition: opacity .15s, transform .15s; border: 1px solid var(--team);
+  border-radius: 12px; padding: 18px; color: var(--ink); background: white;
+  text-align: left; font-size: 14px;
 }
-.vs-play {
+.reference-open .vs-reference, .vs-choice:focus-visible .vs-reference {
+  visibility: visible; opacity: 1; transform: none;
+}
+@media (hover: hover) {
+  .vs-choice:hover .vs-reference { visibility: visible; opacity: 1; transform: none; }
+}
+.vs-reference-head, .vs-reference-foot, .vs-reference-cut {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+}
+.vs-reference-head { padding-bottom: 12px; border-bottom: 1px solid var(--stroke); }
+.vs-reference-foot { padding-top: 10px; border-top: 1px solid var(--stroke); font-size: 12px; }
+.vs-reference-head, .vs-reference-foot { color: var(--muted); }
+.vs-reference-head b, .vs-reference-foot b { color: var(--team); }
+.vs-reference-cut { margin-block: 10px; }
+.vs-reference-cut b { font-size: 19px; }
+@media (max-width: 600px) {
+  .vs-reference { inset-inline: 3px; padding: 9px; font-size: 12px; }
+  .vs-reference-cut b { font-size: 14px; }
+}
+.podium-grid { display: grid; }
+.podium-card { flex-direction: column; justify-content: start; min-width: 0; gap: 0; border: 1px solid; }
+.podium-card p, .podium-card > small { color: var(--muted); }
+.podium-card p { font-size: 13px; }
+.podium-card .podium-rank { font-weight: 800; background: var(--soft); }
+.preference-more { width: 100%; }
+.ranking-personal { padding: 28px; }
+.ranking-personal h1 { font-size: clamp(24px, 3vw, 32px); margin-bottom: 10px; }
+.ranking-personal textarea { width: 100%; margin-top: 16px; min-height: 72px; }
+.ranking-list { list-style: none; padding: 0; }
+.ranking-list li + li { border-top: 1px solid var(--stroke); }
+.ranking-row { display: flex; width: 100%; justify-content: start; text-align: left; }
+.ranking-row .rank-name { flex: 1; font-weight: 680; }
+.ranking-row .rank-number { flex: none; }
+.ranking-row small { display: block; font-weight: 500; }
+.vote-panel {
   max-width: 920px;
-  margin: 0 auto;
-}
-.vs-intro {
-  text-align: center;
-  padding: 28px 0;
-}
-.vs-intro h1 {
-  font-size: 34px;
-  letter-spacing: -0.05em;
-}
-.vs-intro p,
-.vs-caption,
-.vs-message {
-  color: var(--muted);
-  text-align: center;
-  margin-top: 12px;
-  line-height: 1.65;
-}
-.vs-caption {
-  font-size: 13px;
-}
-.vs-message {
-  padding: 60px 0;
-}
-.vs-message p {
-  margin-bottom: 16px;
-}
-.vs-panel,
-.vs-board {
   padding: 28px;
-  border-radius: 20px;
-  border: 1px solid var(--vs-line);
-  background: #fff;
 }
-.vs-bar,
-.vs-count,
-.vs-filters,
-.vs-actions,
-.vs-notice,
-.vs-feedback,
-.vs-select,
-.vs-face small {
-  display: flex;
+.vote-session-pill {
+  border: 1px solid var(--stroke);
+  display: inline-flex;
   align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
 }
-.vs-bar {
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.vs-filters {
-  padding: 4px;
-  border-radius: 30px;
-  background: #f2f4f7;
-}
-.vs-filters button {
-  flex: 1 1 auto;
-  min-width: 66px;
-  padding: 8px 14px;
-  font-size: 14px;
-  font-weight: 650;
-  border-radius: 28px;
-  color: #536179;
-}
-.vs-filters button[aria-pressed="true"] {
-  background: #fff;
+.vote-session-pill b {
   color: var(--accent);
-  box-shadow: 0 1px 4px #1023421a;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
-.vs-filters button:hover {
-  color: var(--accent);
-}
-.vs-count {
-  padding: 8px 14px;
-  white-space: nowrap;
-  border-radius: 28px;
-  color: var(--ink);
-  background: var(--soft);
-  font-size: 14px;
-}
-.vs-count b {
-  color: var(--accent);
-  margin-left: 6px;
-}
-.vs-mode {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 14px;
-  text-align: center;
-}
-.vs-feedback {
-  justify-content: center;
-  min-height: 38px;
-}
-.vs-receipt {
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: var(--muted);
-  padding: 6px 0;
-}
-.vs-receipt b {
-  color: var(--ink);
-}
-.vs-receipt em,
-.vs-receipt svg:first-child {
-  font-style: normal;
-  font-weight: 700;
-  color: var(--green);
-}
-.vs-arena {
+.vote-panel .vs-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
-  position: relative;
+  margin: 20px 0 24px;
+  align-items: stretch;
 }
-.vs-team {
-  --team: var(--accent);
-  --pale: #fff7f6;
-  --edge: #f1d4d2;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  grid-template-columns: minmax(0, 1fr);
-  text-align: center;
-}
-.vs-team:nth-child(2) {
-  --team: #0c786d;
-  --pale: #f2faf8;
-  --edge: #c9e6e1;
-}
-.vs-pick {
-  border: 1.5px solid var(--edge);
-  border-radius: 16px;
-  min-height: 336px;
-  padding: 26px 22px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  color: var(--ink);
-  transition:
-    border-color 0.15s,
-    background-color 0.15s;
-  background: linear-gradient(to bottom, var(--pale), #fff 75%);
-  gap: 16px;
-}
-.vs-face {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 10px;
-  align-self: start;
-}
-.vs-face[hidden] {
-  display: none;
-}
-.vs-face strong {
-  line-height: 1.3;
-  font-size: 21px;
-  letter-spacing: -0.04em;
-}
-.vs-face .main-mark {
-  width: 104px;
-  height: 104px;
-  padding: 7px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 1px solid var(--vs-line);
-}
-.vs-kind {
-  font-size: 12px;
-  color: var(--team);
-  font-weight: bold;
-  border-radius: 24px;
-  background: var(--pale);
-  border: 1px solid var(--edge);
-  padding: 4px 10px;
-}
-.vs-face small {
-  gap: 3px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.vs-select {
-  color: var(--team);
-  justify-content: center;
-  font-size: 14px;
-  gap: 6px;
-  font-weight: 700;
-}
-.vs-reference {
-  width: 100%;
-  max-width: 260px;
-  place-self: center;
-}
-.vs-reference > span {
-  display: block;
-  color: var(--muted);
-  background: white;
-  width: 100%;
-  border: 1px solid var(--edge);
-  padding: 9px;
-  border-radius: 10px;
-  font-size: 13px;
-}
-.vs-reference b {
-  display: block;
-  margin-top: 3px;
-  color: var(--team);
-  font-size: 19px;
-}
-.vs-pick.vs-picked,
-.vs-pick:focus-visible {
-  background: var(--pale);
-  border-color: var(--team);
-  color: var(--ink);
-}
-@media (hover: hover) {
-  .vs-pick:hover {
-    background: var(--pale);
-    border-color: var(--team);
-    color: var(--ink);
-  }
-}
-.vs-badge {
-  display: grid;
-  place-items: center;
+.vs-versus-badge {
   position: absolute;
   left: 50%;
   top: 44%;
   transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 4px solid white;
-  background: var(--navy);
-  color: white;
-  font-weight: 800;
-  width: 54px;
-  height: 54px;
-  font-size: 17px;
+  z-index: 4;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  border: 3.5px solid #ffffff;
   pointer-events: none;
 }
-.vs-toggle {
-  font-size: 13px;
-  min-height: 42px;
-  color: var(--muted);
-  font-weight: 600;
-}
-.vs-toggle:hover,
-.vs-toggle[aria-expanded="true"] {
-  color: var(--team);
-}
-.vs-actions {
-  justify-content: center;
-  gap: 10px;
-  margin-top: 18px;
-  flex-wrap: wrap;
-}
-.vs-btn {
-  border: 1px solid var(--vs-line);
-  border-radius: 10px;
-  font-weight: 650;
-  padding: 11px 18px;
-  min-height: 44px;
-  font-size: 14px;
-  background: white;
-}
-.vs-btn:hover {
-  background: var(--soft);
-}
-.vs-btn.vs-primary {
-  background: var(--accent);
-  border-color: transparent;
-  color: white;
-}
-.vs-btn.vs-primary:hover {
-  background: #bf2b36;
-}
-.vs-btn:disabled,
-.vs-btn:disabled:hover {
-  cursor: not-allowed;
-  color: #65738a;
-  background: #ecf0f5;
-}
-.vs-keys {
-  text-align: center;
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 16px;
-}
-.vs-keys kbd {
-  font-family: inherit;
-  border: 1px solid var(--vs-line);
-  border-radius: 5px;
-  padding: 2px 5px;
-}
-.vs-notice {
-  background: #f6f8fa;
-  margin: 16px 0 22px;
-  border-radius: 12px;
-  padding: 14px 18px;
-  color: #52627a;
-  font-size: 14px;
-  line-height: 1.6;
-  gap: 9px;
-}
-.vs-podium {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-bottom: 20px;
-}
-.vs-best {
-  position: relative;
+.vote-panel .vote-card {
+  border: 0;
+  padding: 0;
+  display: flex;
   flex-direction: column;
-  border: 1px solid var(--vs-line);
-  background: white;
-  padding: 20px 16px;
-  border-radius: 16px;
-  gap: 8px;
-}
-.vs-best:first-child {
-  border-color: #f4d7d9;
-  background: linear-gradient(var(--soft), #fff 90%);
-}
-.vs-best .main-mark {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-}
-.vs-best b {
-  font-size: 18px;
-}
-.vs-best strong {
-  color: var(--accent);
-  font-size: 21px;
-}
-.vs-best small,
-.vs-board small {
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: normal;
-}
-.vs-place {
-  font-size: 15px;
-  font-weight: bold;
-  color: #56647b;
-  white-space: nowrap;
-}
-.vs-best .vs-place,
-.vs-list li:nth-child(-n + 3) .vs-place {
-  color: var(--accent);
-}
-.vs-best .vs-place {
-  position: absolute;
-  left: 16px;
-  top: 16px;
-}
-.vs-best:hover {
-  border-color: var(--accent);
-}
-.vs-board {
-  padding: 0;
-  overflow: hidden;
-}
-.vs-board h2 {
-  font-size: 19px;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--vs-line);
-}
-.vs-board h2 small {
-  display: inline-block;
-  margin-left: 4px;
-}
-.vs-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.vs-list li + li {
-  border-top: 1px solid var(--vs-line);
-}
-.vs-row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 56px 50px minmax(0, 1fr) auto 96px 18px;
-  gap: 18px;
-  padding: 16px 24px;
   align-items: center;
-  font-variant-numeric: tabular-nums;
+  position: relative;
+  min-width: 0;
 }
-.vs-row .mark {
-  width: 50px;
-  height: 50px;
+.vote-panel .vote-card .vs-choice {
+  width: 100%;
+  min-height: 288px;
+  padding: 28px 18px 24px;
+  gap: 12px;
 }
-.vs-row:hover {
-  background: #fafbfc;
+.vote-panel .vote-card .main-mark {
+  flex: 0 0 auto;
+  width: 104px;
+  height: 104px;
+  aspect-ratio: 1 / 1;
+  padding: 14px;
+  border-radius: 22px;
 }
-.vs-row > svg {
-  color: #98a3b2;
-}
-.vs-school {
-  text-align: left;
-  font-size: 17px;
-}
-.vs-school small,
-.vs-rating small {
-  display: block;
+.vote-panel .vote-card .vs-choice strong {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  line-height: 1.35;
+  text-align: center;
   margin-top: 4px;
 }
-.vs-rating {
-  text-align: right;
-  font-size: 18px;
+.vote-panel .vote-card .vs-choice .muted {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.vote-panel .vs-select {
+  padding: 10px 22px;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 750;
+}
+.vote-reference-toggle {
+  border: 1px solid var(--stroke);
+  margin-top: 10px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.vote-panel .vs-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid #eff0f6;
+}
+.vote-panel .vs-actions .vs-btn {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 13.5px;
   font-weight: 700;
 }
-.vs-more,
-.vs-play textarea {
-  display: block;
-  margin: 20px auto;
-}
-.vs-play textarea {
-  width: 100%;
-  max-width: 460px;
-  min-height: 90px;
-}
-@media (max-width: 760px) {
-  .vs-intro {
-    padding: 18px 0;
+@media (max-width: 600px) {
+  .vote-panel {
+    padding: 18px 14px;
+    border-radius: 18px;
   }
-  .vs-intro h1 {
-    font-size: 25px;
-  }
-  .vs-intro p {
-    font-size: 14px;
-  }
-  .vs-panel {
-    padding: 14px;
-    border-radius: 14px;
-  }
-  .vs-bar {
-    gap: 8px;
-  }
-  .vs-filters {
-    padding: 3px;
-  }
-  .vs-filters button {
-    min-width: 0;
-    white-space: nowrap;
-    font-size: 12px;
-    padding: 8px 9px;
-  }
-  .vs-count {
-    font-size: 12px;
-    padding: 8px 10px;
-  }
-  .vs-feedback {
-    min-height: 24px;
-  }
-  .vs-mode,
-  .vs-receipt,
-  .vs-caption {
-    font-size: 12px;
-  }
-  .vs-arena {
+  .vote-panel .vs-grid {
     gap: 10px;
+    margin: 14px 0 18px;
   }
-  .vs-pick {
-    min-height: 238px;
-    padding: 14px 11px;
-    gap: 12px;
-    border-radius: 12px;
+  .vs-versus-badge {
+    width: 32px;
+    height: 32px;
+    font-size: 10.5px;
+    border-width: 3px;
+    top: 41%;
   }
-  .vs-face {
-    gap: 7px;
+  .vote-panel .vote-card .vs-choice {
+    min-height: 222px;
+    padding: 20px 10px 16px;
+    gap: 8px;
+    border-radius: 16px;
   }
-  .vs-face strong {
-    font-size: 16px;
-  }
-  .vs-face .main-mark {
+  .vote-panel .vote-card .main-mark {
+    flex: 0 0 auto;
     width: 68px;
     height: 68px;
-    padding: 4px;
-    font-size: 18px;
+    padding: 10px;
+    border-radius: 16px;
   }
-  .vs-face small,
-  .vs-kind,
-  .vs-reference > span {
-    font-size: 11px;
-  }
-  .vs-reference > span {
-    padding: 6px 2px;
-  }
-  .vs-reference b {
+  .vote-panel .vote-card .vs-choice strong {
     font-size: 15px;
+    line-height: 1.3;
   }
-  .vs-select,
-  .vs-toggle {
+  .vote-panel .vote-card .vs-choice .muted {
     font-size: 12px;
   }
-  .vs-badge {
-    width: 34px;
-    height: 34px;
-    font-size: 12px;
-    border-width: 3px;
+  .vote-panel .vs-select {
+    min-width: 88px;
+    padding: 8px 16px;
+    font-size: 12.5px;
+    margin-top: 4px;
   }
-  .vs-actions {
+  .vote-reference-toggle {
+    margin-top: 8px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+  }
+  .vote-panel .vs-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    margin-top: 12px;
+    padding-top: 14px;
   }
-  .vs-actions button:last-child:nth-child(odd) {
-    grid-column: span 2;
+  .vote-panel .vs-actions > * {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 11px 10px;
+    font-size: 12.5px;
+    white-space: nowrap;
   }
-  .vs-btn {
-    font-size: 13px;
-    padding: 8px 9px;
-  }
-  .vs-keys {
-    display: none;
-  }
-  .vs-notice {
-    padding: 12px;
-    margin: 12px 0;
-    font-size: 13px;
-  }
-  .vs-podium {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .vs-board,
-  .vs-best {
-    border-radius: 12px;
-  }
-  .vs-best,
-  .vs-row {
-    display: grid;
-    grid-template-columns: 36px 38px minmax(0, 1fr) auto;
-    column-gap: 9px;
-    row-gap: 3px;
-    padding: 12px;
-  }
-  .vs-best .vs-place {
-    position: static;
-  }
-  .vs-best .mark,
-  .vs-row .mark {
-    width: 38px;
-    height: 38px;
-    font-size: 13px;
-  }
-  .vs-best b,
-  .vs-school {
-    font-size: 14px;
-    text-align: left;
-  }
-  .vs-best strong,
-  .vs-rating {
-    font-size: 15px;
-    text-align: right;
-  }
-  .vs-board h2 {
-    font-size: 16px;
-    padding: 14px;
-  }
-  .vs-best small,
-  .vs-board small {
-    font-size: 11px;
-  }
-  .vs-best small,
-  .vs-games {
-    grid-area: 2 / 3;
-    text-align: left;
-  }
-  .vs-row .vs-place,
-  .vs-row .mark,
-  .vs-rating,
-  .vs-best .vs-place,
-  .vs-best .mark,
-  .vs-best strong {
-    grid-row: 1 / 3;
-  }
-  .vs-rating,
-  .vs-best strong {
-    grid-column: 4;
-  }
-  .vs-school small,
-  .vs-row > svg {
-    display: none;
-  }
-  .vs-place {
-    font-size: 13px;
+  .vote-panel .vs-actions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
+.vs-keyboard-hint {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: #7c8599;
+}
+.vs-keyboard-hint kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid #dfe2ee;
+  background: #f8f9fc;
+  color: #4a5368;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 1px 0 #dfe2ee;
+}
+@media (max-width: 760px) {
+  .vs-keyboard-hint {
+    display: none;
+  }
+}
+.vs-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.vs-kind-tabs,
+.ranking-kind-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ranking-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.vs-school-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.vs-choice .vs-school-badge {
+  margin-top: 2px;
+}
+.vs-vote-feedback {
+  border: 1px solid var(--stroke);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-bottom: 16px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  animation: vsFeedbackSlideIn 0.22s ease-out;
+}
+@keyframes vsFeedbackSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.vs-feedback-badge {
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.vs-feedback-copy {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13.5px;
+  color: #1e293b;
+}
+.vs-feedback-copy span {
+  color: #475569;
+  font-size: 13px;
+}
+.vs-feedback-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .vs-vote-feedback {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .vs-feedback-copy {
+    font-size: 12.5px;
+  }
+}
+.podium-grid .podium-card:hover {
+  border-color: var(--accent);
+  transform: none;
+  box-shadow: none;
+}
+.ranking-row .rank-name { min-width: 0; overflow-wrap: anywhere; }
+.ranking-row .rank-name { color: var(--ink); font-size: 16px; line-height: 1.45; }
+.ranking-row .rank-name:hover { color: var(--accent); }
+.ranking-row small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.ranking-row small { margin-top: 4px; }
+.ranking-row .rank-rating { color: var(--accent); font-size: 19px; white-space: nowrap; flex: none; }
+
+.ranking-kind-tabs, .vs-kind-tabs { border: 0; box-shadow: none; padding: 4px; background: #eef2f7; border-radius: 12px; gap: 4px; }
+:is(.ranking-kind-tabs, .vs-kind-tabs) .chip { min-height: 38px; box-shadow: none; border: none; border-radius: 9px; }
+:is(.ranking-kind-tabs, .vs-kind-tabs) .chip.active { background: white; color: var(--accent); }
+.podium-grid { gap: 14px; margin-bottom: 22px; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.podium-grid .podium-card {
+  position: relative;
+  border-radius: 16px;
+  background: white;
+  border-color: var(--stroke);
+  box-shadow: none;
+  padding: 20px 16px;
+  overflow-wrap: anywhere;
+}
+.podium-grid .podium-1 { background: linear-gradient(var(--soft), #fff 90%); border-color: #f2b9bf; }
+.podium-card .main-mark { width: 72px; height: 72px; flex: none; padding: 9px; border-radius: 50%; }
+.podium-card h2 { margin: 8px 0; font-size: 18px; }
+.podium-card p { margin: auto 0 4px; }
+.podium-card b { font-size: 21px; color: var(--accent); }
+.podium-card > small { font-size: 13px; }
+.ranking-row { padding: 15px 0; gap: 16px; }
+.ranking-row { font-variant-numeric: tabular-nums; border-color: var(--stroke); }
+.ranking-row:hover { background: #fff9f8; }
+.ranking-row .rank-number, .podium-card .podium-rank {
+  display: grid;
+  place-items: center;
+  place-content: center;
+  justify-self: center;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  border: none;
+  box-shadow: none;
+  border-radius: 10px;
+}
+.ranking-row .rank-number.top {
+  color: var(--accent);
+  background: var(--soft);
+}
+.ranking-row .rank-number.rank-1 { color: white; background: var(--accent); }
+.podium-card .podium-rank { position: absolute; inset: 10px auto auto 10px; margin: 0; color: var(--accent); font-size: 15px; }
+.ranking-personal { max-width: 840px; margin-inline: auto; }
+.ranking-personal .ranking-list { margin-block: 20px; border-block: 1px solid var(--stroke); }
+.ranking-personal .vs-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Preference rankings retain their voting records alongside school actions. */
+.ranking-filter-bar { flex-wrap: nowrap; gap: 12px; }
+.ranking-kind-tabs { flex-wrap: nowrap; gap: 0; border-radius: 30px; background: #e9edf3; }
+.ranking-kind-tabs .chip {
+  flex: 1 0 auto; min-width: 66px; padding: 8px 14px; border-radius: 28px;
+  white-space: nowrap; font-size: 14px; font-weight: 650; justify-content: center;
+}
+.ranking-kind-tabs .chip.active { box-shadow: 0 1px 4px #1027511a; }
+.ranking-filter-bar .preference-vote {
+  flex: none; gap: 6px; min-height: 44px; padding: 10px 16px; border-radius: 10px;
+  white-space: nowrap; font-size: 14px; background: var(--accent); color: white;
+}
+.ranking-filter-bar .preference-vote:hover { background: var(--deep); }
+.ranking-filter-bar .preference-compact { display: none; }
+@media (max-width: 760px) {
+  .ranking-filter-bar { gap: 8px; margin-bottom: 14px; }
+  .ranking-kind-tabs { padding: 3px; }
+  .ranking-kind-tabs .chip { padding: 8px 9px; font-size: 13px; min-height: 35px; min-width: 0; }
+  .ranking-filter-bar .preference-vote { padding: 8px 10px; min-height: 41px; font-size: 13px; gap: 4px; }
+}
+@media (max-width: 500px) {
+  .ranking-kind-tabs { flex: 1; }
+  .ranking-kind-tabs .chip { padding-inline: 6px; }
+  .ranking-kind-tabs .preference-full { display: none; }
+  .ranking-kind-tabs .preference-compact { display: inline; }
+}
+@media (max-width: 359px) {
+  .preference-vote .preference-full { display: none; }
+  .preference-vote .preference-compact { display: inline; }
+}
+.preference-board {
+  overflow: hidden; border: 1px solid var(--stroke); border-radius: 16px;
+  background: white; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.preference-board h2 { margin: 0; font-size: 19px; padding: 20px 24px; }
+.preference-board ol { list-style: none; margin: 0; padding: 0; }
+.preference-board li {
+  display: grid; align-items: center; min-height: 92px; padding: 16px 24px; gap: 14px;
+  grid-template-columns: 42px 50px minmax(0,1fr) auto 92px auto;
+  border-top: 1px solid var(--stroke);
+}
+.preference-board li:hover { background: #fafbfe; }
+.preference-school:hover strong { color: var(--accent); }
+.preference-school:focus-visible .preference-name { outline: 2px solid var(--accent); outline-offset: 3px; }
+.preference-place { grid-area: 1 / 1; text-align: center; white-space: nowrap; color: #56647b; font-size: 15px; }
+.preference-board li:nth-child(-n+3) .preference-place { color: var(--accent); }
+.preference-school .mark { grid-area: 1 / 2; width: 50px; height: 50px; padding: 4px; margin: 0; border: 0; box-shadow: none; }
+.preference-name { grid-area: 1 / 3; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.preference-name strong { font-size: 17px; line-height: 1.45; letter-spacing: -.035em; }
+.preference-rating { grid-area: 1 / 5; text-align: right; color: var(--accent); font-size: 18px; font-weight: 750; }
+.preference-board small { display: block; font-size: 13px; color: var(--muted); font-weight: 450; margin-top: 3px; }
+.preference-games { grid-area: 1 / 4; text-align: right; overflow-wrap: anywhere; }
+.preference-actions { grid-area: 1 / 6; justify-self: end; }
+.preference-more {
+  display: flex; justify-content: center; padding: 15px; color: var(--accent);
+  font-size: 14px; font-weight: 650; border-top: 1px solid var(--stroke);
+}
+.preference-more:hover { background: var(--soft); }
+@media (max-width: 760px) {
+  .preference-board { border-radius: 12px; }
+  .preference-board h2 { font-size: 16px; padding: 15px 12px; }
+  .preference-board li {
+    grid-template-columns: 28px 38px minmax(0,1fr) 33px 74px;
+    grid-template-rows: minmax(61px, auto) auto;
+    min-height: 122.5px; padding: 12px 10px 8px; gap: 4px 8px;
+  }
+  .preference-place { font-size: 14px; }
+  .preference-school .mark { width: 38px; height: 38px; }
+  .preference-name { grid-column: 3 / 5; }
+  .preference-name strong, .preference-rating { font-size: 15px; }
+  .preference-board small { font-size: 12px; }
+  .preference-games { grid-area: 2 / 2 / 3 / 4; text-align: left; }
+  .preference-actions { grid-area: 2 / 4 / 3 / -1; }
+}
+@media (max-width: 375px) {
+  .preference-board li { padding-inline: 6px; gap: 4px 5px; }
+  .preference-name strong, .preference-rating { font-size: 14px; }
+}
+
+/* Head-to-head vote */
+#ju-votes .vote-header { background: transparent; border: 0; padding: 0; box-shadow: none; text-align: center; margin: 0 auto 24px; }
+#ju-votes .vote-header h1 { margin: 0; font-size: clamp(25px,3vw,34px); }
+#ju-votes .vote-header p:not(.eyebrow) { font-size: 14px; line-height: 1.65; color: var(--muted); }
+.vote-header p { margin: 6px auto 0; }
+.vote-panel .vote-card { --team: var(--accent); --team-tint: var(--soft); }
+.vote-panel .vote-card:last-of-type { --team: #087563; --team-tint: #ecf8f4; }
+.vote-panel .vote-card .vs-choice {
+  flex: 1;
+  background: white;
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.vote-panel .vote-card .vs-choice:hover:not(:disabled),
+.vote-panel .vote-card .vs-choice:focus-visible,
+.vote-panel .vote-card.is-picked .vs-choice {
+  background: var(--team-tint);
+  border-color: var(--team);
+  transform: none;
+  box-shadow: none;
+}
+.vote-panel .vote-card .main-mark { box-shadow: none; border-color: var(--stroke); border-radius: 50%; }
+.vote-panel .vote-card .vs-select, .vote-panel .vs-choice:hover:not(:disabled) .vs-select {
+  background: var(--team);
+  border-radius: 10px;
+  color: white;
+  box-shadow: none;
+}
+.vote-panel .vs-school-badge { color: var(--team); background: var(--team-tint); border: none; }
+.vote-panel .vs-versus-badge { background: var(--ink); color: white; box-shadow: none; }
+.vote-panel .vote-reference-toggle { color: var(--team); border-radius: 10px; border-color: var(--stroke); background: white; min-height: 38px; }
+.vote-panel .vote-reference-toggle:is(:hover, [aria-expanded="true"]) { background: var(--team-tint); }
+.vote-panel .vs-actions .vs-btn { white-space: normal; }
+.vote-panel .vs-actions .vs-btn { background: white; color: var(--ink); border-color: var(--stroke); }
+.vote-panel .vs-actions .vs-btn:hover, .vote-session-pill, .vs-vote-feedback { background: var(--soft); color: var(--accent); border-color: var(--stroke); }
+.vote-session-pill b { color: var(--accent); }
+.vs-feedback-badge { background: var(--accent); }
+
+@media (max-width: 760px) {
+  #ju-votes .vote-header { margin: 10px auto 16px; }
+  #ju-votes .vote-header p:not(.eyebrow) { font-size: 13px; }
+  .ranking-personal { padding-inline: 12px; }
+  .ranking-row { gap: 7px; padding-block: 12px; }
+  .ranking-row .rank-number { min-width: 3ch; white-space: nowrap; overflow-wrap: normal; }
+  .ranking-row .rank-name { font-size: 14px; }
+  .ranking-row .mark { width: 36px; height: 36px; flex-basis: 36px; padding: 4px; }
+  .ranking-row .rank-rating { font-size: 15px; }
+  .ranking-row small { font-size: 12px; }
+  .podium-grid { grid-template-columns: 1fr; gap: 8px; }
+  .podium-grid .podium-card {
+    display: grid;
+    grid-template-columns: 26px 40px minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    padding: 14px 12px;
+    text-align: left;
+  }
+  .podium-card .podium-rank, .podium-card .main-mark, .podium-card p { position: static; grid-row: 1 / 3; }
+  .podium-card .main-mark { width: 40px; height: 40px; padding: 5px; }
+  .podium-card p { grid-column: 4; margin: 0; }
+  .podium-card b { font-size: 15px; }
+  .podium-card h2, .podium-card > small { grid-column: 3; margin: 0; min-height: 0; }
+  .podium-card h2 { display: block; min-width: 0; font-size: 14px; }
+  .podium-card p b { white-space: nowrap; }
+  .podium-card > small { font-size: 12px; }
+  .ranking-row .rank-number, .podium-card .podium-rank { width: 26px; height: 26px; font-size: 14px; border-radius: 8px; }
+  .vs-kind-tabs { width: 100%; }
+  .vs-kind-tabs .chip { flex: 1 1 0; white-space: normal; overflow-wrap: anywhere; padding-inline: 4px; text-align: center; }
+  .vote-panel .vs-actions .vs-btn { min-width: 0; padding: 10px 6px; font-size: 13px; }
+  .vote-panel .vs-actions .notice { grid-column: 1 / -1; }
+  .vote-panel .vote-card .vs-choice { padding-inline: 8px; }
+  .vote-panel .vote-card .vs-choice strong { max-width: 100%; font-size: clamp(14px, 3.7vw, 17px); }
+  .vote-panel .vote-card .vs-select { padding-inline: 8px; min-width: min(88px, 100%); }
+  .vote-panel .vs-school-badge { white-space: normal; }
+}
+
 @media (max-width: 380px) {
-  .vs-panel {
-    padding: 10px;
-  }
-  .vs-filters button {
-    padding: 8px 6px;
-  }
-  .vs-best,
-  .vs-row {
-    padding: 10px 8px;
-    column-gap: 5px;
-  }
-  .vs-face strong {
-    font-size: 14px;
-  }
-  .vs-btn {
-    font-size: 12px;
-  }
+  .ranking-personal { padding-inline: 8px; }
+  .ranking-row .mark { width: 28px; height: 28px; flex-basis: 28px; padding: 2px; }
+  .ranking-row .rank-rating { font-size: 14px; }
+  .ranking-row { gap: 5px; }
+  .podium-card p span { display: block; text-align: right; }
+}
+
+/* Give the entire school name and score a single keyboard focus target. */
+.preference-school {
+  grid-area: 1 / 1 / 2 / 6; display: grid; grid-template-columns: subgrid;
+  justify-items: stretch; gap: inherit; text-align: left; align-self: stretch;
+}
+.preference-games { pointer-events: none; }
+@media (max-width: 500px) {
+  .ranking-filter-bar .preference-vote .preference-full { display: none; }
+  .ranking-filter-bar .preference-vote .preference-compact { display: inline; }
+}
+@media (max-width: 435px) {
+  .ranking-kind-tabs .chip { padding-inline: 4px; font-size: 12px; }
+  :lang(en) .ranking-filter-bar { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-vote-feedback { animation: none; }
+  .vs-reference { transition: none; }
 }

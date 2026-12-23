@@ -189,30 +189,47 @@ const verdicts = {
 const verdict = (k) => t(...verdicts[k]);
 function scoreField(k, label = subjectName(k)) {
   const [, , max, step = 1, min = 0] = scoreKeys[k];
-  return `<label data-field="${k}"><span>${label}</span><span class="score-input"><input name="${k}" type="number" min="${min}" max="${max}" step="${step}" value="${h(plan.draft[k])}" inputmode="${step < 1 ? "decimal" : "numeric"}" placeholder="–" autocomplete="off" aria-label="${label}"><small>/ ${max}</small></span></label>`;
+  return `<label data-field="${k}"><span>${label}</span><span class="score-input grade-control"><input name="${k}" type="number" min="${min}" max="${max}" step="${step}" value="${h(plan.draft[k])}" inputmode="${step < 1 ? "decimal" : "numeric"}" placeholder="${k === "jp" ? "300" : "–"}" autocomplete="off" aria-label="${label}"><small>/ ${max}</small></span></label>`;
 }
 function scoreSelect(key, title, options) {
   return `<label><span>${title}</span><select name="${key}">${options.map(([v, l]) => `<option value="${v}" ${plan.draft[key] === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
 }
 function scoreForm() {
+  const L = accountText;
+  const presets = L(
+    "일본어 점수로 바로 검색",
+    "日本語の得点で検索",
+    "Search by Japanese score",
+    "按日语成绩搜索",
+  );
   const fields = (keys) => keys.map((k) => scoreField(k)).join("");
-  return `<div class="wrap">
-  <form id="score-form" autocomplete="off">
+  return `<div class="wrap comparison-page">
+  <form class="grade-search" id="score-form" autocomplete="off">
     <div class="score-title"><h2>${t("EJU 성적", "EJU 成績")}</h2>
     <button type="button" data-act="clear-score">${icon("reset", 15)} ${t("점수 지우기", "入力を消去")}</button></div>
-    <div class="score-grid">${fields(["jp", "writing"])}
-      ${scoreSelect("course", t("수학 코스", "数学コース"), [
-        ["1", t("코스 1", "コース1")],
-        ["2", t("코스 2", "コース2")],
-      ])}
-      ${scoreField("math")}
+    <div class="score-grid grade-fields">
+      ${scoreField("jp")}
       ${scoreSelect("track", t("선택 과목", "選択科目"), [
         ["general", subjectName("general")],
         ["science", t("이과 2과목", "理科2科目")],
       ])}
-      ${fields(["general", ...scienceKeys])}
+      <div class="grade-shortcuts" role="group" aria-label="${presets}"><span>${presets}</span>
+      <div>${[200, 225, 250, 275, 300, 325, 350].map((n) => `<button type="button" data-score-jp="${n}" aria-label="${presets} ${n}">${n}</button>`).join("")}</div></div>
     </div>
-    <details ${plan.expanded ? "open" : ""}><summary>${t("영어 · 일본어 자격 점수", "英語・日本語資格の成績")} <small>TOEFL · IELTS · TOEIC · JLPT · JPT</small></summary>
+    <div class="score-grid grade-subjects">
+      ${scoreField("writing")}
+      ${scoreSelect("course", t("수학 코스", "数学コース"), [
+        ["1", t("코스 1", "コース1")],
+        ["2", t("코스 2", "コース2")],
+      ])}
+      ${fields(["math", "general", ...scienceKeys])}
+    </div>
+    <details class="grade-options" ${plan.expanded ? "open" : ""}><summary><strong>${L("상세 조건", "詳細条件", "More options", "详细条件")}</strong><small>TOEFL · IELTS · TOEIC · JLPT · JPT</small>${icon("down", 16)}</summary>
+    <div class="grade-extra"><label>${L("대학 이름", "大学名", "Universities", "大学名称")}
+    <input data-score-schools type="text" maxlength="160" value="${h(scoreOptions.schools)}" placeholder="${L("쉼표로 구분해 여러 대학 검색", "カンマで複数指定", "Separate schools with commas", "用逗号分隔多个大学")}"></label>
+    <label>${L("대학 요약 최소 표본", "大学集計の最小件数", "Minimum programs per school", "大学汇总最小样本")}
+      <select data-score-min>${[1, 2, 3, 5].map((n) => `<option value="${n}" ${n === scoreOptions.min ? "selected" : ""}>${n}${L("건 이상", "件以上", "+", "条以上")}</option>`).join("")}</select>
+    </label></div>
     <div class="score-grid">
       ${scoreSelect("scale", t("TOEFL 척도", "TOEFL 尺度"), [
         ["120", "0 – 120"],
@@ -223,14 +240,21 @@ function scoreForm() {
       ${fields(["jlptN1", "jlptN2", "jpt"])}
     </div></details>
     <div class="score-bottom">${accountScoreButton()}
-    <button type="submit">${t("내 점수로 찾기", "成績で探す")} ${icon("arrow", 17)}</button></div>
+    <button class="grade-submit" type="submit">${t("내 점수로 찾기", "成績で探す")} ${icon("arrow", 17)}</button></div>
     <div id="score-error" role="alert"></div>
   </form></div>`;
 }
+// Filter-only controls are kept separate from account scores.
+const scoreOptions = { min: 1, schools: "" };
 function syncForm() {
   const form = $("#score-form");
   if (!form) return;
   const science = form.elements.track.value === "science";
+  for (const el of form.querySelectorAll("[data-score-jp]"))
+    el.setAttribute(
+      "aria-pressed",
+      String(el.dataset.scoreJp === form.elements.jp.value),
+    );
   const hidden = new Set([
     ...(science ? ["general"] : scienceKeys),
     form.elements.scale.value === "6" ? "toefl" : "toefl6",
@@ -334,21 +358,34 @@ function scoreSummary(rows) {
   if (!plan.profile) return "";
   const counts = { pass: 0, short: 0, check: 0 };
   for (const [, , result] of rows) counts[result.status]++;
-  return `<div class="plan-chips statuses" aria-live="polite">${[
-    "",
-    "pass",
-    "short",
-    "check",
-  ]
-    .map(
-      (k) =>
-        `<button data-status="${k}" aria-pressed="${k === s.status}">${k ? verdict(k) : t("전체", "すべて")} <b>${k ? counts[k] : rows.length}</b></button>`,
-    )
-    .join("")}</div>`;
+  return `<div class="grade-conditions">
+   <div><b>${s.year}${t("학년도", "年度")}</b> · ${Object.entries(plan.profile)
+     .filter(([k]) => !["science", "math1", "math2"].includes(k))
+     .map(
+       ([k, v]) => h(subjectName(k)) + " " + (k === "jlpt" ? "N" + (6 - v) : v),
+     )
+     .join(" · ")}</div>
+   <button data-act="edit-score">${accountText("조건 변경", "条件を変更", "Edit scores", "更改条件")} ↑</button></div>
+   <div class="plan-chips statuses score-status" aria-live="polite">${[
+     "",
+     "pass",
+     "short",
+     "check",
+   ]
+     .map(
+       (k) =>
+         `<button data-status="${k}" aria-pressed="${k === s.status}">${k ? verdict(k) : t("전체", "すべて")} <b>${k ? counts[k] : rows.length}</b></button>`,
+     )
+     .join("")}</div>`;
 }
 function scoreResults(schools) {
   const rows = [];
-  for (const u of schools)
+  const names = scoreOptions.schools
+    .split(/[,，、]/)
+    .map(clean)
+    .filter(Boolean);
+  for (const u of schools) {
+    if (names.length && !names.some((term) => schoolMatches(u, term))) continue;
     for (const c of u.cuts) {
       if (
         c.kind !== "eligibility" ||
@@ -359,6 +396,7 @@ function scoreResults(schools) {
         continue;
       rows.push([u, c, evaluateScores(c, plan.profile)]);
     }
+  }
   const order = { pass: 0, check: 1, short: 2 };
   if (plan.profile)
     rows.sort((a, b) => order[a[2].status] - order[b[2].status]);
@@ -375,7 +413,22 @@ function admissionMatches(u, c) {
   );
 }
 function planAction(d) {
+  if (d.scoreJp) {
+    const form = $("#score-form");
+    form.elements.jp.value = d.scoreJp;
+    markDraft(form);
+    form.requestSubmit();
+    return true;
+  }
+  if (d.act === "edit-score") {
+    const form = $("#score-form");
+    form.scrollIntoView({ block: "center" });
+    form.elements.jp.focus({ preventScroll: true });
+    return true;
+  }
   if (d.act === "clear-score") {
+    scoreOptions.min = 1;
+    scoreOptions.schools = "";
     plan.profile = null;
     plan.draft = {};
     plan.expanded = false;
@@ -442,9 +495,66 @@ document.addEventListener("submit", (ev) => {
   runPlan(ev.target);
 });
 document.addEventListener("input", (ev) => {
-  if (ev.target.form?.id === "score-form") markDraft(ev.target.form);
+  if (ev.target.form?.id !== "score-form") return;
+  if (ev.target.matches("[data-score-schools],[data-score-min]")) {
+    scoreOptions.min = Number(
+      ev.target.form.querySelector("[data-score-min]").value,
+    );
+    scoreOptions.schools = ev.target.form.querySelector(
+      "[data-score-schools]",
+    ).value;
+    s.page = 1;
+    results();
+    update();
+    return;
+  }
+  markDraft(ev.target.form);
 });
 document.addEventListener("change", (ev) => {
   if (ev.target.form?.id === "score-form" && ev.target.tagName === "SELECT")
     syncForm();
 });
+
+// EJU requirements are not interchangeable. Compare each published rule
+// separately, then summarize the number of matching programs per school.
+function scoreCard(u, c, assessment) {
+  const L = accountText;
+  const status = plan.profile ? assessment.status : "";
+  const key = u.cuts.indexOf(c);
+  const title = h(t(c.facultyKo, c.facultyJa));
+  const detail = `<a href="${h(schoolHref(u, "cuts", { selected: String(key) }))}" data-open="${u.id}" data-entry="${key}">${title}</a>`;
+  const source = link(c.source, c.title + " " + c.page);
+  return `<article class="cutline grade-match" data-tone="${status}">
+   <div class="match-school">${base(u, c)}</div>
+   <div class="match-major"><h4>${detail}</h4><span>${c.year}${t("학년도", "年度")} · ${kind(c.kind)}</span></div>
+   ${status ? `<span class="match-position ${status}">${verdict(status)}</span>` : ""}
+   <div class="match-figures">
+     ${status ? scoreFeedback(c, assessment) : `<p>${h(t(c.summaryKo, c.summaryJa))}</p>`}
+     ${examTags(c)}
+   </div>
+   <details class="match-details"><summary><span>${L("출원 자격 · 모집요강", "出願資格・募集要項", "Eligibility and guidelines", "报名资格及招生简章")}</span><strong>${L("상세 보기", "詳細を見る", "Details", "查看详情")} ${icon("down", 14)}</strong></summary>
+   <div>${status ? `<p>${h(t(c.summaryKo, c.summaryJa))}</p>` : ""}${source}</div></details>
+   ${scoreActions(u)}
+   <div class="score-actions">${actions(u)}</div>
+  </article>`;
+}
+function scoreUniversities(rows) {
+  const L = accountText;
+  const bySchool = new Map();
+  for (const [u, , assessment] of rows) {
+    if (!bySchool.has(u))
+      bySchool.set(u, { u, total: 0, pass: 0, short: 0, check: 0 });
+    const row = bySchool.get(u);
+    row.total++;
+    row[assessment.status]++;
+  }
+  const schools = [...bySchool.values()]
+    .filter((x) => x.total >= scoreOptions.min)
+    .sort((a, b) => b.pass - a.pass || b.total - a.total);
+  return `<details class="compare-universities"><summary><span>${L("대학별 출원 조건 요약", "大学別出願条件", "Requirements by university", "各大学报考条件")} <b>${count(schools.length)}${L("개 대학", "校", " schools", "所大学")}</b></span>
+   <span>${L("점수 충족 전형 보기", "基準を満たす方式", "View matching programs", "查看满足分数的招生方式")} ${icon("down", 16)}</span></summary>
+   <p>${L("검색 조건에 맞는 모든 전형을 대학별로 집계합니다. 점수 충족은 합격을 보장하지 않습니다.", "検索条件に一致する全方式を大学別に集計します。合格を保証するものではありません。", "All programs in this search are counted. Meeting score thresholds does not guarantee admission.", "按大学统计符合查询条件的所有招生方式。符合分数要求不保证录取。")}</p>
+   <ol>${schools.map(({ u, total, pass, short, check }) => `<li>${base(u)}<span>${verdict("check")} ${check} · ${verdict("short")} ${short}</span><strong>${verdict("pass")} ${pass} / ${total}</strong></li>`).join("")}</ol>
+   ${schools.length ? "" : `<p>${L("상세 조건에서 최소 표본을 낮춰 보세요.", "最小件数を下げてください。", "Try a smaller minimum sample.", "请降低最小样本数。")}</p>`}
+  </details>`;
+}

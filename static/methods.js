@@ -1,6 +1,6 @@
 "use strict";
 
-// Only download the year the visitor opens. The offline edition embeds both.
+// Only national search needs complete datasets. A standalone unit page uses one school.
 let admissionInfo = {};
 const admissionData = window.admissionData || {};
 const admissionRequests = new Map(),
@@ -69,7 +69,7 @@ function methodPhase(row, past) {
 function schoolRows(u, table, labels, past) {
   const [file, records] = table,
     facs = new Map(u.faculties);
-  return records.map((row) => {
+  return records.map((row, index) => {
     const phase = methodPhase(row, past);
     const unit = !past && Number.isInteger(row[8]) ? u.units[row[8]] : null;
     const faculty = facs.get(row[0]) || labels?.[row[0]] || row[0],
@@ -90,8 +90,97 @@ function schoolRows(u, table, labels, past) {
         !past && row[4] === "BF" ? "BF" : "",
       ].join("|"),
     );
-    return { u, row, file, phase, unit, faculty, major, track, search };
+    const series = !past
+      ? "methods"
+      : phase === "suisen" || phase === "sougou"
+        ? "special"
+        : "results";
+    return {
+      u,
+      row,
+      file,
+      phase,
+      unit,
+      faculty,
+      major,
+      track,
+      search,
+      series,
+      index,
+    };
   });
+}
+function unitRecordHref(record) {
+  return pageHref("unit", { record });
+}
+function recordLink(u, series, index) {
+  const record = u.id + "-" + series + "-" + index;
+  return `href="${h(unitRecordHref(record))}" data-record="${record}"`;
+}
+// Keys are scoped to a university. Do not infer a method from Korean labels, scores,
+// other rounds, or a matching department alone. Duplicate keys stay unmatched.
+const projectionIndexes = new WeakMap();
+function addUnique(index, key, value) {
+  index.set(key, index.has(key) ? null : value);
+}
+function projectionKey(row, phase) {
+  return JSON.stringify([row[0], row[1], phase]);
+}
+function programKey(row, series) {
+  // Strip the track only if there is one unambiguous program / track pair.
+  return JSON.stringify([
+    row[0],
+    series === "special" && row[1].split(" / ").length === 2
+      ? row[1].split(" / ")[0]
+      : row[1],
+  ]);
+}
+function projectionFor(item) {
+  const { u, series, row, phase } = item;
+  if (u.history) return {};
+  const table =
+    admissionData.methods?.schools[u.id] || cachedEntries(u)?.methods?.table;
+  const identity = table || u;
+  if (!projectionIndexes.has(identity)) {
+    const methods = new Map(),
+      programs = new Map();
+    for (const unit of u.units)
+      addUnique(programs, JSON.stringify([unit.facultyJa, unit.majorJa]), unit);
+    table?.[1].forEach((m, index) => {
+      addUnique(methods, projectionKey(m, methodPhase(m, false)), {
+        row: m,
+        file: table[0],
+        index,
+      });
+    });
+    projectionIndexes.set(identity, { methods, programs });
+  }
+  const { methods, programs } = projectionIndexes.get(identity);
+  const method =
+    series === "results" && phase !== "other"
+      ? methods.get(projectionKey(row, phase))
+      : null;
+  const mapped = method?.row[8];
+  const unit =
+    item.unit ||
+    (Number.isInteger(mapped) && u.units[mapped]) ||
+    programs.get(programKey(row, series));
+  return { unit, method };
+}
+function linkedScores(item, { unit, method }) {
+  const tx = accountText;
+  const programLabel = tx("학과별", "学科別", "Program", "按专业"),
+    methodLabel = tx("전형별", "方式別", "Method", "按方式");
+  const program = unit
+    ? `<a href="${h(schoolHref(item.u, "major", { unit: String(unit.index) }))}" ${unitButton(item.u, unit)}>${programLabel} <b>${num(unit.score)}</b></a>`
+    : "";
+  const score = method?.row[4];
+  const forecast =
+    score != null
+      ? `<a ${recordLink(item.u, "methods", method.index)}>${methodLabel} <b>${score === "BF" ? score : num(score)}</b></a>`
+      : "";
+  if (!program && !forecast) return "";
+  return `<div class="ad-projection"><span>${tx("2027 예상 편차치", "2027 予想偏差値", "2027 forecast deviation", "2027 预测偏差值")}</span>${program}${forecast}</div>`;
 }
 function buildAdmissionIndex(key) {
   if (admissionIndex.has(key)) return admissionIndex.get(key);
@@ -189,6 +278,10 @@ function matchingAdmissions(key, groups = admissionGroups(key)) {
       if (past) {
         if (s.metrics === "admitted" && r[5] == null) continue;
         if (
+          (s.threshold === "program" &&
+            !Number.isFinite(projectionFor(x).unit?.score)) ||
+          (s.threshold === "method" &&
+            !Number.isFinite(projectionFor(x).method?.row[4])) ||
           (s.threshold === "quota" && r[10] == null) ||
           (s.threshold === "minimum" && r[7]?.[0] == null) ||
           (s.threshold === "average" && r[7]?.[2] == null) ||
@@ -346,6 +439,24 @@ function admissionFilters(past, phases) {
         tx("전체 지표", "全指標", "All metrics", "全部指标"),
         [
           [
+            "program",
+            tx(
+              "2027 학과별 편차치",
+              "2027 学科別偏差値",
+              "2027 program score",
+              "2027 专业偏差值",
+            ),
+          ],
+          [
+            "method",
+            tx(
+              "2027 전형별 편차치",
+              "2027 方式別偏差値",
+              "2027 method score",
+              "2027 方式偏差值",
+            ),
+          ],
+          [
             "quota",
             tx("모집인원 공개", "募集人員あり", "With capacity", "有招生人数"),
           ],
@@ -432,8 +543,10 @@ function admissionHeading(past) {
       : tx("예상 입결 지표", "予想ボーダー", "Forecasts", "预测指标"),
   ];
 }
-function admissionRow(item, past, headers) {
-  const { row: r, u, file, phase, unit, faculty, major, track } = item;
+function admissionRow(item, past, headers, selected = false) {
+  const { row: r, u, file, phase, faculty, major, track } = item;
+  const projection = projectionFor(item);
+  const { unit, method } = projection;
   const tx = accountText;
   const value = (n) => (n == null ? "–" : count(n));
   const metric = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
@@ -520,7 +633,13 @@ function admissionRow(item, past, headers) {
     );
   } else if (past) {
     a = value(r[3]);
-    b = r[6] == null ? "–" : r[6].toFixed(1) + tx(" : 1", "倍", " : 1", "倍");
+    b =
+      r[6] == null
+        ? "–"
+        : r[6].toFixed(1) +
+          "<small>" +
+          tx(" : 1", "倍", " : 1", "倍") +
+          "</small>";
     stats =
       metric(tx("합격자", "合格者", "Admitted", "录取人数"), value(r[5])) +
       (r[7]?.[0] != null
@@ -561,7 +680,15 @@ function admissionRow(item, past, headers) {
     b = common ? `${common[0]}<small> / ${common[1]}</small>` : "–";
     stats =
       (r[4] != null
-        ? metric(t("편차치", "偏差値"), bf ? "BF" : num(r[4]))
+        ? metric(
+            tx(
+              "전형별 편차치",
+              "方式別偏差値",
+              "Method score",
+              "招生方式偏差值",
+            ),
+            bf ? "BF" : num(r[4]),
+          )
         : "") +
       (common
         ? metric(tx("득점률", "得点率", "Test %", "得分率"), common[2] + "%")
@@ -581,22 +708,40 @@ function admissionRow(item, past, headers) {
       t("원문 " + r[7] + "쪽", "出典 " + r[7] + "頁"),
     );
   }
-  const schoolAction = u.history
-    ? 'data-act="archive-details"'
-    : `data-open="${u.id}"`;
+  const panel = past ? "past" : "methods";
   const identity = universityMark(u) + "<strong>" + name(u) + "</strong>";
   const campus = u.history
-    ? `<button ${schoolAction}>${identity}</button>`
-    : `<a href="${schoolHref(u)}" ${schoolAction}>${identity}</a>`;
+    ? `<button data-act="archive-details">${identity}</button>`
+    : `<a href="${h(schoolHref(u, panel))}" data-open="${u.id}" data-admission-panel="${panel}">${identity}</a>`;
+  const program = `<a class="major-link" ${recordLink(u, item.series, item.index)}${selected ? ' aria-current="page"' : ""}>${h(primary)}</a>`;
+  if (unit)
+    refs += link(
+      u.source.split("#")[0] + "#page=" + unit.page,
+      tx(
+        "2027 학과별 편차치",
+        "2027 学科別偏差値",
+        "2027 program score",
+        "2027 专业偏差值",
+      ),
+    );
+  if (method) {
+    refs += link(
+      `${source}ranking/2027/${method.file}#page=${method.row[7]}`,
+      tx("2027 전형 예측", "2027 方式別予想", "2027 forecast", "2027 招生预测"),
+    );
+  }
   return `<tr class="admission-row">
   <td class="ad-campus">${campus}</td>
   <td class="ad-phase"><span data-phase="${phase}">${segment}</span><small>${year}${tx("학년도", "年度", "", "年")}</small></td>
-  <td class="ad-major"><button ${unit ? unitButton(u, unit) : isUniversity() ? 'data-act="archive-details"' : schoolAction}>${h(primary)}</button><small>${h(extra.filter(Boolean).join(" · "))}</small></td>
+  <td class="ad-major">${program}<small>${h(extra.filter(Boolean).join(" · "))}</small>${linkedScores(item, projection)}</td>
   <td class="ad-single" data-caption="${headers[3]}">${a}</td>
   <td class="ad-single" data-caption="${headers[4]}">${b}</td>
-  <td class="ad-metrics">${stats}<details><summary>${tx("전체 입결 지표 보기", "詳細を見る", "View details", "查看详细指标")}${icon("down", 13)}</summary>
+  <td class="ad-metrics">${stats}<details${selected ? " open" : ""}><summary>${tx("전체 입결 지표 보기", "詳細を見る", "View details", "查看详细指标")}${icon("down", 13)}</summary>
   <section>${detail}<p lang="ja">${h(original)}</p><div class="ad-sources">${refs}</div>${u.history ? "" : actions(u, unit)}</section></details></td>
  </tr>`;
+}
+function admissionTable(caption, rows, past, headers, selected) {
+  return `<div class="ad-table"><table aria-label="${caption}"><thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows.map((x) => admissionRow(x, past, headers, selected === x)).join("")}</tbody></table></div>`;
 }
 function admissionList(key, container, groups) {
   const past = key === "results",
@@ -613,10 +758,10 @@ function admissionList(key, container, groups) {
     : `<label class="ad-metrics-toggle"><input type="checkbox" data-metrics ${onlyNumericMethods() ? "checked" : ""}>${tx("입결 지표 있는 결과만 보기", "数値のある結果のみ", "With scores only", "仅有分数")}</label>`;
   const note = past
     ? tx(
-        "2026학년도 일반선발·학교추천형·종합형 자료입니다. 사립 종합형 지원자는 최종 지원 인원입니다. 경쟁률은 공표값을 쓰며, 미공개 수치는 –로 표시합니다.",
-        "2026年度一般・学校推薦型・総合型。私立総合型の志願者数は最終志願者数です。倍率は公表値、未掲載は –。",
-        "2026 results. Private holistic admissions show final applicants. Ratios as published. Missing numbers appear as –.",
-        "2026年选拔结果。私立大学综合型显示最终报名人数。竞争比按原文列出，未公布的数值显示为 –。",
+        "2026학년도 입시결과입니다. 2027 예상 편차치는 같은 모집단위 또는 전형으로 확인된 경우에만 표시합니다. 사립 종합형 지원자는 최종 지원 인원입니다. 경쟁률은 공표값을 쓰며, 미공개 수치는 –로 표시합니다.",
+        "2026年度入試結果。2027年予想偏差値は対応する学科・方式のみ掲載。私立総合型の志願者数は最終志願者数です。倍率は公表値、未掲載は –。",
+        "2026 results. 2027 forecasts are shown only for matching programs or methods. Private holistic admissions show final applicants. Ratios as published. Missing numbers appear as –.",
+        "2026年选拔结果。仅显示匹配专业或方式的2027年预测偏差值。私立大学综合型显示最终报名人数。竞争比按原文列出，未公布的数值显示为 –。",
       )
     : tx(
         "2027학년도 가와이주쿠 예측치입니다. 편차치와 공통테스트 득점률은 합격 가능성 50% 기준이며 실제 합격자 최저점과 다릅니다.",
@@ -626,13 +771,15 @@ function admissionList(key, container, groups) {
       );
   container.innerHTML =
     forecastTag() +
-    `<div class="resultbar ad-result"><div><b>${caption}</b><strong>${count(n)}${tx("건", "件", "", "条")}</strong></div>${metrics}
+    `<div class="resultbar ad-result"><div>${s.q ? `<b class="ad-query" title="${h(s.q)}">‘${h(s.q)}’</b>` : ""}<b>${caption}</b><strong>${count(n)}${tx("건", "件", "", "条")}</strong></div>${metrics}
  <button data-act="reset">${icon("reset", 15)}${t("초기화", "リセット")}</button></div>` +
     (n
-      ? `<div class="ad-table"><table aria-label="${caption}"><thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${rows
-          .slice((s.page - 1) * 20, s.page * 20)
-          .map((x) => admissionRow(x, past, headers))
-          .join("")}</tbody></table></div>`
+      ? admissionTable(
+          caption,
+          rows.slice((s.page - 1) * 20, s.page * 20),
+          past,
+          headers,
+        )
       : `<div class="empty">${icon("search", 28)}<h3>${tx("조건에 맞는 입결이 없어요", "該当する結果がありません", "No matching results", "未找到相关结果")}</h3><button data-act="reset">${t("초기화", "リセット")}</button></div>`) +
     pagination(n) +
     `<p class="ad-note">${note} ${link(past ? "https://www.keinet.ne.jp/exam/past/" : "https://www.keinet.ne.jp/exam/ranking/", "Kei-Net")}</p>`;
@@ -650,10 +797,12 @@ function loadAdmissionData(key) {
   admissionRequests.set(key, request);
   return request;
 }
-let waitingForAdmissions;
+let waitingForAdmissions,
+  forecastsUnavailable = false;
 function renderAdmissions(container) {
   const key = s.view === "past" ? "results" : "methods";
   const required = key === "methods" ? [key] : [key, "special"];
+  if (key === "results" && !forecastsUnavailable) required.push("methods");
   if (required.every((k) => admissionData[k])) {
     const band = $(".method-filters [data-filter=band]");
     if (band && band.value !== (s.band || "")) band.value = s.band || "";
@@ -661,6 +810,18 @@ function renderAdmissions(container) {
     if (edition?.textContent.includes("–"))
       edition.innerHTML = admissionEdition();
     admissionList(key, container);
+    if (key === "results" && !admissionData.methods) {
+      const label = accountText(
+        "2027 전형 예측 불러오기 재시도",
+        "2027予想を再取得",
+        "Retry 2027 forecasts",
+        "重新加载2027年预测",
+      );
+      container.insertAdjacentHTML(
+        "afterbegin",
+        `<button class="ad-active-score" data-act="retry-projection">${icon("reset", 15)}${label}</button>`,
+      );
+    }
     return;
   }
   container.innerHTML = `<p class="loading" role="status">${accountText("입결 자료를 불러오는 중…", "入試データを取得中…", "Loading results…", "正在加载…")}</p>`;
@@ -668,7 +829,17 @@ function renderAdmissions(container) {
   waitingForAdmissions = key;
   const current = () =>
     s.tab === "major" && s.view === (key === "results" ? "past" : "methods");
-  Promise.all(required.map(loadAdmissionData))
+  Promise.all(
+    required.map((dataset) => {
+      const request = loadAdmissionData(dataset);
+      // Forecasts supplement last year's results. Keep results usable on a transient failure.
+      if (key === "results" && dataset === "methods")
+        return request.catch(() => {
+          forecastsUnavailable = true;
+        });
+      return request;
+    }),
+  )
     .then(() => {
       if (current()) results();
     })
@@ -688,11 +859,14 @@ function forecastForm() {
   const tx = accountText,
     profile = forecastScores.get(s);
   return `<form id="method-score" autocomplete="off">
- <label>${t("편차치", "偏差値")}<input name="deviation" type="number" inputmode="decimal" min="0" max="100" step="any" value="${profile?.deviation ?? ""}" placeholder="67.5"></label>
- <label>${tx("공통테스트 득점률 (%)", "共通テスト得点率 (%)", "Common Test (%)", "共通考试得分率 (%)")}<input name="common" type="number" inputmode="decimal" min="0" max="100" step="any" value="${profile?.common ?? ""}" placeholder="86"></label>
+ <div class="forecast-intro"><h3>${tx("내 점수로 학과 찾기", "成績で学科を探す", "Find a program by score", "按成绩查找专业")}</h3>
+ <p>${tx("2027학년도 예상 기준과 비교해요. 두 기준이 있는 전형은 두 점수를 모두 입력하세요.", "2027年度の予想と比較。両方の基準がある方式には両方入力してください。", "Compare 2027 forecasts. Enter both scores for methods with two requirements.", "对比2027年预测。若有两个指标，请输入两项。")}</p></div>
+ <div class="forecast-fields"><label>${t("편차치", "偏差値")}<input name="deviation" type="number" inputmode="decimal" min="0" max="100" step="any" value="${profile?.deviation ?? ""}" placeholder="67.5"></label>
+ <label>${tx("공통테스트 득점률 (%)", "共通テスト得点率 (%)", "Common Test (%)", "共通考试得分率 (%)")}<input name="common" type="number" inputmode="decimal" min="0" max="100" step="any" value="${profile?.common ?? ""}" placeholder="86"></label></div>
  <button type="submit">${tx("2027 예상치 비교", "2027 予想と比較", "Compare 2027", "对比2027预测")}${icon("arrow", 16)}</button>
- <button type="button" data-nav="score">${tx("유학생 EJU로 찾기", "留学生 EJU 検索", "Search by EJU", "用 EJU 查找")}</button>
- <p>${tx("공개된 수치가 모두 내 점수 이하인 전형만 표시해요. 두 지표가 있는 전형은 두 점수를 모두 입력하세요. 합격을 보장하지 않아요.", "公表された数値がすべて入力値以下の方式を表示します。両方ある方式には両方入力してください。合格を保証するものではありません。", "Shows methods where you meet each published numeric forecast. Enter both scores for methods with both indicators. Admission is not guaranteed.", "仅显示所有已公布数值均不高于您分数的方式。若有两个指标，请输入两项。不保证录取。")}</p></form>`;
+ <div class="forecast-presets" role="group" aria-label="${tx("빠른 편차치 선택", "偏差値を選択", "Quick deviation score", "快速选择偏差值")}">
+ ${[50, 55, 60, 65, 70].map((n) => `<button type="button" data-forecast="${n}">${num(n)}</button>`).join("")}
+ <button type="button" data-nav="score">${tx("EJU로 찾기", "EJU 検索", "EJU", "EJU 查询")}${icon("right", 13)}</button></div></form>`;
 }
 function forecastMatches(profile, score, rate) {
   if (!profile) return true;
@@ -742,13 +916,29 @@ document.addEventListener("submit", (e) => {
     form.deviation.focus();
     return;
   }
-  if (s.view === "past") go("major", s.q, true, { view: "methods" });
+  if (s.view === "past") {
+    go("major", s.q, true, { view: "methods" });
+    const form = $("#method-score");
+    form.elements.deviation.value = profile.deviation ?? "";
+    form.elements.common.value = profile.common ?? "";
+  }
   forecastScores.set(s, profile);
   s.page = 1;
   results();
   update();
 });
 document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-act='retry-projection']")) {
+    forecastsUnavailable = false;
+    results();
+    return;
+  }
+  const preset = e.target.closest("[data-forecast]");
+  if (preset) {
+    preset.form.elements.deviation.value = preset.dataset.forecast;
+    preset.form.requestSubmit();
+    return;
+  }
   if (e.target.closest("[data-act='clear-method-score']")) {
     forecastScores.delete(s);
     for (const input of document.querySelectorAll("#method-score input"))
@@ -757,4 +947,132 @@ document.addEventListener("click", (e) => {
     results();
     update();
   }
+});
+
+// Four institutions have archived results but no current catalog profile.
+// Use the original results and sources, without current-school actions.
+function archivedHero(u, title) {
+  const L = accountText;
+  return `<nav class="uni-crumb"><button data-nav="major">${icon("left", 15)}${L("입결 찾기", "入試検索", "Admissions", "录取查询")}</button><span>/</span>${name(u)}<span>/</span>${h(title)}</nav>
+    <section class="uni-head"><div class="uni-banner">${universityMark(u, true)}<div class="uni-name">
+    <h1 tabindex="-1">${h(title)}</h1><div class="uni-meta">${name(u)} · ${pref(u.pref)} · ${type(u.type)}</div>
+    <p class="uni-note">${L("2026학년도 입시결과만 제공하는 대학입니다.", "2026年度の入試結果のみ掲載しています。", "Only 2026 results are available for this university.", "该大学仅提供2026年录取结果。")}</p>
+    </div></div></section>`;
+}
+// Unit pages are addressable by dataset and source row within one university.
+// Related records use the exact Japanese program, not display-name equivalence.
+function renderUnitPage(container) {
+  const tx = accountText;
+  const match =
+    /^([0-9a-f]{10}|history\d+)-(results|methods|special)-(0|[1-9]\d{0,5})$/.exec(
+      s.record,
+    );
+  const archived = match?.[1].startsWith("history");
+  const school = match && (archived ? { id: match[1] } : map.get(match[1]));
+  const missing = () => {
+    container.innerHTML = `<div class="empty"><h2>${tx("해당 모집단위를 찾을 수 없어요.", "該当する募集単位はありません。", "Program not found.", "未找到该专业。")}</h2><button data-nav="major">${tx("입결 찾기", "入試結果検索", "Find admissions", "查询录取结果")}</button></div>`;
+  };
+  if (!school) return missing();
+  const entries = cachedEntries(school);
+  if (!entries) {
+    container.innerHTML = `<p role="status" class="loading">${tx("모집단위별 입결을 불러오는 중…", "入試結果を読み込み中…", "Loading admissions…", "正在加载录取结果…")}</p>`;
+    const current = () =>
+      container.isConnected && s.tab === "unit" && s.record === match[0];
+    requestEntries(school)
+      .then(() => {
+        if (current()) renderUnitPage(container);
+      })
+      .catch(() => {
+        if (current())
+          container.innerHTML = `<div class="empty"><button data-act="reload-methods">${tx("조회 실패 · 다시 시도", "再読み込み", "Failed to load · retry", "加载失败 · 重试")}</button></div>`;
+      });
+    return;
+  }
+  const series = match[2],
+    selectedIndex = Number(match[3]);
+  const records = entries[series]?.table[1];
+  if (!records || selectedIndex >= records.length) return missing();
+  const raw = records[selectedIndex];
+  const historical =
+    archived &&
+    (entries.archive || admissionData[series]?.archive?.[school.id]);
+  if (archived && !historical) return missing();
+  const u = archived
+    ? { ...historical, history: true, units: [], faculties: [], groups: [] }
+    : school;
+  const key = programKey(raw, series);
+  const all = ["results", "special", "methods"].flatMap((source) => {
+    const data = entries[source];
+    return data
+      ? schoolRows(u, data.table, data.faculties, source !== "methods").filter(
+          (x) => programKey(x.row, source) === key,
+        )
+      : [];
+  });
+  const selected = all.find(
+    (x) => x.series === series && x.index === selectedIndex,
+  );
+  if (!selected) return missing();
+  const title =
+    (lang === "ko" && selected.major) ||
+    (series === "special" ? raw[1].split(" / ")[0] : raw[1]) ||
+    (lang === "ko" && selected.faculty) ||
+    raw[0];
+  const year = (x) => (x.series === "methods" ? "2027" : "2026");
+  const scored = (x) =>
+    x.series === "methods"
+      ? Number.isFinite(x.row[4]) || x.row[6] != null
+      : x.row[5] != null || x.row[6] != null || x.row[7] != null;
+  const rows = all.filter(
+    (x) =>
+      (!s.year || s.year === year(x)) && (s.metrics !== "scored" || scored(x)),
+  );
+  const heading = tx("입시결과", "入試結果", "Admissions", "录取结果");
+  document.title =
+    [u[lang] || u.ja, title, heading].join(" · ") + " | J-unirank";
+  const years = select(
+    "year",
+    tx("전체 학년도", "全年度", "All years", "全部学年"),
+    (archived ? ["2026"] : ["2026", "2027"]).map((y) => [
+      y,
+      y + tx("학년도", "年度", "", "学年"),
+    ]),
+  );
+  const order = year(selected) === "2027" ? ["2027", "2026"] : ["2026", "2027"];
+  const groups = order
+    .map((y) => {
+      const group = rows.filter((x) => year(x) === y);
+      if (!group.length) return "";
+      const past = y === "2026",
+        headers = admissionHeading(past);
+      const caption = past
+        ? tx("2026 입시결과", "2026 入試結果", "2026 results", "2026 录取结果")
+        : tx(
+            "2027 전형별 예상 입결",
+            "2027 方式別予想",
+            "2027 forecasts by method",
+            "2027 各方式预测",
+          );
+      group.sort((a, b) => Number(b === selected) - Number(a === selected));
+      return `<section class="record-group"><h2>${caption}</h2>${admissionTable(caption, group, past, headers, selected)}</section>`;
+    })
+    .join("");
+  const reset = `<button data-record="${match[0]}">${icon("reset", 15)}${t("초기화", "リセット")}</button>`;
+  container.innerHTML = `<div class="university university-profile record-page">
+    ${archived ? archivedHero(u, title) : universityHero(u, title)}
+    <div class="record-controls">
+      <label class="ad-metrics-toggle"><input type="checkbox" data-record-scored ${s.metrics === "scored" ? "checked" : ""}>${tx("입결 지표 있는 결과만 보기", "数値のある結果のみ", "With scores or outcomes only", "仅显示有指标的记录")}</label>
+      ${years}
+    </div>
+    <div class="resultbar ad-result"><div><b>${h(title)} · ${heading}</b><strong>${count(rows.length)}${tx("건", "件", "", "条")}</strong></div>${reset}</div>
+    ${groups || `<div class="empty">${tx("조건에 맞는 자료가 없어요.", "該当する結果がありません。", "No matching results.", "未找到相关结果。")}</div>`}
+    <p class="ad-note">${tx("2026학년도 합격자 점수와 2027학년도 예상 편차치는 서로 다른 지표입니다. 학과별 편차치는 모집단위 기준이며 전형별 편차치는 시험 방식에 따라 달라집니다.", "2026年度の合格者得点と2027年度の予想偏差値は異なる指標です。学科別と方式別の偏差値は異なる場合があります。", "2026 results and 2027 forecast deviation scores are separate measures. Program scores can differ from individual admission methods.", "2026年录取成绩与2027年预测偏差值是不同指标。专业偏差值可能与具体招生方式的偏差值不同。")}</p>
+  </div>`;
+}
+document.addEventListener("change", (event) => {
+  if (!event.target.matches("[data-record-scored]")) return;
+  s.metrics = event.target.checked ? "scored" : "";
+  s.page = 1;
+  results();
+  update();
 });

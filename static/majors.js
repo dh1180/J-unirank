@@ -225,6 +225,7 @@ function unitHead() {
 }
 function unitRow([u, p]) {
   const attr = unitButton(u, p);
+  const href = h(schoolHref(u, "major", { unit: String(p.index) }));
   return (
     '<div class="majorline"><a class="school" href="' +
     schoolHref(u) +
@@ -240,12 +241,16 @@ function unitRow([u, p]) {
     " · " +
     pref(u.pref) +
     "</small></span></a>" +
-    '<button class="m-faculty"' +
+    '<a class="m-faculty" href="' +
+    href +
+    '"' +
     attr +
     ">" +
     unitFaculty(p) +
-    "</button>" +
-    '<button class="m-name" data-faculty="' +
+    "</a>" +
+    '<a class="m-name" href="' +
+    href +
+    '" data-faculty="' +
     unitFaculty(p) +
     '"' +
     attr +
@@ -253,7 +258,7 @@ function unitRow([u, p]) {
     unitName(p) +
     "</strong><small>" +
     unitOriginal(p) +
-    "</small></button>" +
+    "</small></a>" +
     '<div class="m-score"><button data-caption="' +
     t("편차치", "偏差値") +
     '"' +
@@ -337,7 +342,41 @@ function unitHint(u, items) {
     "</div>"
   );
 }
+// On the program list, link only to exact source names. A name may
+// correspond to several rounds; the unit page lists those together.
+function unitRecordLinks(u, p, data) {
+  if (!data) return "";
+  const L = accountText;
+  const key = JSON.stringify([p.facultyJa, p.majorJa]);
+  const first = (series) =>
+    data[series]?.table[1].findIndex((row) => programKey(row, series) === key);
+  const past = first("results") >= 0 ? "results" : "special";
+  const links = [
+    [
+      past,
+      L("2026 입시결과", "2026 入試結果", "2026 results", "2026 录取结果"),
+    ],
+    [
+      "methods",
+      L(
+        "2027 전형별 예측",
+        "2027 方式別予想",
+        "2027 forecasts",
+        "2027 招生预测",
+      ),
+    ],
+  ]
+    .map(([series, text]) => {
+      const index = first(series);
+      return index >= 0
+        ? `<a ${recordLink(u, series, index)}>${text}${icon("right", 12)}</a>`
+        : "";
+    })
+    .join("");
+  return links ? `<div class="unit-records">${links}</div>` : "";
+}
 function unitList(u, q = "") {
+  const data = cachedEntries(u);
   const query = unitQuery(q),
     selected = u.units.find((p) => String(p.index) === s.unit);
   const filtered = u.units.filter((p) =>
@@ -364,7 +403,9 @@ function unitList(u, q = "") {
         unitName(p) +
         "</strong><small>" +
         unitOriginal(p) +
-        '</small></div><div class="m-score"><b>' +
+        "</small>" +
+        unitRecordLinks(u, p, data) +
+        '</div><div class="m-score"><b>' +
         num(p.score) +
         "</b>" +
         unitSource(u, p) +
@@ -375,6 +416,13 @@ function unitList(u, q = "") {
     .join("");
 }
 function unitPanel(u) {
+  if (!cachedEntries(u))
+    requestEntries(u)
+      .then(() => {
+        if (s.id === u.id && s.panel === "major" && $("#unit-list"))
+          $("#unit-list").innerHTML = unitList(u, s.q);
+      })
+      .catch(() => {}); // Academic scores remain available if linked records fail.
   const title = t("학과·학부 검색", "学科・学部を検索");
   return (
     '<div class="unit-tools"><label>' +

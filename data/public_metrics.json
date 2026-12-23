@@ -1,0 +1,1797 @@
+{
+ "F101110100010": {
+  "employed": 808,
+  "employmentRate": 32.03,
+  "faculty": 2416,
+  "gradSchool": 1428,
+  "gradSchoolRate": 56.6,
+  "graduates": 2523,
+  "studentFacultyRatio": 7.65,
+  "students": 18480
+ },
+ "F101110100029": {
+  "employed": 958,
+  "employmentRate": 80.91,
+  "faculty": 363,
+  "gradSchool": 65,
+  "gradSchoolRate": 5.49,
+  "graduates": 1184,
+  "studentFacultyRatio": 14.75,
+  "students": 5356
+ },
+ "F101110100038": {
+  "employed": 286,
+  "employmentRate": 50.35,
+  "faculty": 175,
+  "gradSchool": 252,
+  "gradSchoolRate": 44.37,
+  "graduates": 568,
+  "studentFacultyRatio": 19.21,
+  "students": 3361
+ },
+ "F101110100047": {
+  "employed": 480,
+  "employmentRate": 91.43,
+  "faculty": 114,
+  "gradSchool": 7,
+  "gradSchoolRate": 1.33,
+  "graduates": 525,
+  "studentFacultyRatio": 22.75,
+  "students": 2593
+ },
+ "F101110100056": {
+  "employed": 161,
+  "employmentRate": 63.39,
+  "faculty": 130,
+  "gradSchool": 76,
+  "gradSchoolRate": 29.92,
+  "graduates": 254,
+  "studentFacultyRatio": 11.15,
+  "students": 1449
+ },
+ "F101110100065": {
+  "employed": 194,
+  "employmentRate": 54.34,
+  "faculty": 128,
+  "gradSchool": 148,
+  "gradSchoolRate": 41.46,
+  "graduates": 357,
+  "studentFacultyRatio": 16.8,
+  "students": 2151
+ },
+ "F101110100074": {
+  "employed": 55,
+  "employmentRate": 38.19,
+  "faculty": 328,
+  "gradSchool": 0,
+  "gradSchoolRate": 0.0,
+  "graduates": 144,
+  "studentFacultyRatio": 3.01,
+  "students": 986
+ },
+ "F101210100081": {
+  "employed": 72,
+  "employmentRate": 36.92,
+  "faculty": 392,
+  "gradSchool": 7,
+  "gradSchoolRate": 3.59,
+  "graduates": 195,
+  "studentFacultyRatio": 3.55,
+  "students": 1390
+ },
+ "F101210100090": {
+  "employed": 134,
+  "employmentRate": 62.04,
+  "faculty": 72,
+  "gradSchool": 72,
+  "gradSchoolRate": 33.33,
+  "graduates": 216,
+  "studentFacultyRatio": 17.85,
+  "students": 1285
+ },
+ "F101210100107": {
+  "employed": 270,
+  "employmentRate": 92.78,
+  "faculty": 39,
+  "gradSchool": 1,
+  "gradSchoolRate": 0.34,
+  "graduates": 291,
+  "studentFacultyRatio": 35.9,
+  "students": 1400
+ },
+ "F101210100116": {
+  "employed": 175,
+  "employmentRate": 95.63,
+  "faculty": 83,
+  "gradSchool": 1,
+  "gradSchoolRate": 0.55,
+  "graduates": 183,
+  "studentFacultyRatio": 9.47,
+  "students": 786
+ },
+ "F101210100125": {
+  "employed": 148,
+  "employmentRate": 82.68,
+  "faculty": 82,
+  "gradSchool": 16,
+  "gradSchoolRate": 8.94,
+  "graduates": 179,
+  "studentFacultyRatio": 10.21,
+  "students": 837
+ },
+ "F101210100134": {
+  "employed": 166,
+  "employmentRate": 67.76,
+  "faculty": 58,
+  "gradSchool": 66,
+  "gradSchoolRate": 26.94,
+  "graduates": 245,
+  "studentFacultyRatio": 19.5,
+  "students": 1131
+ },
+ "F101210100143": {
+  "employed": 175,
+  "employmentRate": 90.67,
+  "faculty": 74,
+  "gradSchool": 1,
+  "gradSchoolRate": 0.52,
+  "graduates": 193,
+  "studentFacultyRatio": 13.03,
+  "students": 964
+ },
+ "F102110100572": {
+  "employed": 848,
+  "employmentRate": 64.58,
+  "faculty": 763,
+  "gradSchool": 283,
+  "gradSchoolRate": 21.55,
+  "graduates": 1313,
+  "studentFacultyRatio": 9.43,
+  "students": 7198
+ },
+ "F102210100589": {
+  "employed": 268,
+  "employmentRate": 92.73,
+  "faculty": 43,
+  "gradSchool": 1,
+  "gradSchoolRate": 0.35,
+  "graduates": 289,
+  "studentFacultyRatio": 30.02,
+  "students": 1291
+ },
+ "F102210100598": {
+  "employed": 208,
+  "employmentRate": 93.69,
+  "faculty": 99,
+  "gradSchool": 8,
+  "gradSchoolRate": 3.6,
+  "graduates": 222,
+  "studentFacultyRatio": 10.21,
+  "students": 1011
+ },
+ "F103110100731": {
+  "employed": 631,
+  "employmentRate": 61.14,
+  "faculty": 382,
+  "gradSchool": 342,
+  "gradSchoolRate": 33.14,
+  "graduates": 1032,
+  "studentFacultyRatio": 14.56,
+  "students": 5561
+ },
+ "F103210100748": {
+  "employed": 386,
+  "employmentRate": 86.35,
+  "faculty": 194,
+  "gradSchool": 31,
+  "gradSchoolRate": 6.94,
+  "graduates": 447,
+  "studentFacultyRatio": 10.84,
+  "students": 2103
+ },
+ "F104110100856": {
+  "employed": 697,
+  "employmentRate": 29.38,
+  "faculty": 2701,
+  "gradSchool": 1387,
+  "gradSchoolRate": 58.47,
+  "graduates": 2372,
+  "studentFacultyRatio": 6.99,
+  "students": 18877
+ },
+ "F104110100865": {
+  "employed": 295,
+  "employmentRate": 87.54,
+  "faculty": 99,
+  "gradSchool": 28,
+  "gradSchoolRate": 8.31,
+  "graduates": 337,
+  "studentFacultyRatio": 15.82,
+  "students": 1566
+ },
+ "F104210100872": {
+  "employed": 393,
+  "employmentRate": 89.73,
+  "faculty": 137,
+  "gradSchool": 21,
+  "gradSchoolRate": 4.79,
+  "graduates": 438,
+  "studentFacultyRatio": 13.86,
+  "students": 1899
+ },
+ "F105110101051": {
+  "employed": 508,
+  "employmentRate": 54.92,
+  "faculty": 526,
+  "gradSchool": 263,
+  "gradSchoolRate": 28.43,
+  "graduates": 925,
+  "studentFacultyRatio": 9.96,
+  "students": 5237
+ },
+ "F105210101068": {
+  "employed": 254,
+  "employmentRate": 69.4,
+  "faculty": 182,
+  "gradSchool": 104,
+  "gradSchoolRate": 28.42,
+  "graduates": 366,
+  "studentFacultyRatio": 10.33,
+  "students": 1880
+ },
+ "F105210101077": {
+  "employed": 163,
+  "employmentRate": 89.07,
+  "faculty": 75,
+  "gradSchool": 6,
+  "gradSchoolRate": 3.28,
+  "graduates": 183,
+  "studentFacultyRatio": 14.49,
+  "students": 1087
+ },
+ "F105210101086": {
+  "employed": 85,
+  "employmentRate": 77.27,
+  "faculty": 64,
+  "gradSchool": 11,
+  "gradSchoolRate": 10.0,
+  "graduates": 110,
+  "studentFacultyRatio": 7.23,
+  "students": 463
+ },
+ "F106110101176": {
+  "employed": 893,
+  "employmentRate": 54.95,
+  "faculty": 741,
+  "gradSchool": 534,
+  "gradSchoolRate": 32.86,
+  "graduates": 1625,
+  "studentFacultyRatio": 11.96,
+  "students": 8865
+ },
+ "F106210000014": {
+  "employed": 216,
+  "employmentRate": 91.91,
+  "faculty": 45,
+  "gradSchool": 6,
+  "gradSchoolRate": 2.55,
+  "graduates": 235,
+  "studentFacultyRatio": 20.82,
+  "students": 937
+ },
+ "F106210101183": {
+  "employed": 88,
+  "employmentRate": 86.27,
+  "faculty": 53,
+  "gradSchool": 6,
+  "gradSchoolRate": 5.88,
+  "graduates": 102,
+  "studentFacultyRatio": 8.75,
+  "students": 464
+ },
+ "F106210101192": {
+  "employed": 37,
+  "employmentRate": 90.24,
+  "faculty": 20,
+  "gradSchool": 3,
+  "gradSchoolRate": 7.32,
+  "graduates": 41,
+  "studentFacultyRatio": 9.25,
+  "students": 185
+ },
+ "F106210101209": {
+  "faculty": 30,
+  "studentFacultyRatio": 4.03,
+  "students": 121
+ },
+ "F107110101273": {
+  "employed": 798,
+  "employmentRate": 81.85,
+  "faculty": 270,
+  "gradSchool": 116,
+  "gradSchoolRate": 11.9,
+  "graduates": 975,
+  "studentFacultyRatio": 17.17,
+  "students": 4636
+ },
+ "F107210101280": {
+  "employed": 198,
+  "employmentRate": 56.73,
+  "faculty": 815,
+  "gradSchool": 21,
+  "gradSchoolRate": 6.02,
+  "graduates": 349,
+  "studentFacultyRatio": 2.56,
+  "students": 2090
+ },
+ "F107210101299": {
+  "employed": 150,
+  "employmentRate": 63.83,
+  "faculty": 105,
+  "gradSchool": 67,
+  "gradSchoolRate": 28.51,
+  "graduates": 235,
+  "studentFacultyRatio": 13.35,
+  "students": 1402
+ },
+ "F108110101414": {
+  "employed": 847,
+  "employmentRate": 56.81,
+  "faculty": 472,
+  "gradSchool": 576,
+  "gradSchoolRate": 38.63,
+  "graduates": 1491,
+  "studentFacultyRatio": 17.36,
+  "students": 8192
+ },
+ "F108110101423": {
+  "employed": 823,
+  "employmentRate": 37.6,
+  "faculty": 1794,
+  "gradSchool": 1022,
+  "gradSchoolRate": 46.69,
+  "graduates": 2189,
+  "studentFacultyRatio": 9.78,
+  "students": 17545
+ },
+ "F108110101432": {
+  "employed": 44,
+  "employmentRate": 64.71,
+  "faculty": 100,
+  "gradSchool": 12,
+  "gradSchoolRate": 17.65,
+  "graduates": 68,
+  "studentFacultyRatio": 3.28,
+  "students": 328
+ },
+ "F108210101449": {
+  "employed": 152,
+  "employmentRate": 87.86,
+  "faculty": 105,
+  "gradSchool": 10,
+  "gradSchoolRate": 5.78,
+  "graduates": 173,
+  "studentFacultyRatio": 7.65,
+  "students": 803
+ },
+ "F109110101556": {
+  "employed": 511,
+  "employmentRate": 54.42,
+  "faculty": 322,
+  "gradSchool": 382,
+  "gradSchoolRate": 40.68,
+  "graduates": 939,
+  "studentFacultyRatio": 16.47,
+  "students": 5303
+ },
+ "F110110101713": {
+  "employed": 561,
+  "employmentRate": 51.09,
+  "faculty": 771,
+  "gradSchool": 389,
+  "gradSchoolRate": 35.43,
+  "graduates": 1098,
+  "studentFacultyRatio": 8.57,
+  "students": 6607
+ },
+ "F110210101720": {
+  "employed": 794,
+  "employmentRate": 84.83,
+  "faculty": 106,
+  "gradSchool": 12,
+  "gradSchoolRate": 1.28,
+  "graduates": 936,
+  "studentFacultyRatio": 39.56,
+  "students": 4193
+ },
+ "F110210101739": {
+  "employed": 170,
+  "employmentRate": 66.41,
+  "faculty": 72,
+  "gradSchool": 82,
+  "gradSchoolRate": 32.03,
+  "graduates": 256,
+  "studentFacultyRatio": 18.88,
+  "students": 1359
+ },
+ "F110210101748": {
+  "employed": 190,
+  "employmentRate": 88.79,
+  "faculty": 57,
+  "gradSchool": 10,
+  "gradSchoolRate": 4.67,
+  "graduates": 214,
+  "studentFacultyRatio": 17.86,
+  "students": 1018
+ },
+ "F110210101757": {
+  "employed": 112,
+  "employmentRate": 94.92,
+  "faculty": 69,
+  "gradSchool": 7,
+  "gradSchoolRate": 5.93,
+  "graduates": 118,
+  "studentFacultyRatio": 7.65,
+  "students": 528
+ },
+ "F111110101945": {
+  "employed": 915,
+  "employmentRate": 59.34,
+  "faculty": 446,
+  "gradSchool": 543,
+  "gradSchoolRate": 35.21,
+  "graduates": 1542,
+  "studentFacultyRatio": 19.51,
+  "students": 8703
+ },
+ "F111210101952": {
+  "employed": 373,
+  "employmentRate": 92.1,
+  "faculty": 166,
+  "gradSchool": 24,
+  "gradSchoolRate": 5.93,
+  "graduates": 405,
+  "studentFacultyRatio": 10.57,
+  "students": 1755
+ },
+ "F112110102337": {
+  "employed": 1234,
+  "employmentRate": 52.05,
+  "faculty": 1306,
+  "gradSchool": 860,
+  "gradSchoolRate": 36.27,
+  "graduates": 2371,
+  "studentFacultyRatio": 11.05,
+  "students": 14427
+ },
+ "F112210102353": {
+  "employed": 168,
+  "employmentRate": 95.45,
+  "faculty": 85,
+  "gradSchool": 1,
+  "gradSchoolRate": 0.57,
+  "graduates": 176,
+  "studentFacultyRatio": 8.71,
+  "students": 740
+ },
+ "F113110102700": {
+  "employed": 1095,
+  "employmentRate": 35.32,
+  "faculty": 3977,
+  "gradSchool": 1591,
+  "gradSchoolRate": 51.32,
+  "graduates": 3100,
+  "studentFacultyRatio": 7.66,
+  "students": 30455
+ },
+ "F113110102728": {
+  "employed": 593,
+  "employmentRate": 77.82,
+  "faculty": 246,
+  "gradSchool": 74,
+  "gradSchoolRate": 9.71,
+  "graduates": 762,
+  "studentFacultyRatio": 18.43,
+  "students": 4535
+ },
+ "F113110102737": {
+  "employed": 209,
+  "employmentRate": 46.34,
+  "faculty": 297,
+  "gradSchool": 180,
+  "gradSchoolRate": 39.91,
+  "graduates": 451,
+  "studentFacultyRatio": 11.45,
+  "students": 3402
+ },
+ "F113110102755": {
+  "employed": 255,
+  "employmentRate": 52.8,
+  "faculty": 210,
+  "gradSchool": 183,
+  "gradSchoolRate": 37.89,
+  "graduates": 483,
+  "studentFacultyRatio": 14.15,
+  "students": 2972
+ },
+ "F113110102764": {
+  "employed": 810,
+  "employmentRate": 78.49,
+  "faculty": 267,
+  "gradSchool": 138,
+  "gradSchoolRate": 13.37,
+  "graduates": 1032,
+  "studentFacultyRatio": 20.35,
+  "students": 5433
+ },
+ "F113110102773": {
+  "employed": 140,
+  "employmentRate": 15.56,
+  "faculty": 414,
+  "gradSchool": 727,
+  "gradSchoolRate": 80.78,
+  "graduates": 900,
+  "studentFacultyRatio": 14.85,
+  "students": 6146
+ },
+ "F113110102782": {
+  "employed": 179,
+  "employmentRate": 25.94,
+  "faculty": 298,
+  "gradSchool": 493,
+  "gradSchoolRate": 71.45,
+  "graduates": 690,
+  "studentFacultyRatio": 16.84,
+  "students": 5017
+ },
+ "F113110102791": {
+  "employed": 794,
+  "employmentRate": 80.69,
+  "faculty": 453,
+  "gradSchool": 124,
+  "gradSchoolRate": 12.6,
+  "graduates": 984,
+  "studentFacultyRatio": 14.4,
+  "students": 6523
+ },
+ "F113110102817": {
+  "employed": 143,
+  "employmentRate": 30.17,
+  "faculty": 234,
+  "gradSchool": 241,
+  "gradSchoolRate": 50.84,
+  "graduates": 474,
+  "studentFacultyRatio": 12.09,
+  "students": 2830
+ },
+ "F113110112030": {
+  "employed": 138,
+  "employmentRate": 10.16,
+  "faculty": 1810,
+  "gradSchool": 992,
+  "gradSchoolRate": 73.05,
+  "graduates": 1358,
+  "studentFacultyRatio": 7.81,
+  "students": 14141
+ },
+ "F113210102824": {
+  "employed": 910,
+  "employmentRate": 56.31,
+  "faculty": 657,
+  "gradSchool": 622,
+  "gradSchoolRate": 38.49,
+  "graduates": 1616,
+  "studentFacultyRatio": 14.24,
+  "students": 9355
+ },
+ "F114110104592": {
+  "employed": 895,
+  "employmentRate": 53.98,
+  "faculty": 585,
+  "gradSchool": 670,
+  "gradSchoolRate": 40.41,
+  "graduates": 1658,
+  "studentFacultyRatio": 17.07,
+  "students": 9988
+ },
+ "F114210104616": {
+  "employed": 687,
+  "employmentRate": 71.04,
+  "faculty": 835,
+  "gradSchool": 148,
+  "gradSchoolRate": 15.31,
+  "graduates": 967,
+  "studentFacultyRatio": 6.45,
+  "students": 5388
+ },
+ "F114210104625": {
+  "employed": 222,
+  "employmentRate": 96.1,
+  "faculty": 131,
+  "gradSchool": 8,
+  "gradSchoolRate": 3.46,
+  "graduates": 231,
+  "studentFacultyRatio": 8.4,
+  "students": 1101
+ },
+ "F114210111993": {
+  "employed": 86,
+  "employmentRate": 93.48,
+  "faculty": 42,
+  "gradSchool": 3,
+  "gradSchoolRate": 3.26,
+  "graduates": 92,
+  "studentFacultyRatio": 10.57,
+  "students": 444
+ },
+ "F115110105046": {
+  "employed": 1321,
+  "employmentRate": 59.56,
+  "faculty": 1363,
+  "gradSchool": 636,
+  "gradSchoolRate": 28.67,
+  "graduates": 2218,
+  "studentFacultyRatio": 9.25,
+  "students": 12612
+ },
+ "F115110105055": {
+  "employed": 48,
+  "employmentRate": 10.19,
+  "faculty": 190,
+  "gradSchool": 416,
+  "gradSchoolRate": 88.32,
+  "graduates": 471,
+  "studentFacultyRatio": 11.99,
+  "students": 2278
+ },
+ "F115110105064": {
+  "employed": 131,
+  "employmentRate": 81.88,
+  "faculty": 112,
+  "gradSchool": 24,
+  "gradSchoolRate": 15.0,
+  "graduates": 160,
+  "studentFacultyRatio": 10.04,
+  "students": 1125
+ },
+ "F115210105071": {
+  "employed": 78,
+  "employmentRate": 88.64,
+  "faculty": 54,
+  "gradSchool": 2,
+  "gradSchoolRate": 2.27,
+  "graduates": 88,
+  "studentFacultyRatio": 7.7,
+  "students": 416
+ },
+ "F115210105080": {
+  "employed": 351,
+  "employmentRate": 93.85,
+  "faculty": 94,
+  "gradSchool": 9,
+  "gradSchoolRate": 2.41,
+  "graduates": 374,
+  "studentFacultyRatio": 17.05,
+  "students": 1603
+ },
+ "F115210105099": {
+  "employed": 210,
+  "employmentRate": 84.68,
+  "faculty": 49,
+  "gradSchool": 18,
+  "gradSchoolRate": 7.26,
+  "graduates": 248,
+  "studentFacultyRatio": 22.65,
+  "students": 1110
+ },
+ "F115210111849": {
+  "employed": 60,
+  "employmentRate": 89.55,
+  "faculty": 22,
+  "gradSchool": 6,
+  "gradSchoolRate": 8.96,
+  "graduates": 67,
+  "studentFacultyRatio": 16.5,
+  "students": 363
+ },
+ "F116110105312": {
+  "employed": 1054,
+  "employmentRate": 60.61,
+  "faculty": 892,
+  "gradSchool": 500,
+  "gradSchoolRate": 28.75,
+  "graduates": 1739,
+  "studentFacultyRatio": 10.66,
+  "students": 9511
+ },
+ "F116210105329": {
+  "employed": 260,
+  "employmentRate": 55.2,
+  "faculty": 220,
+  "gradSchool": 184,
+  "gradSchoolRate": 39.07,
+  "graduates": 471,
+  "studentFacultyRatio": 11.76,
+  "students": 2587
+ },
+ "F117110105393": {
+  "employed": 929,
+  "employmentRate": 52.78,
+  "faculty": 993,
+  "gradSchool": 643,
+  "gradSchoolRate": 36.53,
+  "graduates": 1760,
+  "studentFacultyRatio": 11.42,
+  "students": 11337
+ },
+ "F117210105417": {
+  "employed": 193,
+  "employmentRate": 78.46,
+  "faculty": 81,
+  "gradSchool": 42,
+  "gradSchoolRate": 17.07,
+  "graduates": 246,
+  "studentFacultyRatio": 13.54,
+  "students": 1097
+ },
+ "F117210105426": {
+  "employed": 96,
+  "employmentRate": 72.73,
+  "faculty": 65,
+  "gradSchool": 32,
+  "gradSchoolRate": 24.24,
+  "graduates": 132,
+  "studentFacultyRatio": 9.08,
+  "students": 590
+ },
+ "F117210105435": {
+  "employed": 91,
+  "employmentRate": 57.59,
+  "faculty": 58,
+  "gradSchool": 38,
+  "gradSchoolRate": 24.05,
+  "graduates": 158,
+  "studentFacultyRatio": 12.83,
+  "students": 744
+ },
+ "F117210105444": {
+  "employed": 77,
+  "employmentRate": 90.59,
+  "faculty": 60,
+  "gradSchool": 5,
+  "gradSchoolRate": 5.88,
+  "graduates": 85,
+  "studentFacultyRatio": 6.75,
+  "students": 405
+ },
+ "F118110105597": {
+  "employed": 422,
+  "employmentRate": 48.06,
+  "faculty": 627,
+  "gradSchool": 339,
+  "gradSchoolRate": 38.61,
+  "graduates": 878,
+  "studentFacultyRatio": 8.26,
+  "students": 5182
+ },
+ "F118210105602": {
+  "employed": 419,
+  "employmentRate": 90.3,
+  "faculty": 192,
+  "gradSchool": 34,
+  "gradSchoolRate": 7.33,
+  "graduates": 464,
+  "studentFacultyRatio": 11.54,
+  "students": 2215
+ },
+ "F118210105611": {
+  "employed": 47,
+  "employmentRate": 82.46,
+  "faculty": 27,
+  "gradSchool": 2,
+  "gradSchoolRate": 3.51,
+  "graduates": 57,
+  "studentFacultyRatio": 8.81,
+  "students": 238
+ },
+ "F119110105676": {
+  "employed": 402,
+  "employmentRate": 47.74,
+  "faculty": 861,
+  "gradSchool": 292,
+  "gradSchoolRate": 34.68,
+  "graduates": 842,
+  "studentFacultyRatio": 5.65,
+  "students": 4862
+ },
+ "F119210105683": {
+  "employed": 633,
+  "employmentRate": 84.63,
+  "faculty": 115,
+  "gradSchool": 37,
+  "gradSchoolRate": 4.95,
+  "graduates": 748,
+  "studentFacultyRatio": 31.15,
+  "students": 3582
+ },
+ "F119210105692": {
+  "employed": 236,
+  "employmentRate": 91.12,
+  "faculty": 105,
+  "gradSchool": 2,
+  "gradSchoolRate": 0.77,
+  "graduates": 259,
+  "studentFacultyRatio": 11.65,
+  "students": 1223
+ },
+ "F120110105771": {
+  "employed": 881,
+  "employmentRate": 46.49,
+  "faculty": 977,
+  "gradSchool": 834,
+  "gradSchoolRate": 44.01,
+  "graduates": 1895,
+  "studentFacultyRatio": 11.6,
+  "students": 11336
+ },
+ "F120210105788": {
+  "employed": 217,
+  "employmentRate": 74.57,
+  "faculty": 64,
+  "gradSchool": 67,
+  "gradSchoolRate": 23.02,
+  "graduates": 291,
+  "studentFacultyRatio": 21.42,
+  "students": 1371
+ },
+ "F120210105797": {
+  "employed": 227,
+  "employmentRate": 93.03,
+  "faculty": 73,
+  "gradSchool": 3,
+  "gradSchoolRate": 1.23,
+  "graduates": 244,
+  "studentFacultyRatio": 14.82,
+  "students": 1082
+ },
+ "F120210105804": {
+  "employed": 78,
+  "employmentRate": 91.76,
+  "faculty": 61,
+  "gradSchool": 0,
+  "gradSchoolRate": 0.0,
+  "graduates": 85,
+  "studentFacultyRatio": 5.97,
+  "students": 364
+ },
+ "F120210105813": {
+  "employed": 310,
+  "employmentRate": 92.54,
+  "faculty": 75,
+  "gradSchool": 6,
+  "gradSchoolRate": 1.79,
+  "graduates": 335,
+  "studentFacultyRatio": 21.32,
+  "students": 1599
+ },
+ "F121110105976": {
+  "employed": 593,
+  "employmentRate": 46.77,
+  "faculty": 812,
+  "gradSchool": 557,
+  "gradSchoolRate": 43.93,
+  "graduates": 1268,
+  "studentFacultyRatio": 9.26,
+  "students": 7523
+ },
+ "F121210105983": {
+  "employed": 93,
+  "employmentRate": 90.29,
+  "faculty": 71,
+  "gradSchool": 9,
+  "gradSchoolRate": 8.74,
+  "graduates": 103,
+  "studentFacultyRatio": 11.62,
+  "students": 825
+ },
+ "F121210105992": {
+  "employed": 76,
+  "employmentRate": 96.2,
+  "faculty": 58,
+  "gradSchool": 0,
+  "gradSchoolRate": 0.0,
+  "graduates": 79,
+  "studentFacultyRatio": 6.16,
+  "students": 357
+ },
+ "F122110106224": {
+  "employed": 1093,
+  "employmentRate": 57.56,
+  "faculty": 665,
+  "gradSchool": 711,
+  "gradSchoolRate": 37.44,
+  "graduates": 1899,
+  "studentFacultyRatio": 15.45,
+  "students": 10273
+ },
+ "F122110106233": {
+  "employed": 56,
+  "employmentRate": 31.82,
+  "faculty": 413,
+  "gradSchool": 5,
+  "gradSchoolRate": 2.84,
+  "graduates": 176,
+  "studentFacultyRatio": 2.98,
+  "students": 1232
+ },
+ "F122210106240": {
+  "employed": 24,
+  "employmentRate": 92.31,
+  "faculty": 25,
+  "gradSchool": 0,
+  "gradSchoolRate": 0.0,
+  "graduates": 26,
+  "studentFacultyRatio": 4.16,
+  "students": 104
+ },
+ "F122210106259": {
+  "employed": 521,
+  "employmentRate": 81.53,
+  "faculty": 283,
+  "gradSchool": 87,
+  "gradSchoolRate": 13.62,
+  "graduates": 639,
+  "studentFacultyRatio": 11.79,
+  "students": 3337
+ },
+ "F122210106268": {
+  "employed": 304,
+  "employmentRate": 90.75,
+  "faculty": 89,
+  "gradSchool": 12,
+  "gradSchoolRate": 3.58,
+  "graduates": 335,
+  "studentFacultyRatio": 16.65,
+  "students": 1482
+ },
+ "F123110106429": {
+  "employed": 791,
+  "employmentRate": 35.52,
+  "faculty": 2284,
+  "gradSchool": 1226,
+  "gradSchoolRate": 55.05,
+  "graduates": 2227,
+  "studentFacultyRatio": 7.12,
+  "students": 16267
+ },
+ "F123110106438": {
+  "employed": 159,
+  "employmentRate": 17.71,
+  "faculty": 348,
+  "gradSchool": 720,
+  "gradSchoolRate": 80.18,
+  "graduates": 898,
+  "studentFacultyRatio": 16.81,
+  "students": 5849
+ },
+ "F123110106447": {
+  "employed": 654,
+  "employmentRate": 73.15,
+  "faculty": 192,
+  "gradSchool": 51,
+  "gradSchoolRate": 5.7,
+  "graduates": 894,
+  "studentFacultyRatio": 20.89,
+  "students": 4010
+ },
+ "F123110106456": {
+  "employed": 47,
+  "employmentRate": 9.81,
+  "faculty": 192,
+  "gradSchool": 409,
+  "gradSchoolRate": 85.39,
+  "graduates": 479,
+  "studentFacultyRatio": 11.68,
+  "students": 2243
+ },
+ "F123210106463": {
+  "employed": 602,
+  "employmentRate": 70.82,
+  "faculty": 920,
+  "gradSchool": 127,
+  "gradSchoolRate": 14.94,
+  "graduates": 850,
+  "studentFacultyRatio": 6.38,
+  "students": 5872
+ },
+ "F123210106472": {
+  "employed": 60,
+  "employmentRate": 30.93,
+  "faculty": 87,
+  "gradSchool": 62,
+  "gradSchoolRate": 31.96,
+  "graduates": 194,
+  "studentFacultyRatio": 11.52,
+  "students": 1002
+ },
+ "F123210106481": {
+  "employed": 638,
+  "employmentRate": 87.04,
+  "faculty": 215,
+  "gradSchool": 57,
+  "gradSchoolRate": 7.78,
+  "graduates": 733,
+  "studentFacultyRatio": 16.45,
+  "students": 3537
+ },
+ "F124110107141": {
+  "employed": 756,
+  "employmentRate": 56.12,
+  "faculty": 805,
+  "gradSchool": 420,
+  "gradSchoolRate": 31.18,
+  "graduates": 1347,
+  "studentFacultyRatio": 9.23,
+  "students": 7431
+ },
+ "F124210107158": {
+  "employed": 87,
+  "employmentRate": 94.57,
+  "faculty": 50,
+  "gradSchool": 0,
+  "gradSchoolRate": 0.0,
+  "graduates": 92,
+  "studentFacultyRatio": 8.66,
+  "students": 433
+ },
+ "F125110107284": {
+  "employed": 679,
+  "employmentRate": 85.09,
+  "faculty": 211,
+  "gradSchool": 53,
+  "gradSchoolRate": 6.64,
+  "graduates": 798,
+  "studentFacultyRatio": 18.77,
+  "students": 3961
+ },
+ "F125110107293": {
+  "employed": 58,
+  "employmentRate": 34.73,
+  "faculty": 406,
+  "gradSchool": 1,
+  "gradSchoolRate": 0.6,
+  "graduates": 167,
+  "studentFacultyRatio": 2.8,
+  "students": 1138
+ },
+ "F125210107308": {
+  "employed": 431,
+  "employmentRate": 72.44,
+  "faculty": 197,
+  "gradSchool": 139,
+  "gradSchoolRate": 23.36,
+  "graduates": 595,
+  "studentFacultyRatio": 14.72,
+  "students": 2899
+ },
+ "F126110107407": {
+  "employed": 782,
+  "employmentRate": 27.92,
+  "faculty": 3597,
+  "gradSchool": 1762,
+  "gradSchoolRate": 62.91,
+  "graduates": 2801,
+  "studentFacultyRatio": 6.56,
+  "students": 23594
+ },
+ "F126110107416": {
+  "employed": 262,
+  "employmentRate": 84.24,
+  "faculty": 102,
+  "gradSchool": 40,
+  "gradSchoolRate": 12.86,
+  "graduates": 311,
+  "studentFacultyRatio": 15.35,
+  "students": 1566
+ },
+ "F126110107425": {
+  "employed": 82,
+  "employmentRate": 13.49,
+  "faculty": 265,
+  "gradSchool": 506,
+  "gradSchoolRate": 83.22,
+  "graduates": 608,
+  "studentFacultyRatio": 15.62,
+  "students": 4140
+ },
+ "F126210107432": {
+  "employed": 43,
+  "employmentRate": 22.63,
+  "faculty": 98,
+  "gradSchool": 51,
+  "gradSchoolRate": 26.84,
+  "graduates": 190,
+  "studentFacultyRatio": 11.12,
+  "students": 1090
+ },
+ "F126210107441": {
+  "employed": 290,
+  "employmentRate": 62.77,
+  "faculty": 158,
+  "gradSchool": 113,
+  "gradSchoolRate": 24.46,
+  "graduates": 462,
+  "studentFacultyRatio": 14.81,
+  "students": 2340
+ },
+ "F126210107450": {
+  "employed": 80,
+  "employmentRate": 42.55,
+  "faculty": 471,
+  "gradSchool": 1,
+  "gradSchoolRate": 0.53,
+  "graduates": 188,
+  "studentFacultyRatio": 2.97,
+  "students": 1397
+ },
+ "F126210107469": {
+  "employed": 162,
+  "employmentRate": 83.08,
+  "faculty": 50,
+  "gradSchool": 23,
+  "gradSchoolRate": 11.79,
+  "graduates": 195,
+  "studentFacultyRatio": 18.8,
+  "students": 940
+ },
+ "F127110107852": {
+  "employed": 1349,
+  "employmentRate": 40.51,
+  "faculty": 3345,
+  "gradSchool": 1609,
+  "gradSchoolRate": 48.32,
+  "graduates": 3330,
+  "studentFacultyRatio": 7.31,
+  "students": 24441
+ },
+ "F127110107861": {
+  "employed": 731,
+  "employmentRate": 82.13,
+  "faculty": 227,
+  "gradSchool": 102,
+  "gradSchoolRate": 11.46,
+  "graduates": 890,
+  "studentFacultyRatio": 19.3,
+  "students": 4380
+ },
+ "F127210111989": {
+  "employed": 1143,
+  "employmentRate": 48.83,
+  "faculty": 1368,
+  "gradSchool": 1064,
+  "gradSchoolRate": 45.45,
+  "graduates": 2341,
+  "studentFacultyRatio": 11.7,
+  "students": 16002
+ },
+ "F128110108654": {
+  "employed": 1350,
+  "employmentRate": 52.33,
+  "faculty": 1622,
+  "gradSchool": 949,
+  "gradSchoolRate": 36.78,
+  "graduates": 2580,
+  "studentFacultyRatio": 10.41,
+  "students": 16879
+ },
+ "F128110108663": {
+  "employed": 116,
+  "employmentRate": 73.42,
+  "faculty": 132,
+  "gradSchool": 34,
+  "gradSchoolRate": 21.52,
+  "graduates": 158,
+  "studentFacultyRatio": 11.83,
+  "students": 1561
+ },
+ "F128210108670": {
+  "employed": 370,
+  "employmentRate": 86.05,
+  "faculty": 78,
+  "gradSchool": 14,
+  "gradSchoolRate": 3.26,
+  "graduates": 430,
+  "studentFacultyRatio": 28.5,
+  "students": 2223
+ },
+ "F128210108689": {
+  "employed": 89,
+  "employmentRate": 93.68,
+  "faculty": 54,
+  "gradSchool": 5,
+  "gradSchoolRate": 5.26,
+  "graduates": 95,
+  "studentFacultyRatio": 8.48,
+  "students": 458
+ },
+ "F128210108698": {
+  "employed": 802,
+  "employmentRate": 61.31,
+  "faculty": 517,
+  "gradSchool": 432,
+  "gradSchoolRate": 33.03,
+  "graduates": 1308,
+  "studentFacultyRatio": 12.94,
+  "students": 6692
+ },
+ "F128210111906": {
+  "employed": 64,
+  "employmentRate": 83.12,
+  "faculty": 40,
+  "gradSchool": 0,
+  "gradSchoolRate": 0.0,
+  "graduates": 77,
+  "studentFacultyRatio": 8.75,
+  "students": 350
+ },
+ "F129110109206": {
+  "employed": 223,
+  "employmentRate": 83.83,
+  "faculty": 94,
+  "gradSchool": 27,
+  "gradSchoolRate": 10.15,
+  "graduates": 266,
+  "studentFacultyRatio": 13.65,
+  "students": 1283
+ },
+ "F129110109215": {
+  "employed": 282,
+  "employmentRate": 54.86,
+  "faculty": 196,
+  "gradSchool": 214,
+  "gradSchoolRate": 41.63,
+  "graduates": 514,
+  "studentFacultyRatio": 15.08,
+  "students": 2955
+ },
+ "F129210109231": {
+  "employed": 70,
+  "employmentRate": 38.89,
+  "faculty": 390,
+  "gradSchool": 6,
+  "gradSchoolRate": 3.33,
+  "graduates": 180,
+  "studentFacultyRatio": 3.33,
+  "students": 1300
+ },
+ "F129210109240": {
+  "employed": 140,
+  "employmentRate": 92.72,
+  "faculty": 39,
+  "gradSchool": 1,
+  "gradSchoolRate": 0.66,
+  "graduates": 151,
+  "studentFacultyRatio": 19.31,
+  "students": 753
+ },
+ "F130110109356": {
+  "employed": 668,
+  "employmentRate": 74.3,
+  "faculty": 228,
+  "gradSchool": 194,
+  "gradSchoolRate": 21.58,
+  "graduates": 899,
+  "studentFacultyRatio": 19.69,
+  "students": 4489
+ },
+ "F130210109363": {
+  "employed": 66,
+  "employmentRate": 39.29,
+  "faculty": 439,
+  "gradSchool": 4,
+  "gradSchoolRate": 2.38,
+  "graduates": 168,
+  "studentFacultyRatio": 4.51,
+  "students": 1980
+ },
+ "F131110109417": {
+  "employed": 623,
+  "employmentRate": 55.04,
+  "faculty": 716,
+  "gradSchool": 348,
+  "gradSchoolRate": 30.74,
+  "graduates": 1132,
+  "studentFacultyRatio": 8.85,
+  "students": 6334
+ },
+ "F131210109424": {
+  "employed": 251,
+  "employmentRate": 83.95,
+  "faculty": 62,
+  "gradSchool": 18,
+  "gradSchoolRate": 6.02,
+  "graduates": 299,
+  "studentFacultyRatio": 21.69,
+  "students": 1345
+ },
+ "F132110109461": {
+  "employed": 738,
+  "employmentRate": 62.65,
+  "faculty": 719,
+  "gradSchool": 275,
+  "gradSchoolRate": 23.34,
+  "graduates": 1178,
+  "studentFacultyRatio": 8.78,
+  "students": 6316
+ },
+ "F132210109478": {
+  "employed": 416,
+  "employmentRate": 91.03,
+  "faculty": 137,
+  "gradSchool": 12,
+  "gradSchoolRate": 2.63,
+  "graduates": 457,
+  "studentFacultyRatio": 14.98,
+  "students": 2052
+ },
+ "F133110109503": {
+  "employed": 1191,
+  "employmentRate": 52.12,
+  "faculty": 1457,
+  "gradSchool": 818,
+  "gradSchoolRate": 35.8,
+  "graduates": 2285,
+  "studentFacultyRatio": 9.43,
+  "students": 13739
+ },
+ "F133210109510": {
+  "employed": 285,
+  "employmentRate": 78.08,
+  "faculty": 146,
+  "gradSchool": 70,
+  "gradSchoolRate": 19.18,
+  "graduates": 365,
+  "studentFacultyRatio": 12.14,
+  "students": 1773
+ },
+ "F133210109529": {
+  "employed": 174,
+  "employmentRate": 91.58,
+  "faculty": 73,
+  "gradSchool": 4,
+  "gradSchoolRate": 2.11,
+  "graduates": 190,
+  "studentFacultyRatio": 10.97,
+  "students": 801
+ },
+ "F134110109780": {
+  "employed": 1133,
+  "employmentRate": 47.63,
+  "faculty": 1614,
+  "gradSchool": 945,
+  "gradSchoolRate": 39.72,
+  "graduates": 2379,
+  "studentFacultyRatio": 10.14,
+  "students": 16365
+ },
+ "F134210109797": {
+  "employed": 478,
+  "employmentRate": 89.35,
+  "faculty": 208,
+  "gradSchool": 36,
+  "gradSchoolRate": 6.73,
+  "graduates": 535,
+  "studentFacultyRatio": 12.28,
+  "students": 2555
+ },
+ "F134210109804": {
+  "employed": 281,
+  "employmentRate": 83.63,
+  "faculty": 62,
+  "gradSchool": 15,
+  "gradSchoolRate": 4.46,
+  "graduates": 336,
+  "studentFacultyRatio": 22.42,
+  "students": 1390
+ },
+ "F134210109813": {
+  "employed": 247,
+  "employmentRate": 63.33,
+  "faculty": 193,
+  "gradSchool": 92,
+  "gradSchoolRate": 23.59,
+  "graduates": 390,
+  "studentFacultyRatio": 11.02,
+  "students": 2127
+ },
+ "F134210109822": {
+  "employed": 247,
+  "employmentRate": 95.0,
+  "faculty": 57,
+  "gradSchool": 5,
+  "gradSchoolRate": 1.92,
+  "graduates": 260,
+  "studentFacultyRatio": 19.19,
+  "students": 1094
+ },
+ "F134210111926": {
+  "employed": 69,
+  "employmentRate": 84.15,
+  "faculty": 26,
+  "gradSchool": 6,
+  "gradSchoolRate": 7.32,
+  "graduates": 82,
+  "studentFacultyRatio": 15.38,
+  "students": 400
+ },
+ "F135110110054": {
+  "employed": 1095,
+  "employmentRate": 59.93,
+  "faculty": 914,
+  "gradSchool": 538,
+  "gradSchoolRate": 29.45,
+  "graduates": 1827,
+  "studentFacultyRatio": 11.15,
+  "students": 10193
+ },
+ "F135210110061": {
+  "employed": 429,
+  "employmentRate": 94.08,
+  "faculty": 125,
+  "gradSchool": 2,
+  "gradSchoolRate": 0.44,
+  "graduates": 456,
+  "studentFacultyRatio": 17.98,
+  "students": 2248
+ },
+ "F135210110070": {
+  "employed": 291,
+  "employmentRate": 93.57,
+  "faculty": 89,
+  "gradSchool": 5,
+  "gradSchoolRate": 1.61,
+  "graduates": 311,
+  "studentFacultyRatio": 15.98,
+  "students": 1422
+ },
+ "F135210110089": {
+  "employed": 229,
+  "employmentRate": 75.08,
+  "faculty": 119,
+  "gradSchool": 65,
+  "gradSchoolRate": 21.31,
+  "graduates": 305,
+  "studentFacultyRatio": 17.78,
+  "students": 2116
+ },
+ "F135210111961": {
+  "employed": 272,
+  "employmentRate": 91.89,
+  "faculty": 99,
+  "gradSchool": 1,
+  "gradSchoolRate": 0.34,
+  "graduates": 296,
+  "studentFacultyRatio": 19.67,
+  "students": 1947
+ },
+ "F136110110231": {
+  "employed": 561,
+  "employmentRate": 45.32,
+  "faculty": 954,
+  "gradSchool": 501,
+  "gradSchoolRate": 40.47,
+  "graduates": 1238,
+  "studentFacultyRatio": 7.99,
+  "students": 7620
+ },
+ "F136110110240": {
+  "employed": 97,
+  "employmentRate": 88.99,
+  "faculty": 129,
+  "gradSchool": 11,
+  "gradSchoolRate": 10.09,
+  "graduates": 109,
+  "studentFacultyRatio": 7.51,
+  "students": 969
+ },
+ "F137110110310": {
+  "employed": 818,
+  "employmentRate": 65.08,
+  "faculty": 574,
+  "gradSchool": 253,
+  "gradSchoolRate": 20.13,
+  "graduates": 1257,
+  "studentFacultyRatio": 11.53,
+  "students": 6616
+ },
+ "F137210110327": {
+  "employed": 73,
+  "employmentRate": 81.11,
+  "faculty": 54,
+  "gradSchool": 17,
+  "gradSchoolRate": 18.89,
+  "graduates": 90,
+  "studentFacultyRatio": 7.46,
+  "students": 403
+ },
+ "F138110110382": {
+  "employed": 1112,
+  "employmentRate": 62.05,
+  "faculty": 921,
+  "gradSchool": 493,
+  "gradSchoolRate": 27.51,
+  "graduates": 1792,
+  "studentFacultyRatio": 10.41,
+  "students": 9589
+ },
+ "F138210110399": {
+  "employed": 86,
+  "employmentRate": 86.0,
+  "faculty": 56,
+  "gradSchool": 4,
+  "gradSchoolRate": 4.0,
+  "graduates": 100,
+  "studentFacultyRatio": 7.84,
+  "students": 439
+ },
+ "F139110110504": {
+  "employed": 726,
+  "employmentRate": 67.79,
+  "faculty": 636,
+  "gradSchool": 163,
+  "gradSchoolRate": 15.22,
+  "graduates": 1071,
+  "studentFacultyRatio": 8.84,
+  "students": 5623
+ },
+ "F139210110511": {
+  "employed": 336,
+  "employmentRate": 92.56,
+  "faculty": 117,
+  "gradSchool": 5,
+  "gradSchoolRate": 1.38,
+  "graduates": 363,
+  "studentFacultyRatio": 12.91,
+  "students": 1510
+ },
+ "F139210110520": {
+  "employed": 312,
+  "employmentRate": 63.29,
+  "faculty": 165,
+  "gradSchool": 157,
+  "gradSchoolRate": 31.85,
+  "graduates": 493,
+  "studentFacultyRatio": 17.91,
+  "students": 2955
+ },
+ "F140110110574": {
+  "employed": 270,
+  "employmentRate": 29.13,
+  "faculty": 356,
+  "gradSchool": 640,
+  "gradSchoolRate": 69.04,
+  "graduates": 927,
+  "studentFacultyRatio": 16.94,
+  "students": 6032
+ },
+ "F140110110583": {
+  "employed": 556,
+  "employmentRate": 90.85,
+  "faculty": 164,
+  "gradSchool": 22,
+  "gradSchoolRate": 3.59,
+  "graduates": 612,
+  "studentFacultyRatio": 16.4,
+  "students": 2690
+ },
+ "F140110110592": {
+  "employed": 881,
+  "employmentRate": 32.86,
+  "faculty": 2501,
+  "gradSchool": 1483,
+  "gradSchoolRate": 55.32,
+  "graduates": 2681,
+  "studentFacultyRatio": 7.71,
+  "students": 19287
+ },
+ "F140210110607": {
+  "employed": 1129,
+  "employmentRate": 80.59,
+  "faculty": 264,
+  "gradSchool": 171,
+  "gradSchoolRate": 12.21,
+  "graduates": 1401,
+  "studentFacultyRatio": 25.84,
+  "students": 6821
+ },
+ "F140210110616": {
+  "employed": 17,
+  "employmentRate": 15.74,
+  "faculty": 109,
+  "gradSchool": 8,
+  "gradSchoolRate": 7.41,
+  "graduates": 108,
+  "studentFacultyRatio": 7.5,
+  "students": 818
+ },
+ "F140210110625": {
+  "employed": 207,
+  "employmentRate": 84.15,
+  "faculty": 87,
+  "gradSchool": 21,
+  "gradSchoolRate": 8.54,
+  "graduates": 246,
+  "studentFacultyRatio": 12.66,
+  "students": 1101
+ },
+ "F140210110634": {
+  "employed": 221,
+  "employmentRate": 87.35,
+  "faculty": 102,
+  "gradSchool": 15,
+  "gradSchoolRate": 5.93,
+  "graduates": 253,
+  "studentFacultyRatio": 10.93,
+  "students": 1115
+ },
+ "F141110111135": {
+  "employed": 789,
+  "employmentRate": 62.97,
+  "faculty": 656,
+  "gradSchool": 308,
+  "gradSchoolRate": 24.58,
+  "graduates": 1253,
+  "studentFacultyRatio": 10.32,
+  "students": 6771
+ },
+ "F142110111189": {
+  "employed": 957,
+  "employmentRate": 59.07,
+  "faculty": 1185,
+  "gradSchool": 415,
+  "gradSchoolRate": 25.62,
+  "graduates": 1620,
+  "studentFacultyRatio": 7.98,
+  "students": 9452
+ },
+ "F142210111196": {
+  "employed": 614,
+  "employmentRate": 91.64,
+  "faculty": 155,
+  "gradSchool": 21,
+  "gradSchoolRate": 3.13,
+  "graduates": 670,
+  "studentFacultyRatio": 21.28,
+  "students": 3298
+ },
+ "F143110111295": {
+  "employed": 912,
+  "employmentRate": 52.29,
+  "faculty": 786,
+  "gradSchool": 633,
+  "gradSchoolRate": 36.3,
+  "graduates": 1744,
+  "studentFacultyRatio": 13.0,
+  "students": 10220
+ },
+ "F143210111300": {
+  "employed": 402,
+  "employmentRate": 88.35,
+  "faculty": 86,
+  "gradSchool": 21,
+  "gradSchoolRate": 4.62,
+  "graduates": 455,
+  "studentFacultyRatio": 25.7,
+  "students": 2210
+ },
+ "F144110111418": {
+  "employed": 664,
+  "employmentRate": 62.94,
+  "faculty": 616,
+  "gradSchool": 231,
+  "gradSchoolRate": 21.9,
+  "graduates": 1055,
+  "studentFacultyRatio": 9.26,
+  "students": 5704
+ },
+ "F144210111425": {
+  "employed": 65,
+  "employmentRate": 76.47,
+  "faculty": 55,
+  "gradSchool": 12,
+  "gradSchoolRate": 14.12,
+  "graduates": 85,
+  "studentFacultyRatio": 7.47,
+  "students": 411
+ },
+ "F145110111523": {
+  "employed": 575,
+  "employmentRate": 55.5,
+  "faculty": 702,
+  "gradSchool": 299,
+  "gradSchoolRate": 28.86,
+  "graduates": 1036,
+  "studentFacultyRatio": 7.73,
+  "students": 5428
+ },
+ "F145210111530": {
+  "employed": 173,
+  "employmentRate": 91.05,
+  "faculty": 38,
+  "gradSchool": 0,
+  "gradSchoolRate": 0.0,
+  "graduates": 190,
+  "studentFacultyRatio": 23.89,
+  "students": 908
+ },
+ "F145210111549": {
+  "employed": 81,
+  "employmentRate": 82.65,
+  "faculty": 56,
+  "gradSchool": 5,
+  "gradSchoolRate": 5.1,
+  "graduates": 98,
+  "studentFacultyRatio": 8.16,
+  "students": 457
+ },
+ "F146110111620": {
+  "employed": 1101,
+  "employmentRate": 58.72,
+  "faculty": 1077,
+  "gradSchool": 521,
+  "gradSchoolRate": 27.79,
+  "graduates": 1875,
+  "studentFacultyRatio": 9.64,
+  "students": 10377
+ },
+ "F146110111639": {
+  "employed": 156,
+  "employmentRate": 83.42,
+  "faculty": 63,
+  "gradSchool": 19,
+  "gradSchoolRate": 10.16,
+  "graduates": 187,
+  "studentFacultyRatio": 13.75,
+  "students": 866
+ },
+ "F147110111736": {
+  "employed": 885,
+  "employmentRate": 61.76,
+  "faculty": 796,
+  "gradSchool": 243,
+  "gradSchoolRate": 16.96,
+  "graduates": 1433,
+  "studentFacultyRatio": 10.12,
+  "students": 8052
+ },
+ "F147210111743": {
+  "employed": 366,
+  "employmentRate": 78.04,
+  "faculty": 114,
+  "gradSchool": 15,
+  "gradSchoolRate": 3.2,
+  "graduates": 469,
+  "studentFacultyRatio": 22.87,
+  "students": 2607
+ },
+ "F147210111752": {
+  "employed": 35,
+  "employmentRate": 33.33,
+  "faculty": 85,
+  "gradSchool": 24,
+  "gradSchoolRate": 22.86,
+  "graduates": 105,
+  "studentFacultyRatio": 7.35,
+  "students": 625
+ },
+ "F147210111761": {
+  "employed": 64,
+  "employmentRate": 80.0,
+  "faculty": 46,
+  "gradSchool": 0,
+  "gradSchoolRate": 0.0,
+  "graduates": 80,
+  "studentFacultyRatio": 8.13,
+  "students": 374
+ }
+}
