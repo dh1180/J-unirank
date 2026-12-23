@@ -48,7 +48,7 @@ python -m uvicorn app:app --no-access-log --host 127.0.0.1 --port 8000
 | 편차치 순위, 대학군, 공시 지표 | `/admissions/ranking/`, `/universities/groups/`, `/universities/indicators/{indicator}/` |
 | 투표, 선호도, 결과 생성, 공유 결과 | `/vs/`, `/ranking/`, `/result/create/overall/`, `/result/{uuid}/` |
 | 로그인, 회원가입, 마이페이지, 내 투표 기록, 관심 대학 비교 | `/login/`, `/register/`, `/mypage/`, `/mypage/history/`, `/mypage/compare/` |
-| 입시자료 현황, 약관, 개인정보, 관리자 | `/assemblies/`, `/terms/`, `/privacy/`, `/admin/` |
+| 약관, 개인정보, 관리자 | `/terms/`, `/privacy/`, `/admin/` |
 
 모든 경로는 한국어 기본 주소 외에 `/ja/`, `/en/`, `/zh/` 접두사를 지원합니다. 기존 `#tab=` 북마크와 오프라인 HTML에서도 탐색할 수 있습니다. `/rankings/`는 편차치 순위, `/favorites/`는 마이페이지로 연결합니다.
 

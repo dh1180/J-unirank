@@ -560,7 +560,6 @@ function results() {
   if (isUniversity()) return renderUniversity(map.get(s.id), container);
   if (s.tab === "unit") return renderUnitPage(container);
   if (s.tab === "major" && s.view) return renderAdmissions(container);
-  if (s.tab === "assemblies") return renderBoard(container);
   if (s.tab === "foundations") {
     container.innerHTML = operatorList();
     return;

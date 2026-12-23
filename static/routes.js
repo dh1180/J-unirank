@@ -19,7 +19,6 @@ const pagePaths = {
   login: "login/",
   privacy: "privacy/",
   terms: "terms/",
-  assemblies: "assemblies/",
 };
 const preferenceKinds = { national: "国立", public: "公立", private: "私立" };
 const route = () =>

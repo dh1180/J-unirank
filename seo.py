@@ -317,13 +317,6 @@ _PAGES = {
         "University groups",
         "大学群",
     ),
-    "assemblies/": (
-        "assemblies",
-        "대학별 입시자료 공개 현황",
-        "入試資料の公開状況",
-        "Admissions coverage",
-        "招生资料收录情况",
-    ),
     "ranking/": (
         "preference",
         "선호도 순위",
@@ -509,6 +502,7 @@ def _page(request, lang, section):
 
 
 _REDIRECTS = {
+    "assemblies/": ("", 308),
     "rankings/": ("admissions/ranking/", 308),
     "favorites/": ("mypage/", 307),
     "ranking/overall/": ("ranking/", 307),

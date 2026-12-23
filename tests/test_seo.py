@@ -88,7 +88,6 @@ class SearchPagesTest(unittest.TestCase):
             "universities/foundations/": "foundations",
             "universities/groups/": "groups",
             "universities/indicators/units/": "indicators",
-            "assemblies/": "assemblies",
             "ranking/": "preference",
             "ranking/private/": "preference",
             "vs/": "vs",
@@ -137,6 +136,7 @@ class SearchPagesTest(unittest.TestCase):
         for lang in LANGS:
             prefix = "/" if lang == "ko" else f"/{lang}/"
             for old, new in [
+                ("assemblies/", ""),
                 ("rankings/", "admissions/ranking/"),
                 ("favorites/", "mypage/"),
                 ("ranking/overall/", "ranking/"),
@@ -194,7 +194,7 @@ class SearchPagesTest(unittest.TestCase):
         ]
         expected = (
             len(ROUTES)
-            + 8  # Public lists, voting, static policy pages and score entry
+            + 7  # Public lists, voting, static policy pages and score entry
             + 11  # University indicators
             + 2 * len(self.schools)
             + sum(bool(row["cuts"]) for row in self.schools)
@@ -204,6 +204,7 @@ class SearchPagesTest(unittest.TestCase):
         self.assertIn(f"{ORIGIN}/admissions/university/89f1b5f4f8/", locs)
         self.assertIn(f"{ORIGIN}/universities/indicators/capacity/", locs)
         self.assertNotIn(f"{ORIGIN}/mypage/", locs)
+        self.assertFalse(any("/assemblies/" in link for link in locs))
         self.assertTrue(
             all(url.startswith(ORIGIN + "/") and "#" not in url for url in locs)
         )
