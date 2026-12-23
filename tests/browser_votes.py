@@ -101,7 +101,9 @@ def online(page, url):
     get(".acct-home").click()
     get(".acct-overview [data-nav=history]").click()
     expect(get("[data-user-action=result]")).to_have_count(1)
-    expect(get("#acct-load div.acct-record")).to_have_count(5)
+    expect(get("#acct-load div.acct-record")).to_have_count(6)
+    expect(get("#acct-votes .acct-totals b")).to_have_text(["6", "5", "1"])
+    expect(get("#acct-votes .acct-skip")).to_have_text("건너뜀")
     get("[data-user-action=result]").click()
     get(".vs-row").first.wait_for()
     assert page.url == member and school_ids(page) == member_ranks

@@ -58,26 +58,6 @@ const prefKo =
     " ",
   );
 const types = ["国立", "公立", "私立"];
-const route = () =>
-  location.pathname === document.documentElement.dataset.path
-    ? document.documentElement.dataset
-    : {};
-const parse = () => {
-  const params = new URLSearchParams(
-    location.hash.slice(1) || route().query || "",
-  );
-  const school = location.pathname.match(
-    /^\/(?:(ja|zh|en)\/)?universities\/([0-9a-f]{10})\/(admissions\/)?$/,
-  );
-  if (school && !params.has("tab")) {
-    params.set("lang", school[1] || "ko");
-    params.set("tab", "directory");
-    params.set("id", school[2]);
-    if (!params.has("panel"))
-      params.set("panel", school[3] ? "cuts" : "overview");
-  }
-  return params;
-};
 const language = (v) => (["ja", "en", "zh"].includes(v) ? v : "ko");
 let db = [],
   scoreYears = [],
@@ -126,7 +106,10 @@ const kind = (k) =>
     ][kinds.indexOf(k)],
   );
 const tabs = Object.keys(pageLabels);
-const label = (tab) => t(...pageLabels[tab]);
+const label = (tab) =>
+  pageLabels[tab].length === 4
+    ? accountText(...pageLabels[tab])
+    : t(...pageLabels[tab]);
 const clean = (s) =>
   s
     .normalize("NFKC")
@@ -181,6 +164,11 @@ function state() {
     metrics: get("metrics"),
     indicator: get("indicator"),
     result: get("result"),
+    show: get("show"),
+    next: get("next"),
+    record: get("record"),
+    category: get("category"),
+    ids: get("ids"),
     q: get("q"),
     type: get("type"),
     pref: get("pref"),
@@ -206,30 +194,19 @@ function state() {
     selected: get("selected"),
   };
 }
-function url() {
-  const p = new URLSearchParams();
-  for (const [k, v] of Object.entries(s))
-    if (v && !(k === "page" && v === 1)) p.set(k, v);
-  p.set("lang", lang);
-  return "#" + p;
-}
 function update(push = false) {
   const school = isUniversity();
-  const file = location.protocol === "file:";
-  const base = /\/universities\/[^/]+\//.test(location.pathname)
-    ? "/"
-    : location.pathname + location.search;
   history[push ? "pushState" : "replaceState"](
     school ? { fromList: push || !!history.state?.fromList } : {},
     "",
-    school ? universityUrl() : file ? url() : base + url(),
+    school ? universityUrl() : pageHref(s.tab, s),
   );
 }
 function logo() {
-  return `<button class="brand" data-nav="major">
+  return `<a class="brand" href="${pageHref("major")}" data-nav="major">
     <img class="brand-mark" src="mark.svg?v=5" width="34" height="34" alt="">
     <img class="brand-name" src="logotype.svg?v=3" width="100" height="23" alt="J-unirank">
-  </button>`;
+  </a>`;
 }
 function select(k, title, choices) {
   return (
@@ -361,8 +338,26 @@ function filters() {
           ? majorFilters()
           : s.tab === "indicators"
             ? ""
-            : s.tab === "directory"
+            : ["directory", "saved", "foundations"].includes(s.tab)
               ? select("sort", t("대학명순", "大学名順"), [
+                  [
+                    "units",
+                    accountText(
+                      "모집단위 많은 순",
+                      "募集単位数順",
+                      "Most programs",
+                      "招生单位数量",
+                    ),
+                  ],
+                  [
+                    "capacity",
+                    accountText(
+                      "입학 정원순",
+                      "入学定員順",
+                      "Largest intake",
+                      "招生名额",
+                    ),
+                  ],
                   ["avgFirst", t("평균 편차치순", "平均偏差値順")],
                   ["hi", t("최고 편차치순", "最高偏差値順")],
                 ])
@@ -408,9 +403,6 @@ function actions(u, p) {
     "</button></div>"
   );
 }
-function rank(u) {
-  return '<b class="rank r' + u.rank + '">' + (u.rank || "–") + "</b>";
-}
 function base(u, admission) {
   return (
     '<a class="school" href="' +
@@ -433,70 +425,6 @@ function base(u, admission) {
     " · " +
     pref(u.pref) +
     "</em></span></a>"
-  );
-}
-function row(u, items) {
-  const c = u.cuts,
-    good = c.some((x) => x.kind === "admitted_min"),
-    flag = c.some((x) => x.kind === "eligibility" || x.kind === "screening");
-  const endpoint = s.sort === "hi" || s.sort === "lo";
-  const val = endpoint ? num(u[s.sort]) : average(u);
-  const detail = endpoint ? t("평균 ", "平均 ") + average(u) : band(u);
-  const meter =
-    u.avg == null
-      ? ""
-      : '<span class="meter" aria-hidden="true"><i style="left:' +
-        (u.lo - 35) * 2.5 +
-        "%;width:" +
-        Math.max(0, (u.hi - u.lo) * 2.5) +
-        '%"></i><i class="mean-point" style="left:' +
-        (u.avg - 35) * 2.5 +
-        '%"></i></span><small>' +
-        detail +
-        "</small>";
-  return (
-    '<div class="line">' +
-    rank(u) +
-    base(u) +
-    '<span class="meta"><span class="tag t' +
-    types.indexOf(u.type) +
-    '">' +
-    type(u.type) +
-    "</span>" +
-    pref(u.pref) +
-    '</span><button class="scores" data-caption="' +
-    scoreLabel() +
-    '" data-open="' +
-    u.id +
-    '">' +
-    "<strong>" +
-    val +
-    "</strong>" +
-    meter +
-    "</button>" +
-    (c.length
-      ? '<button data-cuts="' +
-        u.id +
-        '" class="view ' +
-        (good ? "good" : "") +
-        '">' +
-        (good
-          ? t("최저점 보기", "最低点")
-          : flag
-            ? t("조건 보기", "基準を見る")
-            : c.some((x) => x.kind === "exam")
-              ? t("본고사 보기", "個別試験")
-              : c.some((x) => x.kind === "prearrival")
-                ? t("전형 보기", "選抜情報")
-                : c.some((x) => x.kind === "usage")
-                  ? t("EJU 과목", "EJU科目")
-                  : t("요강 확인", "入試要項")) +
-        icon("right", 14) +
-        "</button>"
-      : '<span class="nodata">' + t("미확인", "未確認") + "</span>") +
-    actions(u) +
-    (items?.length ? unitHint(u, items) : "") +
-    "</div>"
   );
 }
 const survey = (c) => c.survey === true || c.yearType === "survey";
@@ -528,13 +456,12 @@ function cut(c, personal = null) {
   );
 }
 function cutRow([u, c, assessment]) {
-  const personal = s.tab === "score" && plan.profile ? assessment : null;
+  if (s.tab === "score") return scoreCard(u, c, assessment);
   return (
     '<div class="cutline">' +
     base(u, c) +
     '<div class="cut-body">' +
-    cut(c, personal) +
-    (s.tab === "score" ? scoreActions(u) : "") +
+    cut(c) +
     "</div>" +
     actions(u) +
     "</div>"
@@ -587,7 +514,13 @@ function find(hits) {
   });
   if (["lo", "hi"].includes(s.sort))
     a.sort((a, b) => (b[s.sort] || 0) - (a[s.sort] || 0));
-  if (s.sort === "name" || (s.tab === "directory" && !s.sort))
+  if (s.sort === "units") a.sort((x, y) => y.units.length - x.units.length);
+  if (s.sort === "capacity")
+    a.sort((x, y) => (y.profile?.capacity || 0) - (x.profile?.capacity || 0));
+  if (
+    s.sort === "name" ||
+    (["directory", "saved", "foundations"].includes(s.tab) && !s.sort)
+  )
     a.sort((a, b) => name(a).localeCompare(name(b), lang));
   return a;
 }
@@ -622,87 +555,16 @@ function pagination(n) {
     "</div>"
   );
 }
-function compare() {
-  const query = unitQuery(s.q),
-    chosen = Array.from(comp, (id) => map.get(id));
-  let sel = db
-    .filter(
-      (u) => !comp.has(u.id) && u.units.some((p) => unitMatches(u, p, query)),
-    )
-    .slice(0, 6);
-  let options =
-    comp.size < 3
-      ? "<h3>" +
-        t("비교할 대학 추가", "大学を追加") +
-        '</h3><div class="suggest">' +
-        (sel
-          .map(
-            (u) =>
-              '<button data-comp="' +
-              u.id +
-              '">' +
-              icon("plus", 16) +
-              name(u) +
-              "</button>",
-          )
-          .join("") || t("검색 결과가 없어요.", "該当する大学はありません。")) +
-        "</div>"
-      : "";
-  return (
-    '<div class="comps">' +
-    chosen
-      .map(
-        (u) =>
-          '<div class="comp"><div class="cname">' +
-          base(u) +
-          '<button data-comp="' +
-          u.id +
-          '" aria-label="' +
-          t("비교에서 삭제", "削除") +
-          '">' +
-          icon("close") +
-          "</button></div><p>" +
-          type(u.type) +
-          " · " +
-          pref(u.pref) +
-          "</p><dl><dt>" +
-          t("전국 순위", "全国順位") +
-          "</dt><dd>" +
-          (u.rank ?? "–") +
-          "</dd><dt>" +
-          t("평균 편차치", "平均偏差値") +
-          "</dt><dd>" +
-          average(u) +
-          "</dd><dt>" +
-          t("편차치 범위", "偏差値帯") +
-          "</dt><dd>" +
-          band(u) +
-          '</dd></dl><button class="view" data-open="' +
-          u.id +
-          '" data-unit="">' +
-          t("학과별 편차치", "学科別偏差値") +
-          icon("right", 14) +
-          '</button> <button class="view" data-cuts="' +
-          u.id +
-          '">' +
-          label("eju") +
-          " (" +
-          u.cuts.length +
-          ") " +
-          icon("right", 14) +
-          "</button>" +
-          (u.cuts.length ? cut(u.cuts[0]) : "") +
-          "</div>",
-      )
-      .join("") +
-    "</div>" +
-    options
-  );
-}
 function results() {
   const container = $("#results");
   if (isUniversity()) return renderUniversity(map.get(s.id), container);
+  if (s.tab === "unit") return renderUnitPage(container);
   if (s.tab === "major" && s.view) return renderAdmissions(container);
+  if (s.tab === "assemblies") return renderBoard(container);
+  if (s.tab === "foundations") {
+    container.innerHTML = operatorList();
+    return;
+  }
   if (accountTabs.includes(s.tab)) {
     container.innerHTML = accountPage();
     return;
@@ -716,20 +578,21 @@ function results() {
     container.innerHTML = advisorPage();
     return;
   }
-  if (s.tab === "indicators" || s.tab === "directory") {
+  if (["rank", "groups", "indicators"].includes(s.tab)) {
+    container.innerHTML = rankPage();
+    return;
+  }
+  if (["directory", "saved"].includes(s.tab)) {
     container.innerHTML = browseUniversities();
     return;
   }
-  if (s.tab === "compare") {
+  if (s.tab === "compare" || s.tab === "workspace") {
     $("#results").innerHTML = compare();
     return;
   }
   const major = s.tab === "major",
-    hits = new Map(),
     personal = s.tab === "score",
-    cluster = s.tab === "groups",
-    e = s.tab === "eju" || personal,
-    all = find(hits),
+    all = find(new Map()),
     a =
       personal && plan.profile && s.status
         ? all.filter((x) => x[2].status === s.status)
@@ -751,44 +614,17 @@ function results() {
           "학과별 예상 편차치는 전형별 수치와 다를 수 있어요. BF는 기준선 미산정입니다.",
           "学部学科ランクは方式別ランクと異なる場合があります。BFはボーダー未設定です。",
         )
-      : e
-        ? t(
-            "합격자 최저점은 지난 입시 결과예요. 본고사 정보가 없는 전형은 필터에서 제외되며, 필기 없음에는 면접·구술 전형이 포함될 수 있어요.",
-            "最低点は過年度の結果です。個別試験の絞り込みは確認済みの情報に限定し、筆記なしには面接や口頭試問を含む場合があります。",
-          )
-        : t(
-            "전국 순위는 전체 모집단위의 평균 편차치 기준이에요. 검색하거나 정렬해도 순위는 유지돼요.",
-            "全国順位は募集単位の平均偏差値に基づき、絞り込み・並べ替え後も変わりません。",
-          );
+      : t(
+          "합격자 최저점은 지난 입시 결과예요. 본고사 정보가 없는 전형은 필터에서 제외되며, 필기 없음에는 면접·구술 전형이 포함될 수 있어요.",
+          "最低点は過年度の結果です。個別試験の絞り込みは確認済みの情報に限定し、筆記なしには面接や口頭試問を含む場合があります。",
+        );
   const title = personal
     ? t("출원 기준", "出願基準")
     : major
       ? t("모집단위", "募集単位")
-      : e
-        ? t("유학생 전형", "留学生入試")
-        : t("대학 목록", "大学一覧");
-  const nRanked =
-    e || major
-      ? new Set(a.map(([u]) => u.id)).size
-      : a.filter((u) => u.rank != null).length;
-  const detailCount =
-    e || major
-      ? t(nRanked + "개 대학", nRanked + "校")
-      : t("순위 산정 " + nRanked + "개교", "順位あり " + nRanked + "校");
-  const head =
-    '<div class="line headings"><span>' +
-    t("전국 순위", "全国順位") +
-    "</span><span>" +
-    t("대학명", "大学名") +
-    "</span><span>" +
-    t("설립 · 지역", "設置・地域") +
-    "</span><span>" +
-    scoreLabel() +
-    "</span><span>" +
-    label("eju") +
-    "</span><span>" +
-    t("관심 · 비교", "保存・比較") +
-    "</span></div>";
+      : t("유학생 전형", "留学生入試");
+  const nSchools = new Set(a.map(([u]) => u.id)).size;
+  const detailCount = t(nSchools + "개 대학", nSchools + "校");
   const reset =
     s.band ||
     s.metrics ||
@@ -800,21 +636,17 @@ function results() {
     s.pref ||
     s.exam ||
     s.status ||
-    (!cluster && s.group);
+    s.group;
   $("#results").innerHTML =
-    (cluster ? groupChooser() : "") +
     filters() +
     (s.tab === "eju" ? examFilters() : personal ? scoreSummary(all) : "") +
     (major ? metricControl() : "") +
-    (hits.size && s.tab === "rank" ? unitSummary(hits) : "") +
     '<div class="resultbar"><div><b>' +
     title +
     "</b><strong>" +
     count(n) +
     "</strong>" +
-    ((major || e || !reset) && n
-      ? '<small class="stats">' + detailCount + "</small>"
-      : "") +
+    (n ? '<small class="stats">' + detailCount + "</small>" : "") +
     (reset
       ? '<button class="reset" data-act="reset">' +
         icon("reset", 14) +
@@ -825,32 +657,22 @@ function results() {
     icon("info", 15) +
     t("산정 기준 및 출처", "算出方法・出典") +
     "</button></div>" +
-    (e ? '<p class="note list-note">' + desc + "</p>" : "") +
+    (!major ? '<p class="note list-note">' + desc + "</p>" : "") +
     (n
       ? '<section class="table">' +
-        (major ? unitHead() : e ? "" : head) +
-        subset
-          .map(major ? unitRow : e ? cutRow : (u) => row(u, hits.get(u.id)))
-          .join("") +
+        (major ? unitHead() : "") +
+        subset.map(major ? unitRow : cutRow).join("") +
         "</section>" +
         pagination(n)
       : '<div class="empty">' +
-        (s.tab === "saved" && !fav.size
-          ? t(
-              "하트를 눌러 관심 대학을 저장하세요.",
-              "ハートで大学を保存できます。",
-            )
-          : t(
-              "조건에 맞는 결과가 없어요.",
-              "条件に一致する結果がありません。",
-            )) +
-        (major || e || reset
-          ? '<button data-act="reset">' + t("검색 초기화", "条件をリセット")
-          : '<button data-nav="rank">' + label("rank")) +
+        t("조건에 맞는 결과가 없어요.", "条件に一致する結果がありません。") +
+        '<button data-act="reset">' +
+        t("검색 초기화", "条件をリセット") +
         icon("arrow") +
         "</button></div>") +
-    (e ? "" : '<p class="center note">' + desc + "</p>") +
-    (major || s.tab === "eju" ? exploreSchools() : "");
+    (major ? '<p class="center note">' + desc + "</p>" : "") +
+    (major || s.tab === "eju" ? exploreSchools() : "") +
+    (personal && plan.profile ? scoreUniversities(all) : "");
 }
 const dlg = $("#modal");
 const helps = () =>
@@ -979,6 +801,7 @@ function render() {
 function go(tab, query = "", keep = false, extra = {}) {
   s = {
     tab,
+    view: "",
     q: query,
     type: keep ? s.type : "",
     pref: keep ? s.pref : "",
@@ -1032,7 +855,9 @@ dlg.addEventListener("click", (e) => {
   if (e.target === dlg) close();
 });
 document.addEventListener("click", (ev) => {
-  const el = ev.target.closest("button,a[data-open],a[data-panel]");
+  const el = ev.target.closest(
+    "button,a[data-open],a[data-panel],a[data-record],a[data-nav],a[data-indicator],a[data-shortcut]",
+  );
   if (el?.tagName === "A") {
     if (ev.button || ev.ctrlKey || ev.altKey || ev.metaKey || ev.shiftKey)
       return;
@@ -1040,6 +865,17 @@ document.addEventListener("click", (ev) => {
   }
   if (!el) return;
   const d = el.dataset;
+  if (d.record) return go("unit", "", false, { record: d.record });
+  if (d.open && d.admissionPanel)
+    return openUniversity(d.open, d.admissionPanel);
+  if (d.act === "clear-comp") {
+    comp.clear();
+    s.ids = "";
+    if (!accountUser()) save("comp", []);
+    accountSync();
+    refresh();
+    return;
+  }
   if (shellAction(d, el) || planAction(d)) return;
   if (d.act === "majors") return go("major", s.q, true);
   if (d.subject) {
@@ -1056,14 +892,25 @@ document.addEventListener("click", (ev) => {
     });
   if (d.act === "reload-methods") return results();
   if (d.nav)
-    return go(d.nav, "", false, d.nav === "major" ? { view: "past" } : {});
+    return go(
+      d.nav,
+      "",
+      false,
+      d.nav === "major" ? { view: "past" } : d.next ? { next: d.next } : {},
+    );
   if (d.act === "reset" && isUniversity()) return openUniversity(s.id, s.panel);
   if (d.act === "reset")
     return go(
       s.tab,
       "",
       false,
-      s.tab === "groups" ? { group: s.group } : s.view ? { view: s.view } : {},
+      s.tab === "groups"
+        ? { group: s.group }
+        : s.tab === "indicators"
+          ? { indicator: s.indicator }
+          : s.view
+            ? { view: s.view }
+            : {},
     );
   if (d.act === "go") {
     if (!s.q) {
@@ -1090,6 +937,13 @@ document.addEventListener("click", (ev) => {
       unit: d.unit ?? "",
     });
   }
+  if (d.category != null) {
+    s.category = d.category;
+    s.page = 1;
+    results();
+    update(true);
+    return;
+  }
   if ("kind" in d) {
     s.detailKind = d.kind;
     s.selected = "";
@@ -1103,6 +957,27 @@ document.addEventListener("click", (ev) => {
       detailKind: d.detailKind || "",
     });
   if (d.fav || d.comp) {
+    if (d.comp && s.tab === "workspace") {
+      const ids = workspaceIds();
+      if (ids.has(d.comp)) ids.delete(d.comp);
+      else if (ids.size < 3 && fav.has(d.comp)) ids.add(d.comp);
+      else
+        return toast(
+          t(
+            "대학은 3개까지 비교할 수 있어요.",
+            "比較できる大学は3校までです。",
+          ),
+        );
+      s.ids = Array.from(ids).join(",");
+      update();
+      results();
+      return;
+    }
+    if (d.comp && s.tab === "compare" && s.ids) {
+      // A shared selection only becomes the current user's selection on explicit edit.
+      comp = new Set(comparisonIds());
+      s.ids = "";
+    }
     let id = d.fav || d.comp,
       set = d.fav ? fav : comp;
     if (set.has(id)) {
@@ -1171,7 +1046,7 @@ document.addEventListener("keydown", (e) => {
     $("#results").scrollIntoView({ block: "start" });
 });
 document.addEventListener("change", (e) => {
-  if (e.target.matches(".language")) {
+  if (e.target.matches(".language,.footer-language")) {
     lang = language(e.target.value);
     save("lang", lang);
     update();
@@ -1252,6 +1127,7 @@ async function init() {
         ...terms,
         u.pref,
         u.profile?.address || "",
+        u.profile?.operator || "",
         ...(u.profile?.campuses || []).flatMap((c) => [c.label, c.address]),
         prefKo[prefJa.indexOf(u.pref)],
       ].join("|"),

@@ -7,7 +7,12 @@ from html import escape
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import (
+    HTMLResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    Response,
+)
 
 from ranking import ROOT
 
@@ -17,7 +22,7 @@ LOCALES = {"ko": "ko_KR", "ja": "ja_JP", "en": "en_US", "zh": "zh_CN"}
 ROUTES = {
     "": "major",
     "universities/": "directory",
-    "rankings/": "rank",
+    "admissions/ranking/": "rank",
     "admissions/": "eju",
 }
 router = APIRouter(include_in_schema=False)
@@ -62,7 +67,7 @@ _LABELS = {
         "Universities in Japan",
         "日本大学一览",
     ),
-    "rankings/": (
+    "admissions/ranking/": (
         "일본 대학 편차치 순위",
         "大学偏差値ランキング",
         "Japanese university rankings by hensachi",
@@ -210,7 +215,7 @@ def _profile(school, lang, labels, admissions):
 def _listing(schools, lang, section):
     items = []
     for school in schools.values():
-        if section == "rankings/" and not school["rank"]:
+        if section == "admissions/ranking/" and not school["rank"]:
             continue
         if section == "admissions/" and not school["cuts"]:
             continue
@@ -219,7 +224,7 @@ def _listing(schools, lang, section):
         if section == "admissions/":
             path += section
             caption = str(len(school["cuts"]))
-        prefix = f"{school['rank']}. " if section == "rankings/" else ""
+        prefix = f"{school['rank']}. " if section == "admissions/ranking/" else ""
         items.append(
             f'<li>{prefix}<a href="{_path(lang, path)}">'
             f"{escape(_name(school, lang))}</a> · {caption}</li>"
@@ -258,7 +263,7 @@ def _render(request, lang, section):
     else:
         heading = labels[section]
         summary = labels["home"].format(n=len(schools))
-        if section == "rankings/":
+        if section == "admissions/ranking/":
             summary = labels["method"]
         elif section == "admissions/":
             summary = labels["criteria"]
@@ -294,8 +299,232 @@ def _render(request, lang, section):
     return HTMLResponse(shell, headers={"Cache-Control": "public, max-age=300"})
 
 
+# Public pages and account shells use the same language-aware router. Dynamic
+# details validate both their school and the school-local record before serving.
+_PAGES = {
+    "admissions/compare/": ("score", "내 점수", "成績判定", "My scores", "我的成绩"),
+    "universities/foundations/": (
+        "foundations",
+        "대학 설립 법인",
+        "大学の設置者",
+        "University operators",
+        "大学举办者",
+    ),
+    "universities/groups/": (
+        "groups",
+        "대학군",
+        "大学群",
+        "University groups",
+        "大学群",
+    ),
+    "assemblies/": (
+        "assemblies",
+        "대학별 입시자료 공개 현황",
+        "入試資料の公開状況",
+        "Admissions coverage",
+        "招生资料收录情况",
+    ),
+    "ranking/": (
+        "preference",
+        "선호도 순위",
+        "人気ランキング",
+        "Preference rankings",
+        "人气排名",
+    ),
+    "vs/": ("vs", "대학 투표", "大学投票", "Vote", "大学投票"),
+    "ai/": ("ai", "AI 입결", "AI入試検索", "AI admissions", "AI 招生助手"),
+    "mypage/": ("mypage", "마이페이지", "マイページ", "My page", "个人主页"),
+    "mypage/history/": (
+        "history",
+        "내 투표 기록",
+        "投票履歴",
+        "My voting history",
+        "我的投票记录",
+    ),
+    "mypage/compare/": (
+        "workspace",
+        "관심 대학 비교",
+        "お気に入りの比較",
+        "Compare favorites",
+        "收藏对比",
+    ),
+    "login/": ("login", "로그인", "ログイン", "Login", "登录"),
+    "register/": ("register", "회원가입", "新規登録", "Register", "注册"),
+    "admin/": ("admin", "관리자", "管理者", "Administration", "管理"),
+    "terms/": ("terms", "이용약관", "利用規約", "Terms", "服务条款"),
+    "privacy/": (
+        "privacy",
+        "개인정보처리방침",
+        "プライバシーポリシー",
+        "Privacy",
+        "隐私政策",
+    ),
+    "admissions/university/{school_id}/": (
+        "directory",
+        "입시결과",
+        "入試結果",
+        "Admissions",
+        "录取结果",
+    ),
+    "admissions/unit/{record}/": (
+        "unit",
+        "모집단위 상세",
+        "募集単位詳細",
+        "Admission detail",
+        "招生详情",
+    ),
+    "ranking/{slug}/": (
+        "preference",
+        "선호도 순위",
+        "人気ランキング",
+        "Preference rankings",
+        "人气排名",
+    ),
+    "universities/indicators/{indicator}/": (
+        "indicators",
+        "대학 지표",
+        "大学指標",
+        "University indicators",
+        "大学指标",
+    ),
+    "result/create/overall/": (
+        "result",
+        "투표 결과 만들기",
+        "投票結果作成",
+        "Create result",
+        "生成投票结果",
+    ),
+    "result/{result}/": (
+        "result",
+        "나의 TOP 10",
+        "私のTOP 10",
+        "My TOP 10",
+        "我的前十",
+    ),
+}
+_INDICATORS = {
+    "employment-rate",
+    "average-tuition",
+    "students-per-faculty",
+    "graduate-rate",
+    "capacity",
+    "units",
+    "faculties",
+    "admissions",
+    "exams",
+    "spread",
+    "campuses",
+}
+_PRIVATE = {
+    "login",
+    "admin",
+    "register",
+    "result",
+    "mypage",
+    "workspace",
+    "history",
+    "saved",
+    "ai",
+}
+
+
+def _page(request, lang, section):
+    tab, *titles = _PAGES[section]
+    params = request.path_params
+    heading = titles[tuple(LANGS).index(lang)]
+    query = {"tab": tab, "lang": lang}
+    school = None
+    if tab in {"directory", "unit"}:
+        if tab == "unit":
+            match = re.fullmatch(
+                r"([a-f0-9]{10}|history[0-9]+)-(results|methods|special)-(0|[1-9][0-9]{0,5})",
+                params["record"],
+            )
+            if not match:
+                raise HTTPException(404)
+            key, series, idx = match.groups()
+            entries = request.app.state.entries.get(key)
+            rows = (
+                json.loads(entries).get(series, {}).get("table", [None, []])[1]
+                if entries
+                else []
+            )
+            if int(idx) >= len(rows):
+                raise HTTPException(404)
+            row = rows[int(idx)]
+            heading = " · ".join(str(x) for x in (row[0], row[1], row[2], heading) if x)
+            query.update(record=params["record"])
+        else:
+            key = params["school_id"]
+            query.update(id=key, panel="past")
+        school = request.app.state.schools.get(key)
+        if not school and tab == "unit":
+            school = request.app.state.archive.get(key)
+        if not school:
+            raise HTTPException(404)
+        heading = f"{_name(school, lang)} · {heading}"
+    elif tab == "indicators":
+        if params["indicator"] not in _INDICATORS:
+            raise HTTPException(404)
+        query.update(indicator=params["indicator"])
+    elif tab == "preference" and params:
+        kinds = {"national": "国立", "public": "公立", "private": "私立", "overall": ""}
+        if params["slug"] not in kinds:
+            raise HTTPException(404)
+        query.update(type=kinds[params["slug"]])
+    elif tab == "result":
+        value = params.get("result", "create")
+        if params and not re.fullmatch(
+            r"[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}", value
+        ):
+            raise HTTPException(404)
+        query.update(result=value)
+    tail = section.format_map(params)
+    title = f"{heading} | J-unirank"
+    shell = _SHELL.replace(
+        '<html lang="ko">',
+        f'<html lang="{LANGS[lang]}" data-path="{_path(lang, tail)}" data-query="{escape(urlencode(query))}" data-title="{escape(title)}">',
+        1,
+    )
+    head = _head(lang, tail, title, heading, school)
+    private = tab in _PRIVATE
+    if private:
+        head += '\n<meta name="robots" content="noindex,nofollow">'
+    shell = re.sub(
+        r'<title>.*?</title>\s*<meta name="description"[^>]*>',
+        lambda _: head,
+        shell,
+        count=1,
+    )
+    shell = shell.replace(
+        '<p class="loading">J-unirank …</p>',
+        f'<div class="frame catalog-fallback"><h1>{escape(heading)}</h1><a href="{_path(lang, "")}">J-unirank</a></div>',
+    )
+    return HTMLResponse(
+        shell,
+        headers={
+            "Cache-Control": "private, no-store" if private else "public, max-age=300"
+        },
+    )
+
+
+_REDIRECTS = {
+    "rankings/": ("admissions/ranking/", 308),
+    "favorites/": ("mypage/", 307),
+    "ranking/overall/": ("ranking/", 307),
+}
+
+
 def _entry(lang, section):
     def serve(request: Request):
+        if section in _REDIRECTS:
+            target, status = _REDIRECTS[section]
+            url = _path(lang, target)
+            if request.url.query:
+                url += "?" + request.url.query
+            return RedirectResponse(url, status_code=status)
+        if section in _PAGES:
+            return _page(request, lang, section)
         return _render(request, lang, section)
 
     return serve
@@ -303,7 +532,7 @@ def _entry(lang, section):
 
 # Register exact language prefixes so static files and /api/* are never swallowed.
 for _lang in LANGS:
-    for _section in ROUTES:
+    for _section in [*ROUTES, *_REDIRECTS, *_PAGES]:
         router.add_api_route(
             _path(_lang, _section), _entry(_lang, _section), methods=["GET", "HEAD"]
         )
@@ -326,8 +555,15 @@ def robots():
 @lru_cache(maxsize=1)
 def _sitemap(schools):
     tails = list(ROUTES)
+    tails.extend(
+        path
+        for path, (tab, *_) in _PAGES.items()
+        if "{" not in path and tab not in _PRIVATE
+    )
+    tails.extend(f"universities/indicators/{key}/" for key in sorted(_INDICATORS))
     for key, has_admissions in schools:
         tails.append(f"universities/{key}/")
+        tails.append(f"admissions/university/{key}/")
         if has_admissions:
             tails.append(f"universities/{key}/admissions/")
     # The HTML head carries the reciprocal hreflang links for every URL.

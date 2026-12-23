@@ -78,6 +78,93 @@ class SearchPagesTest(unittest.TestCase):
                 self.assertEqual(state["panel"], "cuts")
                 self.assertIn(str(row["cuts"][0]["year"]), page)
 
+    def test_public_and_personal_routes(self):
+        pages = {
+            "admissions/ranking/": "rank",
+            "admissions/compare/": "score",
+            "admissions/university/89f1b5f4f8/": "directory",
+            "admissions/unit/89f1b5f4f8-results-9/": "unit",
+            "admissions/unit/history2469-results-0/": "unit",
+            "universities/foundations/": "foundations",
+            "universities/groups/": "groups",
+            "universities/indicators/units/": "indicators",
+            "assemblies/": "assemblies",
+            "ranking/": "preference",
+            "ranking/private/": "preference",
+            "vs/": "vs",
+            "result/create/overall/": "result",
+            "result/00000000-0000-0000-0000-000000000000/": "result",
+            "ai/": "ai",
+            "login/": "login",
+            "register/": "register",
+            "mypage/": "mypage",
+            "mypage/history/": "history",
+            "mypage/compare/": "workspace",
+            "terms/": "terms",
+            "privacy/": "privacy",
+            "admin/": "admin",
+        }
+        for lang in LANGS:
+            prefix = "/" if lang == "ko" else f"/{lang}/"
+            for tail, tab in pages.items():
+                with self.subTest(path=prefix + tail):
+                    html, state, _ = self.check_page(prefix + tail, lang, tab)
+                    if tab in {
+                        "history",
+                        "mypage",
+                        "workspace",
+                        "admin",
+                        "result",
+                        "saved",
+                    }:
+                        self.assertIn('content="noindex,nofollow"', html)
+                    if tab == "unit":
+                        self.assertEqual(state["record"], tail.split("/")[-2])
+                    if tab == "directory":
+                        self.assertEqual(state["panel"], "past")
+        for path in (
+            "admissions/unit/89f1b5f4f8-results-99999/",
+            "admissions/unit/history2469-methods-0/",
+            "admissions/university/history2469/",
+            "admissions/unit/invalid/",
+            "universities/indicators/unknown/",
+            "ranking/nonexistent/",
+            "result/invalid/",
+        ):
+            self.assertEqual(self.client.get("/" + path).status_code, 404, path)
+
+    def test_old_bookmarks(self):
+        for lang in LANGS:
+            prefix = "/" if lang == "ko" else f"/{lang}/"
+            for old, new in [
+                ("rankings/", "admissions/ranking/"),
+                ("favorites/", "mypage/"),
+                ("ranking/overall/", "ranking/"),
+            ]:
+                redirect = self.client.get(
+                    prefix + old + "?page=3", follow_redirects=False
+                )
+                self.assertIn(redirect.status_code, (307, 308))
+                self.assertEqual(redirect.headers["location"], prefix + new + "?page=3")
+
+    def test_operators_and_coverage(self):
+        by_id = {u["id"]: u for u in self.schools}
+        self.assertEqual(
+            sum(bool((u.get("profile") or {}).get("operator")) for u in self.schools),
+            749,
+        )
+        self.assertEqual(
+            by_id["89f1b5f4f8"]["profile"]["operator"], "国立大学法人京都大学"
+        )
+        coverage = self.client.get("/api/coverage").json()
+        self.assertEqual(coverage.keys(), by_id.keys())
+        self.assertEqual(
+            coverage["8302c97c77"], {"results": 6, "methods": 6, "special": 11}
+        )
+        archived = self.client.get("/api/universities/history2469/entries").json()
+        self.assertEqual(archived["archive"]["ja"], "愛知工科大学")
+        self.assertNotIn("history2469", coverage)
+
     def test_university_entries(self):
         for key in ("methods", "results", "special"):
             source = self.client.get("/api/" + key).json()
@@ -107,11 +194,16 @@ class SearchPagesTest(unittest.TestCase):
         ]
         expected = (
             len(ROUTES)
-            + len(self.schools)
+            + 8  # Public lists, voting, static policy pages and score entry
+            + 11  # University indicators
+            + 2 * len(self.schools)
             + sum(bool(row["cuts"]) for row in self.schools)
         )
         self.assertEqual(len(locs), expected * len(LANGS))
         self.assertEqual(len(set(locs)), len(locs))
+        self.assertIn(f"{ORIGIN}/admissions/university/89f1b5f4f8/", locs)
+        self.assertIn(f"{ORIGIN}/universities/indicators/capacity/", locs)
+        self.assertNotIn(f"{ORIGIN}/mypage/", locs)
         self.assertTrue(
             all(url.startswith(ORIGIN + "/") and "#" not in url for url in locs)
         )

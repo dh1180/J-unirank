@@ -1,0 +1,535 @@
+/* Grade comparison. Japanese scores use independent qualifications;
+   each bar uses its own scale and published threshold. */
+.comparison-page,
+.grade-match,
+.compare-universities {
+  color: var(--ink);
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#score-form .score-title h2 {
+  font-weight: 750;
+}
+#score-form .score-title button {
+  min-height: 32px;
+  gap: 6px;
+}
+#score-form .score-title button:hover {
+  color: var(--accent);
+}
+#score-form .grade-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(300px, 2fr);
+}
+.grade-shortcuts,
+.grade-extra label {
+  display: grid;
+  gap: 7px;
+  align-content: end;
+  color: #405269;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.grade-shortcuts > div {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.grade-shortcuts button {
+  border: 1px solid #dce3ea;
+  background: #fafbfd;
+  min-height: 45px;
+  font-size: 14px;
+  border-radius: 9px;
+  min-width: 0;
+  padding: 0 2px;
+  font-weight: 600;
+}
+.grade-shortcuts button:is(:hover, [aria-pressed="true"]) {
+  background: var(--soft);
+  color: var(--deep);
+  border-color: #e4b4af;
+}
+#score-form .score-input:focus-within {
+  outline-color: var(--accent);
+}
+#score-form .grade-subjects {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#score-form .grade-subjects:has([data-field="general"][hidden]) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#score-form summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  list-style: none;
+}
+#score-form summary::-webkit-details-marker,
+.grade-match summary::-webkit-details-marker,
+.compare-universities summary::-webkit-details-marker {
+  display: none;
+}
+#score-form summary small {
+  margin-left: 0;
+}
+#score-form summary svg {
+  margin-left: auto;
+}
+#score-form details[open] summary svg,
+.grade-match details[open] summary svg,
+.compare-universities[open] summary svg {
+  transform: rotate(180deg);
+}
+.grade-extra {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(185px, 1fr);
+  gap: 14px;
+}
+.grade-extra :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #dce3ea;
+  border-radius: 9px;
+  padding: 0 12px;
+  height: 45px;
+  background: #fafbfd;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+.grade-conditions {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 20px;
+}
+.grade-conditions b {
+  color: var(--ink);
+}
+.grade-conditions button {
+  white-space: nowrap;
+  color: var(--deep);
+  font-size: 13px;
+  font-weight: 640;
+}
+.score-status [data-status="check"][aria-pressed="true"] {
+  background: var(--accent);
+}
+.table .cutline.grade-match {
+  display: grid;
+  grid-template-columns: minmax(0, 27%) minmax(0, 1fr) auto;
+  grid-template-areas: "school major actions" "school figures actions" "school details actions" "school links actions";
+  align-items: center;
+  gap: 10px 24px;
+  padding: 20px 24px 14px;
+}
+.grade-match .match-school {
+  grid-area: school;
+}
+.grade-match .school,
+.compare-universities .school {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--ink);
+}
+.grade-match .school .mark {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  flex: 0 0 50px;
+}
+.grade-match .school strong {
+  font-size: 17px;
+  font-weight: 730;
+}
+.grade-match .score-actions {
+  grid-area: actions;
+  justify-self: end;
+}
+.grade-match .match-major {
+  grid-area: major;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.grade-match:not([data-tone=""]) .match-major {
+  padding-right: 100px;
+}
+.match-major h4 {
+  margin: 0;
+  line-height: 1.45;
+}
+.match-major a {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 720;
+}
+.match-major a:hover,
+.grade-match .school:hover,
+.compare-universities .school:hover {
+  color: var(--accent);
+}
+.match-major span,
+.match-details summary {
+  font-size: 13px;
+  color: var(--muted);
+}
+.match-position {
+  grid-area: major;
+  max-width: 96px;
+  justify-self: end;
+  line-height: 1.4;
+  padding: 5px 9px;
+  font-size: 13px;
+  font-weight: 660;
+  border-radius: 7px;
+  color: var(--deep);
+  background: var(--soft);
+}
+.match-position.pass {
+  background: #effaf6;
+  color: #087465;
+}
+.match-position.short {
+  background: #fff4f1;
+  color: #ab3036;
+}
+.match-figures {
+  grid-area: figures;
+  background: #f3f6fd;
+  border-radius: 9px;
+  padding: 11px 14px;
+}
+.grade-match[data-tone="pass"] .match-figures {
+  background: #effaf6;
+}
+.grade-match[data-tone="short"] .match-figures {
+  background: #fff4f1;
+}
+.match-figures .feedback {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  align-items: end;
+  gap: 10px 18px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.match-figures .feedback b {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.match-figures .feedback span {
+  font-weight: 560;
+}
+.match-figures p,
+.match-details p {
+  margin: 0;
+}
+.match-figures .position-bar {
+  margin-bottom: 4px;
+}
+.grade-match .match-details {
+  grid-area: details;
+}
+.grade-match .match-details > div {
+  background: #f8f9fc;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  border-radius: 9px;
+}
+.match-details summary,
+.compare-universities summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  list-style: none;
+  min-height: 28px;
+  cursor: pointer;
+}
+.match-details summary strong,
+.compare-universities summary span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--deep);
+  white-space: nowrap;
+}
+.grade-match .score-links {
+  grid-area: links;
+  margin: 0;
+  gap: 6px 14px;
+}
+.compare-universities {
+  background: white;
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  margin-top: 24px;
+  padding: 14px 22px;
+}
+.compare-universities summary {
+  font-size: 15px;
+  font-weight: 650;
+}
+.compare-universities summary b,
+.compare-universities p,
+.compare-universities summary span:last-child {
+  font-size: 13px;
+}
+.compare-universities summary b {
+  margin-left: 6px;
+  color: var(--accent);
+}
+.compare-universities p {
+  margin: 12px 0;
+  color: var(--muted);
+}
+.compare-universities ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.compare-universities li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 24px;
+  border-top: 1px solid var(--stroke);
+  padding: 6px 0;
+}
+.compare-universities .school strong {
+  font-size: 15px;
+}
+.compare-universities .mark {
+  width: 36px;
+  height: 36px;
+}
+.compare-universities li > span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.compare-universities li > strong {
+  font-size: 14px;
+  color: #087465;
+}
+@media (max-width: 920px) {
+  #score-form .grade-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grade-shortcuts {
+    grid-column: 1/-1;
+  }
+  #score-form .grade-subjects:has([data-field="general"][hidden]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .table .cutline.grade-match {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "school actions" "major major" "figures figures" "details details" "links links";
+    gap: 10px;
+    padding: 16px 18px 10px;
+  }
+  .grade-match .match-school .school {
+    padding: 0;
+  }
+  .grade-match .school .mark {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+  .grade-match .school strong {
+    font-size: 15px;
+  }
+}
+@media (max-width: 760px) {
+  #score-form .grade-subjects,
+  #score-form .grade-subjects:has([data-field="general"][hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #score-form .score-grid {
+    gap: 12px;
+  }
+  .grade-shortcuts button {
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .grade-extra {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #score-form summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  #score-form summary small {
+    display: block;
+    grid-column: 1;
+    font-size: 12px;
+  }
+  #score-form summary svg {
+    grid-area: 1/2;
+  }
+  .table .cutline.grade-match {
+    padding: 14px 14px 8px;
+    gap: 9px;
+  }
+  .grade-match .school {
+    gap: 8px;
+  }
+  .match-figures {
+    padding: 10px 12px;
+  }
+  .match-details summary {
+    font-size: 12px;
+  }
+  .compare-universities {
+    padding: 12px;
+  }
+  .compare-universities li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .compare-universities li a.school {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 570px) {
+  .table .cutline.grade-match {
+    grid-template-areas: "school tone" "major major" "figures figures" "details details" "links links";
+  }
+  .grade-match .school .mark {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+  .grade-match .match-position {
+    grid-area: tone;
+  }
+  .grade-match:not([data-tone=""]) .match-major {
+    padding: 0;
+  }
+  .grade-match .score-actions {
+    grid-area: details;
+    align-self: start;
+    z-index: 1;
+  }
+  .match-details summary {
+    width: calc(100% - 120px);
+    min-height: 40px;
+    font-size: 13px;
+  }
+  .match-details summary > span {
+    display: none;
+  }
+  .score-status {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .grade-conditions {
+    font-size: 13px;
+  }
+  .compare-universities summary {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 395px) {
+  .table .cutline.grade-match {
+    padding-inline: 10px;
+  }
+  .grade-shortcuts > div {
+    gap: 3px;
+  }
+  .grade-shortcuts button {
+    font-size: 12px;
+  }
+  .match-figures {
+    padding-inline: 8px;
+  }
+}
+
+/* Reuse the admissions table typography when switching to program scores. */
+.table .majorline.headings {
+  background: #eef3f9;
+  color: #435574;
+  font-weight: 680;
+  font-size: 13px;
+}
+.majorline a.m-name {
+  color: var(--ink);
+}
+.majorline :is(a.m-name, a.m-faculty):hover {
+  color: var(--deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.majorline .m-name strong,
+.majorline .school strong {
+  font-size: 15px;
+  font-weight: 710;
+  line-height: 1.45;
+}
+.majorline .school {
+  gap: 10px;
+}
+.majorline .school .mark {
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+}
+.unit-records {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+}
+.unit-records a {
+  font-weight: 580;
+  color: var(--deep);
+  font-size: 13px;
+  gap: 2px;
+}
+.unit-records a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.table .majorline .m-score button,
+.uni-card .unit-item .m-score b {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 760;
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .unit-records {
+    gap: 4px 8px;
+  }
+  .unit-records a {
+    font-size: 12px;
+  }
+  .majorline .school .mark {
+    width: 29px;
+    height: 29px;
+    flex-basis: 29px;
+    padding: 1px;
+  }
+}

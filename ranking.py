@@ -89,6 +89,14 @@ def prepare(build_spark=False):
             engine = "spark"
             expected = batch["ranks"]
     profiles = read("profiles.json")
+    operators = read("operators.json")
+    public_metrics = read("public_metrics.json")
+    tuition = read("tuition.json")
+    for profile in profiles.values():
+        if profile["code"] in public_metrics:
+            profile["metrics"] = public_metrics[profile["code"]]
+        if profile["code"] in operators:
+            profile["operator"] = operators[profile["code"]]
     logos = read("logos.json")
     admissions = read("admissions.json")
     for file in sorted((DATA / "admissions").glob("*.json")):
@@ -101,6 +109,8 @@ def prepare(build_spark=False):
     }
     for school, row in indexes.items():
         row["profile"] = profiles.get(row["ja"])
+        if row["type"] == "公立" and row["ja"] in tuition:
+            row["tuition"] = tuition[row["ja"]]
         row["groups"] = [
             {k: v for k, v in g.items() if k != "members"} | {"order": i}
             for i, g in enumerate(groups)

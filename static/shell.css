@@ -44,7 +44,7 @@ html:lang(en) body {
 .foot,
 .foot > div,
 .ranking-tabs,
-.quick-links button,
+.quick-links :is(a,button),
 .home-tools,
 .phases,
 .quick-compare summary,
@@ -82,8 +82,8 @@ html:lang(en) body {
   margin: 0;
   height: auto;
 }
-.site-head .primary button,
-#menu-panel button {
+.site-head .primary :is(a,button),
+#menu-panel :is(a,button) {
   height: auto;
   border: 0;
   padding: 10px 13px;
@@ -94,8 +94,8 @@ html:lang(en) body {
   line-height: 20px;
   letter-spacing: -0.025em;
 }
-.site-head .primary button:hover,
-#menu-panel button:hover,
+.site-head .primary :is(a,button):hover,
+#menu-panel :is(a,button):hover,
 #menu-panel .on {
   background: var(--soft);
   color: var(--accent);
@@ -198,7 +198,7 @@ html:lang(en) body {
   padding-bottom: 10px;
   margin-bottom: 10px;
 }
-.quick-links button {
+.quick-links :is(a,button) {
   margin-top: 2px;
   width: 100%;
   justify-content: space-between;
@@ -209,7 +209,7 @@ html:lang(en) body {
   color: #42516a;
   border-radius: 7px;
 }
-.quick-links button:hover {
+.quick-links :is(a,button):hover {
   background: var(--soft);
   color: var(--deep);
 }
@@ -241,7 +241,7 @@ html:lang(en) body {
   .quick-links h2 {
     font-size: 15px;
   }
-  .quick-links button {
+  .quick-links :is(a,button) {
     padding: 10px 6px;
     font-size: 14px;
   }
@@ -595,7 +595,7 @@ html:lang(en) body {
   gap: clamp(12px, 2vw, 24px);
   border-bottom: 1px solid var(--stroke);
 }
-.ranking-tabs button {
+.ranking-tabs :is(a,button) {
   min-height: 44px;
   padding: 8px 0 11px;
   font-weight: 670;
@@ -971,7 +971,7 @@ footer {
   .site-head .primary {
     gap: 2px;
   }
-  .site-head .primary button {
+  .site-head .primary :is(a,button) {
     font-size: 13px;
     padding-inline: 7px;
   }
@@ -990,7 +990,7 @@ footer {
   .site-head .primary {
     align-self: center;
   }
-  .site-head .primary button {
+  .site-head .primary :is(a,button) {
     font-size: 12px;
     padding-inline: 6px;
   }
@@ -1066,7 +1066,7 @@ footer {
     max-height: 70vh;
     overflow: auto;
   }
-  #menu-panel button {
+  #menu-panel :is(a,button) {
     justify-content: flex-start;
     padding: 11px 10px;
     font-size: 14px;
@@ -1088,7 +1088,7 @@ footer {
     border-top: 1px solid var(--stroke);
     box-shadow: 0 -5px 15px #14357508;
   }
-  .mobile-tabs button {
+  .mobile-tabs :is(a,button) {
     display: flex;
     flex-direction: column;
     min-height: 54px;
@@ -1102,7 +1102,7 @@ footer {
     border: 0;
     letter-spacing: -0.02em;
   }
-  .mobile-tabs button.on {
+  .mobile-tabs :is(a,button).on {
     color: var(--accent);
     font-weight: 700;
   }
@@ -1425,7 +1425,7 @@ footer {
     overflow: auto;
     scrollbar-width: none;
   }
-  .ranking-tabs button {
+  .ranking-tabs :is(a,button) {
     font-size: 14px;
     white-space: nowrap;
   }
@@ -1503,7 +1503,7 @@ footer {
   .ranking-tabs {
     gap: 8px;
   }
-  .ranking-tabs button {
+  .ranking-tabs :is(a,button) {
     flex: 1 1 auto;
   }
 }

@@ -19,7 +19,7 @@ function accountUser() {
   return account.user;
 }
 function accountText(ko, ja, en, zh) {
-  return { ko, ja, en, zh }[lang] || ko;
+  return { ko, ja, en, zh }[lang] ?? ko;
 }
 async function accountRequest(path = "", method = "GET", body) {
   const headers = { Accept: "application/json" };
@@ -245,7 +245,9 @@ function accountScoreButton() {
   return `<p>${message}</p>${account.user ? `<button type="button" class="acct-score" data-user-action="scores">${t("계정에 점수 저장", "成績を保存")}</button>` : ""}`;
 }
 function accountLink(tab, title, css = "acct-btn") {
-  return `<button type="button" class="${css}" data-nav="${tab}">${title}</button>`;
+  const next = ["login","register"].includes(tab) && accountDestinations.has(s.next)
+    ? ` data-next="${h(s.next)}"` : "";
+  return `<button type="button" class="${css}" data-nav="${tab}"${next}>${title}</button>`;
 }
 function accountField(label, name, type, extra = "") {
   return `<label class="acct-field"><span>${label}</span><input name="${name}" type="${type}" ${extra}></label>`;
@@ -253,6 +255,43 @@ function accountField(label, name, type, extra = "") {
 function accountAlert() {
   return '<p class="acct-error" role="alert"></p>';
 }
+const accountDestinations = new Map([
+  ["/mypage/", "mypage"],
+  ["/admin/", "admin"],
+  ["/mypage/history/", "history"],
+  ["/mypage/compare/", "workspace"],
+  ["/ai/", "ai"],
+  ["/vs/", "vs"],
+  ["/universities/", "directory"],
+  ["/admissions/compare/", "score"],
+]);
+function accountGate(tab) {
+  const L = accountText;
+  const admin = tab === "admin", history = tab === "history";
+  const denied = admin && account.user;
+  const title = denied
+    ? L("관리자 권한이 필요합니다","管理者権限が必要です","Administrator access required","需要管理员权限")
+    : admin ? L("관리자 로그인","管理者ログイン","Administrator sign-in","管理员登录")
+    : history ? L("내 투표 기록","投票履歴","My voting history","我的投票记录")
+    : L("마이페이지","マイページ","My page","我的主页");
+  const body = denied
+    ? L("이 계정으로는 운영 정보를 조회할 수 없습니다.","このアカウントでは運営情報を閲覧できません。","This account cannot access operating data.","此账户无法访问运营信息。")
+    : admin ? L("관리자 계정으로 로그인해 서비스 상태와 이용 현황을 확인하세요.","管理者アカウントでログインし、利用状況をご確認ください。","Sign in with an administrator account to review usage.","请使用管理员账户登录以查看使用情况。")
+    : history ? L("로그인 후 내 기록을 확인할 수 있습니다.","ログインすると投票履歴を確認できます。","Sign in to see your voting history.","登录后即可查看投票记录。")
+    : L("관심 대학과 학과를 모아두고, 최대 세 대학의 입결을 한눈에 비교해 보세요.","大学・学科を保存して、最大3校の入試結果を比較できます。","Save schools and majors and compare admission results for up to three universities.","收藏大学和专业，并对比最多三所大学的录取结果。");
+  const action = denied
+    ? L("내 마이페이지로 이동","マイページへ","My page","我的主页")
+    : admin ? L("관리자 계정으로 로그인","管理者としてログイン","Sign in as administrator","以管理员身份登录")
+    : history ? L("로그인","ログイン","Sign in","登录")
+    : L("로그인하고 관심 목록 보기","ログインしてお気に入りを見る","Sign in to see favorites","登录查看收藏");
+  return `<section class="acct-gate">
+    ${history ? "" : `<span>${admin ? '<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4v16h16M9 15v-4m5 4V6m5 9v-3"/></svg>' : icon("book",27)}</span><strong>${admin ? "ADMIN CONSOLE" : "MY CAMPUS"}</strong>`}
+    <h1>${title}</h1><p>${body}</p>
+    <div><button class="acct-btn acct-primary" data-nav="${denied ? "mypage" : "login"}" data-next="/${pagePaths[tab]}">${action} ${icon("arrow",16)}</button>
+    ${history ? "" : admin ? accountLink("major",L("홈으로","ホームへ","Home","首页")) : accountLink("directory", L("대학 둘러보기","大学を探す","Browse schools","浏览大学"))}</div>
+  </section>`;
+}
+
 function accountAccess(register) {
   const L = accountText;
   const login = L("로그인", "ログイン", "Sign in", "登录");
@@ -287,30 +326,34 @@ function accountAccess(register) {
     <aside><strong>${intro}</strong><p>${sub}</p></aside>
     <div class="acct-card">
       <h1>${register ? signup : login}</h1>
+      ${register && account.available ? `<p>${L("관심 대학을 저장하고 나의 탐색 기록을 이어가세요.", "大学を保存して、探索を続けましょう。", "Save universities and pick up where you left off.", "收藏大学，继续探索。")}</p>` : ""}
       ${
         !account.available
           ? `<p role="status">${serviceDown}</p>${!window.catalog ? `<button class="acct-btn" data-user-action="retry-login">${L("다시 시도", "再試行", "Retry", "重试")}</button>` : ""}`
           : `
       ${parse().get("error") === "oauth" ? `<p class="acct-error" role="alert">${L("소셜 로그인에 실패했어요.", "ログインに失敗しました。", "Social sign-in failed.", "第三方登录失败。")}</p>` : ""}
-      ${oauth ? `<div class="acct-socials">${oauth}</div><div class="acct-or">${L("또는", "または", "or", "或")}</div>` : ""}
+      ${oauth && !register ? `<div class="acct-socials">${oauth}<div class="acct-or">${L("또는 기존 아이디로 로그인","またはIDでログイン","Or sign in with a username","或使用用户名登录")}</div></div>` : ""}
       <form data-account-form="${register ? "register" : "login"}">
         ${accountField(L("아이디", "ユーザーID", "Username", "用户名"), "username", "text", `autocomplete="username" required maxlength="40" ${register ? `minlength="2" placeholder="${L("한글·일문·영문·숫자·. _ - 2~40자", "2〜40文字", "2–40 characters", "2至40个字符")}"` : ""}`)}
-        ${accountField(password, "password", "password", `autocomplete="${register ? "new" : "current"}-password" required maxlength="256" ${register ? `minlength="8" placeholder="${L("8자 이상", "8文字以上", "At least 8 characters", "至少8个字符")}"` : ""}`)}
+        ${register ? `${accountField(L("이메일 (선택)", "メールアドレス（任意）", "Email (optional)", "邮箱（可选）"), "email", "email", 'autocomplete="email" maxlength="254"')}` : ""}
+        ${accountField(password, "password", "password", `autocomplete="${register ? "new" : "current"}-password" required maxlength="256" ${register ? `minlength="8" aria-describedby="acct-password-help"` : ""}`)}
         ${
           register
-            ? `${accountField(L("비밀번호 확인", "パスワード確認", "Confirm password", "确认密码"), "passwordConfirm", "password", 'autocomplete="new-password" required minlength="8" maxlength="256"')}
-          ${accountField(L("이메일 (선택)", "メールアドレス（任意）", "Email (optional)", "邮箱（可选）"), "email", "email", 'autocomplete="email" maxlength="254"')}
+            ? `<p id="acct-password-help" class="acct-help">${L("아이디와 다른 비밀번호를 8자 이상으로 입력하세요.", "IDと異なる8文字以上のパスワードを入力してください。", "Use at least 8 characters and choose a password different from your username.", "密码至少为8个字符，且不能与用户名相同。")}</p>
+          ${accountField(L("비밀번호 확인", "パスワード確認", "Confirm password", "确认密码"), "passwordConfirm", "password", 'autocomplete="new-password" required minlength="8" maxlength="256"')}
           <label class="acct-consent"><input type="checkbox" required>
             <span>${L("이용약관과 개인정보 처리방침을 읽고 동의합니다.", "利用規約とプライバシーポリシーに同意します。", "I agree to the terms and privacy policy.", "我同意服务条款及隐私政策。")}</span></label>
-          <div class="acct-links"><a target="_blank" rel="noopener" href="#tab=terms&amp;lang=${lang}">${L("이용약관", "利用規約", "Terms", "服务条款")}</a><a target="_blank" rel="noopener" href="#tab=privacy&amp;lang=${lang}">${L("개인정보 처리방침", "プライバシーポリシー", "Privacy", "隐私政策")}</a></div>`
+          <div class="acct-links"><a target="_blank" rel="noopener" href="${h(pageHref("terms"))}">${L("이용약관", "利用規約", "Terms", "服务条款")}</a><a target="_blank" rel="noopener" href="${h(pageHref("privacy"))}">${L("개인정보 처리방침", "プライバシーポリシー", "Privacy", "隐私政策")}</a></div>`
             : ""
         }
-        ${accountAlert()}<button type="submit" class="acct-btn acct-primary">${register ? signup : login}</button>
+        ${accountAlert()}<button type="submit" class="acct-btn acct-primary">${register ? L("가입하고 시작하기","登録して始める","Create account","注册并开始") : login}</button>
       </form>
-      <p class="acct-alt">${register ? L("이미 계정이 있나요?", "登録済みですか？", "Already registered?", "已有账户？") : L("아직 계정이 없나요?", "初めてですか？", "New here?", "没有账户？")}
-        ${accountLink(register ? "login" : "register", register ? login : signup, "acct-link")}</p>`
+      ${register ? "" : `<p class="acct-help">${L("공용 컴퓨터에서는 이용 후 로그아웃해 주세요.", "共用パソコンでは利用後にログアウトしてください。", "Sign out after using a shared computer.", "在公共电脑上使用后请退出登录。")}</p>`}`
       }
-      ${accountLink("directory", L("로그인 없이 대학 둘러보기", "ログインせず大学を探す", "Browse as a guest", "以访客身份浏览") + icon("right", 15), "acct-browse")}
+      <div class="acct-alt">
+        ${account.available ? accountLink(register ? "login" : "register", (register ? L("이미 계정이 있다면 로그인","登録済みの方はログイン","Already registered? Sign in","已有账户？登录") : L("새 계정 만들기","新規登録","Create an account","注册新账户")) + " →", "acct-link") : ""}
+        ${register && account.available ? "" : accountLink("directory", L("로그인 없이 대학 둘러보기", "ログインせず大学を探す", "Browse as a guest", "以访客身份浏览") + " →", "acct-browse")}
+      </div>
     </div></section>`;
 }
 
@@ -320,7 +363,7 @@ function accountEmpty(heading, tab, action, glyph = "heart") {
 }
 function accountPanel(title, content, action = "", id = "", amount = "") {
   return `<section class="acct-panel" ${id ? `id="${id}"` : ""}>
-    <div class="acct-section"><h2>${title} ${amount !== "" ? `<b>${amount}</b>` : ""}</h2>${action}</div>
+    <div class="acct-section">${s.tab === "history" && id === "acct-votes" ? `<h1>${title}</h1>` : `<h2>${title} ${amount !== "" ? `<b>${amount}</b>` : ""}</h2>`}${action}</div>
     ${content}</section>`;
 }
 function accountRemove(key, isMajor) {
@@ -352,6 +395,7 @@ function accountLists() {
     const list = rows.filter(
       ({ u, p }) =>
         u._name.includes(query) ||
+        clean(pref(u.pref) + u.pref).includes(query) ||
         p?._major.includes(query) ||
         p?._faculty.includes(query),
     );
@@ -381,7 +425,7 @@ function accountLists() {
   return (
     accountPanel(
       t("관심 대학", "お気に入り大学"),
-      (fav.size || comp.size ? compare : "") +
+      (fav.size >= 2 || comp.size ? compare : "") +
         (schools.length
           ? schools.map((row) => accountSchoolRow(row)).join("")
           : accountEmpty(
@@ -392,8 +436,8 @@ function accountLists() {
                     "保存した大学はまだありません。",
                   ),
               "directory",
-              directory,
-            )),
+              directory, "book",
+            )) + (account.user && fav.size ? accountLink("workspace", accountText("관심 대학 비교 화면 열기", "お気に入り大学を比較", "Compare saved universities", "对比收藏的大学") + icon("arrow",14), "acct-link acct-more") : ""),
       accountLink("directory", directory + icon("right", 14), "acct-link"),
       "acct-schools",
       schools.length,
@@ -469,7 +513,7 @@ function accountWorkspace() {
     nickname + " 的主页",
   );
   const search = L(
-    "관심 대학·학과 검색",
+    "대학, 학과, 지역 검색",
     "お気に入りから検索",
     "Search saved schools and majors",
     "搜索收藏的大学和专业",
@@ -487,14 +531,14 @@ function accountWorkspace() {
       <div class="acct-overview">
         <button data-user-action="schools">${L("관심 대학", "お気に入り大学", "Saved schools", "收藏大学")}<b>${fav.size}</b></button>
         <button data-user-action="majors">${L("관심 학과", "お気に入り学科", "Saved majors", "收藏专业")}<b>${account.majors.size}</b></button>
-        <button data-nav="history">${L("투표 · 최근 본 대학", "投票・閲覧履歴", "Vote and visit history", "投票与浏览历史")}${icon("right", 17)}</button>
+        <button data-nav="history">${L("내 투표 기록", "投票履歴", "Voting history", "投票记录")}${icon("right", 17)}</button>
         <button data-nav="score">${L("내 점수로 찾기", "成績で探す", "Find by score", "按成绩查找")}${icon("right", 17)}</button>
       </div>
     </section>
     ${account.failed ? `<div class="acct-notice" role="alert">${t("계정에 반영되지 않은 변경이 있어요.", "未保存の変更があります。")} <button data-user-action="retry" class="acct-link">${t("다시 저장", "再度保存")}</button></div>` : ""}
     ${user && extra ? `<div class="acct-notice">${L(`이 브라우저에 비회원으로 저장한 대학·학과가 ${extra}개 있어요.`, `このブラウザにゲストとして保存した大学・学科が${extra}件あります。`, `You have ${extra} guest favorites in this browser.`, `此浏览器有 ${extra} 个访客收藏。`)} <button class="acct-link" data-user-action="merge">${t("내 계정으로 복사", "アカウントにコピー")}</button></div>` : ""}
-    <div class="acct-tools"><label>${icon("search", 19)}
-      <input type="search" id="acct-search" placeholder="${search}" aria-label="${search}" value="${h(account.search)}"></label>
+    <div class="acct-tools" ${!fav.size && !account.majors.size ? "hidden" : ""}><label>${icon("search", 19)}
+      <input type="search" maxlength="100" id="acct-search" placeholder="${search}" aria-label="${search}" value="${h(account.search)}"></label>
       <select id="acct-sort" aria-label="${t("정렬", "並べ替え")}">${[
         ["recent", t("최근 저장순", "保存順")],
         ["name", t("대학명순", "大学名順")],
@@ -511,16 +555,43 @@ function accountWorkspace() {
 }
 
 function accountVoteList(data) {
+  const L = accountText;
   const date = (seconds) => new Date(seconds * 1000).toLocaleString(lang);
   const school = (id) => (map.has(id) ? name(map.get(id)) : "–");
-  const votes = data.recent || [];
+  const { total, skipped, items, page, hasNext } = data.history;
   const results = data.results || [];
+  const pageLink = (offset, text) =>
+    `<button class="acct-btn" data-user-action="history-page" data-offset="${offset}">${text}</button>`;
+  const controls = page || hasNext ? `<div class="acct-history-pages">
+    ${page ? pageLink(page - 1, L("이전","前へ","Previous","上一页")) : ""}
+    <b aria-current="page">${page + 1}</b>
+    ${hasNext ? pageLink(page + 1, L("다음","次へ","Next","下一页")) : ""}
+  </div>` : "";
+  const records = items.map(v => `<div class="acct-record">
+    <span><strong>${school(v.a)} vs ${school(v.b)}</strong>
+    <small>VS · ${date(v.created_at)}</small></span>
+    ${v.selected === null
+      ? `<span class="acct-skip">${L("건너뜀","スキップ","Skipped","已跳过")}</span>`
+      : `<span class="acct-pick">${school(v.selected)} ${L("선택","選択","chosen","已选择")}</span>`}
+  </div>`).join("");
+  const empty = page ? pageLink(0, L("첫 페이지로 돌아가기","最初のページへ","Back to first page","返回首页"))
+    : accountEmpty(L("로그인한 상태에서 투표하면 이곳에 기록이 남아요.", "ログインして投票すると履歴が残ります。", "Votes cast while signed in appear here.", "登录后的投票记录将显示在此处。"), "", "", "compare");
   return (
     accountPanel(
+      L("내 투표 기록","投票履歴","My voting history","我的投票记录"),
+      `<div class="acct-totals">
+        <span>${L("전체","合計","Total","全部")} <b>${count(total)}</b></span>
+        <span>${L("선택","選択","Choices","选择")} <b>${count(total - skipped)}</b></span>
+        <span>${L("건너뛰기","スキップ","Skips","跳过")} <b>${count(skipped)}</b></span>
+      </div>` + (records || empty) + controls
+        + accountLink("vs", L("대학 투표하러 가기","大学投票へ","Vote on universities","去投票") + " →", "acct-link acct-more"),
+      accountLink("mypage", L("마이페이지","マイページ","My page","我的主页") + " →", "acct-link"),
+      "acct-votes",
+    ) + (results.length ?
+    accountPanel(
       t("내 투표 결과", "投票結果"),
-      results.length
-        ? results
-            .map(
+      results
+        .map(
               (item) =>
                 `<button class="acct-record" data-user-action="result" data-snapshot="${h(item.id)}">
       <span><strong>${count(item.voteCount)}${t("회 투표", "回投票")}</strong> · ${date(item.created_at)}
@@ -530,34 +601,9 @@ function accountVoteList(data) {
           .join(" · ")}</small></span>
       ${icon("right")}</button>`,
             )
-            .join("")
-        : accountEmpty(
-            t("저장된 투표 결과가 없어요.", "保存された投票結果はありません。"),
-            "vs",
-            t("대학 투표하기", "投票する"),
-            "compare",
-          ),
+        .join(""),
       accountLink("vs", t("투표하기", "投票する"), "acct-link"),
-    ) +
-    accountPanel(
-      t("최근 투표", "最近の投票"),
-      votes.length
-        ? votes
-            .map(
-              (v) =>
-                `<div class="acct-record"><span><strong>${school(v.winner)}</strong> <span>vs</span> ${school(v.loser)}</span>
-      <small>${date(v.created_at)}</small></div>`,
-            )
-            .join("")
-        : accountEmpty(
-            t("최근 투표한 기록이 없어요.", "最近の投票はありません。"),
-            "",
-            "",
-            "compare",
-          ),
-      "",
-      votes.length,
-    )
+    )  : "")
   );
 }
 function accountAdmin(data) {
@@ -593,7 +639,8 @@ function accountAdmin(data) {
 }
 function accountRecords(admin) {
   const user = account.user;
-  const recent = admin
+  if (admin ? !user?.admin : !user && !account.visits.length) return accountGate(s.tab);
+  const recent = admin || (user && !account.visits.length)
     ? ""
     : accountPanel(
         t("최근 본 대학", "最近見た大学"),
@@ -620,12 +667,7 @@ function accountRecords(admin) {
       try {
         const data = admin
           ? await accountRequest("/admin")
-          : await fetch("/api/vs/results", { cache: "no-store" }).then(
-              (res) => {
-                if (!res.ok) throw Error(res.status);
-                return res.json();
-              },
-            );
+          : await voteHistory(parse().get("page"));
         if (node.isConnected && account.user === user)
           node.innerHTML = admin ? accountAdmin(data) : accountVoteList(data);
       } catch {
@@ -633,8 +675,8 @@ function accountRecords(admin) {
           node.innerHTML = `<p class="acct-notice">${t("기록을 불러오지 못했어요.", "記録を読み込めませんでした。")} <button class="acct-link" data-user-action="reload">${t("다시 시도", "再試行")}</button></p>`;
       }
     });
-  return `<div class="acct-space"><div class="acct-section"><h1>${admin ? t("관리자 대시보드", "管理ダッシュボード") : t("내 활동 기록", "マイ履歴")}</h1>
-    ${accountLink("mypage", t("마이페이지", "マイページ"))}</div>
+  return `<div class="acct-space">${admin ? `<div class="acct-section"><div><strong class="acct-label">ADMIN CONSOLE</strong><h1>${t("관리자 대시보드", "管理ダッシュボード")}</h1></div>
+    ${accountLink("mypage", t("마이페이지", "マイページ"))}</div>` : ""}
     ${
       permitted
         ? `<div id="acct-load" aria-live="polite">${t("불러오는 중…", "読み込み中…")}</div>`
@@ -694,6 +736,15 @@ function accountPolicy(privacy) {
           ),
         ],
         [
+          accountText("회원 투표 기록","会員の投票履歴","Member voting history","会员投票记录"),
+          accountText(
+            "로그인 중 투표에 참여하면 두 대학, 선택한 대학 또는 건너뛰기 여부, 참여 시각을 계정에 저장합니다. 마이페이지에서 본인만 볼 수 있고 탈퇴 시 삭제됩니다. 건너뛰기는 순위와 개인 결과에 반영되지 않습니다.",
+            "ログイン中の対戦校、選択した大学またはスキップ、日時をアカウントに保存します。履歴は本人のみが閲覧でき、退会時に削除されます。スキップは順位や個人結果に反映されません。",
+            "When you vote while signed in, we save the pair, your choice or skip, and the time. Only you can view this history in My page. Deleting your account removes it. Skips do not affect rankings or personal results.",
+            "登录投票时，我们会保存两所大学、所选大学或跳过记录及时间。仅本人可在个人主页查看，注销账户后即删除。跳过不影响排名或个人结果。",
+          ),
+        ],
+        [
           t("수정과 삭제", "変更と削除"),
           t(
             "마이페이지에서 닉네임과 저장한 정보를 관리하거나 탈퇴할 수 있습니다. 탈퇴 시 계정과 연결된 정보는 삭제되며 개인을 식별할 수 없는 투표 집계는 유지됩니다. 브라우저에 저장한 비회원 데이터는 해당 브라우저에서 별도로 지워 주세요.",
@@ -731,8 +782,11 @@ function accountPolicy(privacy) {
           ),
         ],
       ];
-  return `<article class="acct-panel acct-policy"><h1>${title}</h1>
-    ${sections.map(([heading, text]) => `<h2>${heading}</h2><p>${text}</p>`).join("")}
+  const L = accountText;
+  return `<article class="acct-panel acct-policy"><header><strong class="acct-label">${privacy ? "PRIVACY POLICY" : "TERMS OF SERVICE"}</strong>
+    <h1>${privacy ? title : L("서비스 이용약관","利用規約","Terms of Service","服务条款")}</h1>
+    <p>${privacy ? L("J-unirank가 회원 정보와 관심 목록, 성적 및 투표 기록을 수집하고 관리하는 방법을 안내합니다.", "J-unirank の会員情報、お気に入り、成績、投票履歴の取り扱いについて説明します。","How J-unirank handles account information, saved items, scores and voting history.","介绍 J-unirank 对会员信息、收藏、成绩和投票记录的管理方式。") : L("일본 대학 입시결과 조회, 성적 비교, 대학 순위, AI 입결 검색 및 대학 VS 투표에 적용되는 이용 조건입니다.", "日本の大学の入試結果、成績比較、大学ランキング、AI検索、大学投票の利用条件です。", "These terms cover admissions searches, score comparisons, rankings, AI search and university voting.", "本条款适用于日本大学入学结果查询、成绩对比、大学排名、AI 查询及大学投票。")}</p></header>
+    ${sections.map(([heading, text], i) => `<section><h2>${privacy ? (i+1) + ". " : L("제"+(i+1)+"조 ", "第"+(i+1)+"条 ", (i+1)+". ", "第"+(i+1)+"条 ")}${heading}</h2><p>${text}</p></section>`).join("")}
     ${accountLink(privacy ? "terms" : "privacy", (privacy ? t("이용약관", "利用規約") : t("개인정보 처리방침", "プライバシーポリシー")) + icon("right", 14), "acct-link")}</article>`;
 }
 function accountPage() {
@@ -747,6 +801,7 @@ function accountPage() {
     case "register":
       if (!account.user) return accountAccess(s.tab === "register");
   }
+  if (!account.user && !fav.size && !account.majors.size && !comp.size && !account.visits.length) return accountGate("mypage");
   return accountWorkspace();
 }
 
@@ -797,7 +852,7 @@ document.addEventListener("submit", async (ev) => {
     if (!["delete", "login", "register"].includes(action)) return;
     if (action === "delete") data.confirm = data.confirm === "on";
     setAccount(await accountRequest("/" + action, "POST", data));
-    go(action === "delete" ? "major" : "mypage");
+    go(action === "delete" ? "major" : accountDestinations.get(s.next) || "mypage");
     save("sessionChanged", Date.now());
     if (action === "delete")
       toast(t("탈퇴가 완료됐어요.", "退会が完了しました。"));
@@ -869,6 +924,9 @@ document.addEventListener("click", async (ev) => {
   button.disabled = true;
   try {
     switch (action) {
+      case "history-page":
+        go("history", "", false, {page: button.dataset.offset === "0" ? "" : button.dataset.offset});
+        break;
       case "schools":
       case "majors":
         $("#acct-" + action).scrollIntoView({ block: "start" });

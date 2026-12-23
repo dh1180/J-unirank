@@ -163,3 +163,99 @@ class VoteTests(unittest.TestCase):
                 db.execute("SELECT sum(wins) FROM vote_ratings").fetchone()[0], 6
             )
         self.assertEqual(self.client.get(link).status_code, 404)
+
+    def test_member_skip_history_is_private_paginated_and_unrated(self):
+        password = "example-password"
+
+        def register(client, name):
+            result = client.post(
+                "/api/account/register",
+                json={
+                    "username": name,
+                    "password": password,
+                    "passwordConfirm": password,
+                },
+            )
+            self.assertEqual(result.status_code, 200)
+
+        register(self.client, "skip-history")
+        path = "/api/vs/results"
+        other = self.new_client()
+        register(other, "other-history")
+        original = self.client.get("/api/vs/ranking").json()
+        for _ in range(votes.HISTORY_SIZE):
+            body = dict(self.draw(), selected=None)
+            self.assertEqual(
+                self.client.post("/api/vs/vote", json=body).json(), {"voteCount": 0}
+            )
+        self.assertEqual(self.client.post("/api/vs/vote", json=body).status_code, 409)
+        self.assertEqual(self.client.post("/api/vs/result").status_code, 409)
+        self.assertEqual(self.client.get("/api/vs/ranking").json(), original)
+        self.assertEqual(self.client.get(path).json()["recent"], [])
+        self.assertEqual(other.get(path).json()["history"]["total"], 0)
+        self.assertEqual(
+            self.client.get(path, headers={"X-J-User": "0"}).status_code, 409
+        )
+        self.assertEqual(self.client.get(path + "?page=-1").status_code, 422)
+
+        pair = self.client.get("/api/vs/next").json()
+        winner = pair["pair"][1]
+        result = self.client.post(
+            "/api/vs/vote", json={"challenge": pair["challenge"], "selected": winner}
+        )
+        self.assertEqual(result.json()["voteCount"], 1)
+        votes.initialize(self.schools)
+        first = self.client.get(path)
+        self.assertIn("private", first.headers["Cache-Control"])
+        page = first.json()["history"]
+        self.assertEqual(page["total"], votes.HISTORY_SIZE + 1)
+        self.assertEqual(page["skipped"], votes.HISTORY_SIZE)
+        self.assertTrue(page["hasNext"])
+        self.assertEqual(len(page["items"]), votes.HISTORY_SIZE)
+        entry = page["items"][0]
+        self.assertEqual([entry["a"], entry["b"]], pair["pair"])
+        self.assertEqual(entry["selected"], winner)
+        self.assertEqual(set(entry), {"a", "b", "selected", "created_at"})
+        final = self.client.get(path + "?page=1").json()["history"]
+        self.assertEqual(len(final["items"]), 1)
+        self.assertIsNone(final["items"][0]["selected"])
+        self.assertFalse(final["hasNext"])
+
+        deletion = self.client.post(
+            "/api/account/delete",
+            json={"confirm": True, "password": password},
+            headers={
+                "X-J-User": str(self.client.get("/api/account").json()["user"]["id"])
+            },
+        )
+        self.assertEqual(deletion.status_code, 200)
+        with accounts.database() as db:
+            self.assertEqual(
+                db.execute("SELECT COUNT(*) FROM vote_history").fetchone()[0], 0
+            )
+
+    def test_history_import_preserves_legacy_member_choices_only(self):
+        self.client.post("/api/vs/vote", json=self.draw())
+        password = "example-password"
+        self.client.post(
+            "/api/account/register",
+            json={
+                "username": "legacy-voter",
+                "password": password,
+                "passwordConfirm": password,
+            },
+        )
+        body = self.draw()
+        self.client.post("/api/vs/vote", json=body)
+        with accounts.database() as db:
+            db.execute("DROP TABLE vote_history")
+        for _ in range(2):
+            votes.initialize(self.schools)
+        data = self.client.get("/api/vs/results").json()["history"]
+        self.assertEqual(data["total"], 1)
+        self.assertEqual(len(data["items"]), 1)
+        self.assertEqual(data["items"][0]["selected"], body["selected"])
+        with accounts.database() as db:
+            self.assertEqual(
+                db.execute("SELECT COUNT(*) FROM vote_history").fetchone()[0], 1
+            )

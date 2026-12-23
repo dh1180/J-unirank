@@ -101,6 +101,7 @@ async def lifespan(app):
         past_ids = set()
         # Keep the encoded subsets, not a second in-memory catalog of parsed rows.
         entries = {school_id: {} for school_id in app.state.schools}
+        app.state.archive = {}
         for source, metric in (
             ("methods", "methods"),
             ("results", "generalResults"),
@@ -109,6 +110,7 @@ async def lifespan(app):
             dataset = json.loads((ROOT / "data" / f"{source}.json").read_bytes())
             records = dataset["schools"]
             archived = dataset.get("archive", {})
+            app.state.archive.update(archived)
             if not records.keys() <= app.state.schools.keys() | archived.keys():
                 raise ValueError(f"Unknown university in {source}")
             app.state.info[metric] = sum(len(table[1]) for table in records.values())
@@ -116,8 +118,9 @@ async def lifespan(app):
             if source != "methods":
                 past_ids.update(records)
             for school_id, table in records.items():
-                if school_id not in entries:
-                    continue  # A former institution with no current catalog page.
+                entries.setdefault(school_id, {})
+                if school_id in archived:
+                    entries[school_id]["archive"] = archived[school_id]
                 labels = dataset.get("faculties", {})
                 entries[school_id][source] = {
                     "table": table,
@@ -131,6 +134,13 @@ async def lifespan(app):
         )
         app.state.info["pastResultsSchools"] = len(past_ids)
         app.state.entries = {key: encode(value) for key, value in entries.items()}
+        app.state.coverage = encode(
+            {
+                school_id: {key: len(data["table"][1]) for key, data in value.items()}
+                for school_id, value in entries.items()
+                if school_id in app.state.schools
+            }
+        )
         del entries
         yield
     finally:
@@ -215,6 +225,15 @@ def university_entries(school: str):
         raise HTTPException(404, "Unknown university")
     return Response(
         app.state.entries[school],
+        media_type="application/json",
+        headers={"Cache-Control": "public,max-age=300"},
+    )
+
+
+@app.get("/api/coverage")
+def coverage():
+    return Response(
+        app.state.coverage,
         media_type="application/json",
         headers={"Cache-Control": "public,max-age=300"},
     )

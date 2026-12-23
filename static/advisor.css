@@ -1,0 +1,71 @@
+/* Japanese admissions sources, sign-in and the local search fallback. */
+.advisor { margin: 30px auto; color: #182943; letter-spacing: -.02em; }
+.advisor-feed { isolation: isolate; }
+.advisor .advice-head > button { padding: 6px 0; }
+.advisor .question-grid > button { min-width: 0; }
+.advisor .question-grid button:hover { color: inherit; }
+.advisor-examples summary, .advice-local { color: var(--muted); font-size: 14px; cursor: pointer; padding-block: 6px; }
+.advisor-examples summary:hover, .advice-local:hover { color: var(--accent); }
+.advisor-examples .question-grid { margin-top: 10px; }
+.advisor-entry { padding: 16px 0 22px; }
+.advisor-login, .advisor-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.advisor-login {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 620;
+  text-align: left;
+  background: white;
+  box-shadow: 0 4px 18px #31273a0a;
+  border-radius: 17px;
+  border: 1px solid #d7dbe3;
+  padding: 8px 9px 8px 18px;
+}
+.advisor-login:hover { border-color: var(--accent); }
+.advisor-login span {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: white;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+.advisor-login:hover span { background: var(--deep); }
+.advisor-note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+.advisor-note small { font-size: inherit; }
+.advisor-note button { font-weight: 650; color: var(--accent); }
+.advisor-note :last-child { white-space: nowrap; }
+#ask .advisor-note small { margin-top: 0; }
+.advisor .turn > h4 { font-size: 19px; margin: 0 0 8px; }
+.advisor .turn > p { margin-bottom: 12px; }
+.advice-source > a { font-weight: 650; font-size: 14px; }
+.advice-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,115px), 1fr));
+  gap: 9px;
+  margin-block: 14px;
+}
+.advice-stats span {
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.advice-stats b { display: block; color: var(--accent); font-size: 18px; margin-top: 4px; }
+@media (max-width: 760px) {
+  .advisor { margin-top: 21px; }
+  #ask { bottom: calc(68px + env(safe-area-inset-bottom)); padding-block: 10px 15px; }
+  #ask:has(#ai-question:focus) { bottom: 0; }
+  body:has(.advisor) .back-to-top { bottom: calc(204px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 650px) {
+  .advisor-login, .advisor .advice-source button:first-child { font-size: 14px; }
+  .advisor-login { padding-left: 14px; }
+  .advisor-note, .advisor-note button { font-size: 12px; }
+  .advisor .turn > h3 { font-size: 15px; padding: 12px 15px; }
+}
+@media (max-height: 490px) {
+  #ask { position: static; }
+}

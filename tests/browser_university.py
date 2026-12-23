@@ -56,7 +56,7 @@ def check_pages(page, base):
     # List selection and browser back should preserve the original search.
     page.goto(base + "universities/")
     get("#query").fill("도쿄대")
-    profile = get(".directory-card a[data-open='8302c97c77']")
+    profile = get(".directory-card a.profile[data-open='8302c97c77']")
     expect(profile).to_have_attribute("href", "/" + TOKYO)
     original = page.url
     profile.click()

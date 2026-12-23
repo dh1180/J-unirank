@@ -9,7 +9,7 @@ import uuid
 from hashlib import sha256
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from accounts import (
@@ -24,6 +24,7 @@ from accounts import (
 router = APIRouter(prefix="/api/vs")
 GUEST_COOKIE = "junirank_vote"
 GUEST_TTL = 30 * 86400
+HISTORY_SIZE = 20
 KINDS = {"national": "国立", "public": "公立", "private": "私立", "all": ""}
 SCALE = 173.7178
 TAU = 0.5
@@ -104,6 +105,16 @@ def initialize(rows):
                 seq INTEGER NOT NULL, winner TEXT NOT NULL, loser TEXT NOT NULL,
                 created_at INTEGER NOT NULL, PRIMARY KEY (owner, seq)
             );
+            CREATE TABLE IF NOT EXISTS vote_history (
+                id INTEGER PRIMARY KEY,
+                owner TEXT NOT NULL REFERENCES vote_profiles(owner) ON DELETE CASCADE,
+                a TEXT NOT NULL, b TEXT NOT NULL, selected TEXT, choice_seq INTEGER,
+                created_at INTEGER NOT NULL,
+                UNIQUE(owner, choice_seq)
+            );
+            CREATE INDEX IF NOT EXISTS vote_history_owner ON vote_history(owner, id);
+            CREATE INDEX IF NOT EXISTS vote_history_skips ON vote_history(owner)
+                WHERE selected IS NULL;
             CREATE TABLE IF NOT EXISTS vote_results (
                 id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES vote_profiles(owner)
                     ON DELETE CASCADE, count INTEGER NOT NULL, created_at INTEGER NOT NULL,
@@ -111,6 +122,15 @@ def initialize(rows):
             );
             CREATE INDEX IF NOT EXISTS result_expiry ON vote_results(expires);
         """)
+        # Import only the member choices retained by older installations.
+        # Null sequence numbers keep skips independent of the rating counter.
+        db.execute(
+            """INSERT INTO vote_history(owner,a,b,selected,choice_seq,created_at)
+               SELECT r.owner,r.winner,r.loser,r.winner,r.seq,r.created_at
+               FROM vote_recent r JOIN vote_profiles p ON p.owner=r.owner
+               WHERE p.user_id IS NOT NULL ORDER BY r.owner,r.seq
+               ON CONFLICT(owner,choice_seq) DO NOTHING"""
+        )
         db.execute("UPDATE vote_ratings SET active=0")
         db.executemany(
             """INSERT INTO vote_ratings (school,kind,active,seeded,rating,rd,volatility)
@@ -256,7 +276,7 @@ def vote(request: Request, data: Annotated[dict, Depends(payload)]):
         body = Choice.model_validate(data)
     except ValidationError:
         raise HTTPException(422, "invalid") from None
-    key, _ = owner(request)
+    key, user_id = owner(request)
     now = int(time.time())
     with database() as db:
         # Read, consume token, update BOTH boards and record history atomically.
@@ -274,6 +294,12 @@ def vote(request: Request, data: Annotated[dict, Depends(payload)]):
         count = db.execute(
             "SELECT count FROM vote_profiles WHERE owner=?", (key,)
         ).fetchone()[0]
+        if user_id is not None:
+            db.execute(
+                """INSERT INTO vote_history(owner,a,b,selected,choice_seq,created_at)
+                   VALUES(?,?,?,?,?,?)""",
+                (key, *pair, winner, count + 1 if winner is not None else None, now),
+            )
         if winner is None:
             return {"voteCount": count}
         loser = pair[1] if winner == pair[0] else pair[0]
@@ -376,15 +402,20 @@ def result(result_id: uuid.UUID, response: Response):
 
 
 @router.get("/results")
-def history(request: Request, response: Response):
+def history(
+    request: Request,
+    response: Response,
+    page: Annotated[int, Query(ge=0, le=100000)] = 0,
+):
     response.headers["Cache-Control"] = "private, no-store"
-    key, _ = owner(request)
+    key, user_id = owner(request)
     with database() as db:
+        db.execute("BEGIN")
         active = db.execute(
-            "SELECT 1 FROM vote_profiles WHERE owner=? AND (expires IS NULL OR expires>?)",
+            "SELECT count FROM vote_profiles WHERE owner=? AND (expires IS NULL OR expires>?)",
             (key, int(time.time())),
         ).fetchone()
-        if not active:
+        if not active and user_id is None:
             return {"results": [], "recent": []}
         rows = db.execute(
             """SELECT * FROM vote_results WHERE owner=? AND (expires IS NULL OR expires>?)
@@ -395,7 +426,26 @@ def history(request: Request, response: Response):
             "SELECT winner, loser, created_at FROM vote_recent WHERE owner=? ORDER BY seq DESC",
             (key,),
         )
-        return {
+        data = {
             "results": [snapshot(row) for row in rows],
             "recent": [dict(row) for row in recent],
         }
+        if user_id is not None:
+            choices = active["count"] if active else 0
+            skipped = db.execute(
+                "SELECT COUNT(*) FROM vote_history WHERE owner=? AND selected IS NULL",
+                (key,),
+            ).fetchone()[0]
+            items = db.execute(
+                """SELECT a,b,selected,created_at FROM vote_history WHERE owner=?
+                   ORDER BY id DESC LIMIT ? OFFSET ?""",
+                (key, HISTORY_SIZE + 1, page * HISTORY_SIZE),
+            ).fetchall()
+            data["history"] = {
+                "total": choices + skipped,
+                "skipped": skipped,
+                "page": page,
+                "hasNext": len(items) > HISTORY_SIZE,
+                "items": [dict(row) for row in items[:HISTORY_SIZE]],
+            }
+        return data

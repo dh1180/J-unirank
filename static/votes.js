@@ -11,8 +11,8 @@
   const wait = () =>
     `<p class="vs-message" role="status">${t("불러오는 중…", "読み込み中…")}</p>`;
   const participate =
-    () => `<button class="vs-btn vs-primary" data-vs="participate">
-      ${t("VS 투표 참여하기", "VS 投票に参加")}${icon("arrow", 16)}</button>`;
+    () => `<button class="vs-btn vs-primary preference-vote" data-vs="participate">
+      <span class="preference-full">${t("VS 투표 참여하기", "VS 投票に参加")}</span><span class="preference-compact">${L("VS 투표","VS 投票","Vote","VS 投票")}</span>${icon("arrow", 16)}</button>`;
   const rankingLink = () =>
     `<button class="vs-btn" data-vs="ranking">${t("현재 순위 보기", "現在の順位を見る")}</button>`;
   const modeNote = () =>
@@ -101,48 +101,54 @@
     return { rating: winner.rating, delta };
   }
 
+  const L = (...args) => accountText(...args);
+  const points = () => L("점", "点", " pts", "分");
+  const rating = (n) => n.toLocaleString(lang, {
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  });
   function filters() {
-    return `<div class="vs-filters" role="group" aria-label="${t("설립 유형", "設置区分")}">
-      ${Object.keys(kinds)
-        .map(
-          (key) => `<button data-vs="filter" data-vs-kind="${key}"
-        aria-pressed="${kind() === key}">${kindName(key)}</button>`,
-        )
-        .join("")}
+    return `<div class="${s.tab === "vs" ? "vs" : "ranking"}-kind-tabs" role="group" aria-label="${t("설립 유형", "設置区分")}">
+      ${Object.keys(kinds).map((key) => `<button class="chip ${kind() === key ? "active" : ""}"
+        data-vs="filter" data-vs-kind="${key}" aria-pressed="${kind() === key}">${kindName(key)}</button>`).join("")}
     </div>`;
   }
 
   function card(u, i) {
     const id = "vs-info-" + i;
-    return `<div class="vs-team">
-      <button class="vs-pick" data-vs="pick" data-side="${i}">
-        <span class="vs-face">
-          ${universityMark(u, true)}
-          <span class="vs-kind">${type(u.type)}</span>
-          <strong>${name(u)}</strong><small>${icon("pin", 14)}${h(pref(u.pref))}</small>
+    return `<article class="vote-card">
+      <button class="vs-pick vs-choice" data-vs="pick" data-side="${i}">
+        ${universityMark(u, true)}
+        <span class="vs-kind vs-school-badge">${type(u.type)}</span>
+        <strong>${name(u)}</strong><span class="muted">${h(pref(u.pref))}</span>
+        <span class="vs-select">${t("선택하기", "選択する")}</span>
+        <span class="vs-reference" id="${id}">
+          <span class="vs-reference-head"><b>${name(u)}</b><span>${L("2027학년도 입시 참고","2027年度 入試参考","2027 admissions","2027 年入学参考")}</span></span>
+          <span class="vs-reference-cut">${t("평균 편차치", "平均偏差値")}<b>${average(u)}</b></span>
+          <span class="vs-reference-cut">${t("편차치 범위", "偏差値の範囲")}<b>${band(u)}</b></span>
+          <span class="vs-reference-foot">${t(`수치 공개 학과 ${u.count}개`, `偏差値公開 ${u.count}学科`)}
+          <b>${L("클릭하여 선택","クリックして選択","Click to select","点击选择")} →</b></span>
         </span>
-        <span class="vs-face vs-reference" id="${id}" hidden>
-          <strong>${name(u)}</strong>
-          <span>${t("평균 편차치", "平均偏差値")}<b>${average(u)}</b></span>
-          <span>${t("편차치 범위", "偏差値の範囲")}<b>${band(u)}</b></span>
-          <small>${t(`수치 공개 학과 ${u.count}개`, `偏差値公開 ${u.count}学科`)}</small>
-        </span>
-        <span class="vs-select">${t("선택하기", "選択する")}${icon("arrow", 16)}</span>
       </button>
-      <button class="vs-toggle" data-vs="info" aria-controls="${id}" aria-expanded="false">
-        ${icon("book", 15)}${t("입결 정보 보기", "入試情報を見る")}
+      <button class="vote-reference-toggle" data-vs="info" aria-controls="${id}" aria-expanded="false">
+        ${t("입결 정보 보기", "入試情報を見る")}
       </button>
-    </div>`;
+    </article>`;
   }
 
   function feedback(last) {
     if (!last) return "";
-    return `<button class="vs-receipt" data-open="${h(last.id)}">
-      ${icon("check", 18)} <b>${name(map.get(last.id))}</b>
-      ${last.rating.toFixed(2)} <em>+${last.delta.toFixed(2)}</em>
-      ${last.rank ? t(`전체 ${last.rank}위`, `総合 ${last.rank}位`) : t("내 점수", "個人スコア")}
-      ${icon("right", 14)}
-    </button>`;
+    return `<div class="vs-vote-feedback" role="status">
+      <span class="vs-feedback-badge">+${last.delta.toFixed(2)}${L("점 상승", "点上昇", " pts", "分")}</span>
+      <p class="vs-feedback-copy"><strong>${name(map.get(last.id))}</strong>
+      <span>${L("현재", "現在", "Now", "目前")} <b>${rating(last.rating)}${points()}</b>
+      ${last.rank ? " · " + t(`전체 ${last.rank}위`, `総合 ${last.rank}位`) : ""}</span></p>
+      <button class="vs-receipt vs-feedback-link" data-open="${h(last.id)}">${L("대학 정보","大学情報","School info","大学信息")} →</button>
+    </div>`;
+  }
+
+  function resultButton(disabled) {
+    return `<button class="vs-btn" data-vs="result" ${disabled ? "disabled" : ""}>
+      ${t("나의 선호도 결과 만들기", "好みの結果を作成")}</button>`;
   }
 
   async function showPair(el, last = null) {
@@ -158,96 +164,79 @@
     if (schools.some((u) => !u)) throw new Error("catalog");
     const left = minimum - match.voteCount;
     el.match = match;
-    el.innerHTML = `<div class="vs-play">
-      <div class="vs-intro">
+    el.innerHTML = `<div class="vote-header">
         <h1>${t("당신의 선택, 대학 투표", "あなたが選ぶ大学投票")}</h1>
-        <p>${t("둘 다 합격했다면 어느 대학에 진학할 건가요?", "両方に合格したら、どちらに進学しますか？")}<br>
-        ${t("고르기 어려우면 다음 대진으로 건너뛸 수 있어요.", "迷ったら次の対戦に進めます。")}</p>
+        <p>${L("두 대학 중 더 선호하는 대학을 골라주세요. 선택이 모여 대학 선호도 순위를 만듭니다.", "好きな大学を選んでください。皆さんの投票で大学の人気ランキングが決まります。", "Choose the university you prefer. Your votes shape the preference ranking.", "请选择更喜欢的大学。大家的投票将决定大学偏好排名。")}</p>
+        <p>${L("잘 모르는 대학이라면 건너뛰고 다음 대진에 참여할 수 있어요.", "よく知らない大学なら、次の対戦に進めます。","If you don’t know the schools, skip to the next pair.","如果不熟悉这两所大学，可以跳到下一组。")}</p>
       </div>
-      <div class="vs-panel">
-        <div class="vs-bar">${filters()}
-          <span class="vs-count" role="status">${t("내 투표", "投票数")} <b>${count(match.voteCount)}</b>${lang === "en" ? "" : t("회", "回")}</span>
+      <section class="vote-panel">
+        <div class="vs-toolbar">${filters()}
+          <span class="vs-count vote-session-pill" role="status">${L("이 세션의 투표 참여", "投票数", "Your votes", "投票次数")} <b>${count(match.voteCount)}</b>${lang === "en" ? "" : t("회", "回")}</span>
         </div>
         ${match.local ? `<p class="vs-mode">${modeNote()}</p>` : ""}
-        <div class="vs-feedback" aria-live="polite">${feedback(last)}</div>
-        <div class="vs-arena">${schools.map(card).join("")}<span class="vs-badge" aria-hidden="true">VS</span></div>
+        ${feedback(last)}
+        <div class="vs-grid"><span class="vs-versus-badge" aria-hidden="true">VS</span>${schools.map(card).join("")}</div>
         <div class="vs-actions">
-          <button class="vs-btn" data-vs="skip">${t("건너뛰고 다음 대진", "次の対戦へ")}${icon("arrow", 16)}</button>
-          <button class="vs-btn vs-primary" data-vs="result" ${left > 0 ? "disabled" : ""}>
-            ${t("나의 선호도 결과 만들기", "好みの結果を作成")}
-          </button>
-          ${rankingLink()}
+          <button class="vs-btn" data-vs="skip">${t("건너뛰고 다음 대진", "次の対戦へ")}</button>
+          ${resultButton(left > 0)}${rankingLink()}
         </div>
-        <p class="vs-caption">${
-          left > 0
-            ? t(
-                `앞으로 ${left}회 더 선택하면 나의 TOP 10을 볼 수 있어요.`,
-                `あと${left}回投票すると、あなたの TOP 10 が見られます。`,
-              )
-            : t(
-                "선택한 대학 중 최대 10곳을 순위로 볼 수 있어요.",
-                "選んだ大学を最大10校までランキングで確認できます。",
-              )
-        }</p>
-        <p class="vs-keys"><kbd>←</kbd> <kbd>→</kbd> ${t("선택", "選択")}　<kbd>Space</kbd> ${t("건너뛰기", "スキップ")}</p>
-      </div>
-      <p class="vs-caption">${
-        match.local
-          ? t(
-              "개인 점수는 이 기기의 선택 기록으로 계산한 Elo 점수예요.",
-              "個人スコアはこの端末の選択履歴による Elo レーティングです。",
-            )
-          : t(
-              "투표 결과는 이용자의 선호도를 보여 주며, 대학의 공식 평가와는 무관합니다.",
-              "投票結果は利用者の好みを示すもので、大学の公式評価とは無関係です。",
-            )
-      }</p>
-    </div>`;
+        <p class="vs-keyboard-hint"><kbd>←</kbd> ${L("왼쪽 선택","左を選択","Choose left","选择左侧")} · <kbd>→</kbd> ${L("오른쪽 선택","右を選択","Choose right","选择右侧")} · <kbd>Space</kbd> ${t("건너뛰기", "スキップ")}</p>
+      </section>
+      <p class="vs-caption">${left > 0 ? t(`앞으로 ${left}회 더 선택하면 나의 TOP 10을 볼 수 있어요.`, `あと${left}回投票すると、あなたの TOP 10 が見られます。`) + " " : ""}
+      ${match.local
+        ? t("개인 점수는 이 기기의 선택 기록으로 계산한 Elo 점수예요.", "個人スコアはこの端末の選択履歴による Elo レーティングです。")
+        : t("투표 결과는 이용자의 선호도를 보여 주며, 대학의 공식 평가와는 무관합니다.", "投票結果は利用者の好みを示すもので、大学の公式評価とは無関係です。")}
+      </p>`;
   }
 
-  const games = (r) =>
-    t(
-      `${count(r.wins + r.losses)}전 ${count(r.wins)}승 ${count(r.losses)}패`,
-      `${count(r.wins + r.losses)}戦 ${count(r.wins)}勝 ${count(r.losses)}敗`,
-    );
-  const place = (r) =>
-    `<span class="vs-place">${r.place}${t("위", "位")}</span>`;
   function podium(r) {
     const u = map.get(r.id);
-    return `<button class="vs-best" data-open="${h(r.id)}">
-      ${place(r)}${universityMark(u, true)}
-      <b>${name(u)}</b><strong>${r.rating.toFixed(2)}</strong>
-      <small>${games(r)}</small></button>`;
+    const n = count(r.wins + r.losses);
+    return `<button class="vs-best podium-card podium-${r.place}" data-open="${h(r.id)}">
+      <span class="podium-rank">${r.place}</span>${universityMark(u, true)}
+      <h2>${name(u)}</h2><p><b>${rating(r.rating)}</b> <span>${points()}</span></p>
+      <small>${L(`${n}번의 선택이 모였어요`,`${n}回の投票`,`${n} votes`,`${n} 次投票`)}</small></button>`;
   }
 
   function rankRow(r) {
     const u = map.get(r.id);
-    return `<li><button class="vs-row" data-open="${h(r.id)}">
-      ${place(r)}${universityMark(u)}
-      <span class="vs-school"><b>${name(u)}</b><small>${type(u.type)} · ${h(pref(u.pref))}</small></span>
-      <small class="vs-games">${games(r)}</small>
-      <span class="vs-rating">${r.rating.toFixed(2)}<small>Rating</small></span>
-      ${icon("right", 17)}</button></li>`;
+    if (s.tab === "result") {
+      return `<li><button class="vs-row ranking-row" data-open="${h(r.id)}">
+        <b class="rank-number ${r.place <= 3 ? "top rank-" + r.place : ""}">${r.place}</b>
+        ${universityMark(u)}
+        <span class="rank-name">${name(u)}<small>${L(`선택 ${r.wins} · 상대 선택 ${r.losses}`, `選択 ${r.wins} · 相手を選択 ${r.losses}`, `Chosen ${r.wins} · Other school ${r.losses}`, `选择 ${r.wins} · 对方 ${r.losses}`)}</small></span>
+        <strong class="rank-rating">${r.rating.toFixed(1)}${points()}</strong>
+      </button></li>`;
+    }
+    const n = count(r.wins + r.losses), w = count(r.wins), l = count(r.losses);
+    return `<li><button class="vs-row preference-school" data-open="${h(r.id)}">
+      <b class="preference-place">${r.place}</b>${universityMark(u)}
+      <span class="preference-name"><strong>${name(u)}</strong><small>${type(u.type)} · ${h(pref(u.pref))}</small></span>
+      <span class="preference-rating">${r.rating.toFixed(2)}<small>Rating</small></span></button>
+      <small class="preference-games">${L(`${n}전 · ${w}승 · ${l}패`,`${n}戦 · ${w}勝 · ${l}敗`,`${n} votes · ${w} wins · ${l} losses`,`${n}场 · ${w}胜 · ${l}负`)}</small>
+      <div class="preference-actions">${actions(u)}</div></li>`;
   }
 
   function more(el) {
     const { rows } = el;
     const list = el.querySelector(".vs-list");
     const start = list.children.length;
+    const limit = start ? start + 40 : Math.max(40, Math.min(rows.length, Number(s.show) || 40));
     list.insertAdjacentHTML(
       "beforeend",
       rows
-        .slice(start, start + 40)
+        .slice(start, limit)
         .map(rankRow)
         .join(""),
     );
     const button = el.querySelector('[data-vs="more"]');
     if (!button) return;
+    if (start) {
+      s.show = list.children.length;
+      update();
+    }
     if (rows.length === list.children.length) button.remove();
-    else
-      button.textContent =
-        t("더 보기", "もっと見る") +
-        `  (${list.children.length}/${rows.length})`;
+    else button.textContent = t("더 보기", "もっと見る");
   }
 
   async function showRanking(el) {
@@ -282,8 +271,14 @@
       preview || empty
         ? t("초기 점수 미리보기", "初期スコアのプレビュー")
         : t("선호도 순위", "人気ランキング");
-    el.innerHTML = `<div class="vs-bar">${filters()}${participate()}</div>
-      <div class="vs-notice">${icon("info", 17)}
+    el.innerHTML = `<div class="ranking-filter-bar">${filters()}${participate()}</div>
+      <div class="podium-grid">${rows.slice(0, 3).map(podium).join("")}</div>
+      <div class="vs-board preference-board">
+        <h2>${kindName(kind())} ${title} (${t(`${rows.length}개 대학`, `${rows.length}校`)})</h2>
+        <ol class="vs-list"></ol>
+        <button class="preference-more" data-vs="more"></button>
+      </div>
+       <div class="vs-notice">${icon("info", 17)}
         <p>${
           preview
             ? t(
@@ -303,16 +298,18 @@
         }
         </p>
       </div>
-      <div class="vs-podium">${rows.slice(0, 3).map(podium).join("")}</div>
-      <div class="vs-board">
-        <h2>${kindName(kind())} ${title} <small>${t(`${rows.length}개 대학`, `${rows.length}校`)}</small></h2>
-        <ol class="vs-list"></ol>
-        <button class="vs-btn vs-more" data-vs="more"></button>
-      </div>`;
+`;
     more(el);
   }
 
   async function showResult(el) {
+    if (s.result === "create") {
+      el.innerHTML = `<div class="ranking-personal vs-intro"><h1>${L("나의 선호도 결과", "私の好みの結果", "My preferences", "我的偏好结果")}</h1>
+        <p>${L("5번 이상 선택한 투표를 바탕으로 결과를 만듭니다.", "5回以上の投票で結果を作成します。", "Make at least five choices to create your results.", "至少投票五次后即可生成结果。")}</p>
+        <div class="vs-actions">${resultButton(false)}${participate()}</div>
+        <p role="alert" class="vs-caption"></p></div>`;
+      return;
+    }
     const local = s.result === "local";
     if (!local && !/^[0-9a-f-]{36}$/.test(s.result)) throw { status: 404 };
     let result;
@@ -331,16 +328,18 @@
     el.rows = result.top10
       .filter((r) => map.has(r.id))
       .map((r, i) => ({ ...r, place: i + 1 }));
-    el.innerHTML = `<div class="vs-play">
+    el.innerHTML = `<div class="ranking-personal">
       <div class="vs-intro"><h1>${t("나의 대학 선호도 결과", "大学の好み診断結果")}</h1>
         <p>${t(`${count(result.voteCount)}회 투표로 뽑은 나의 TOP 10`, `${count(result.voteCount)}回の投票から選んだ TOP 10`)}</p>
       </div>
-      <div class="vs-board"><ol class="vs-list"></ol></div>
+      <ol class="vs-list ranking-list"></ol>
       <div class="vs-actions">
-        <button class="vs-btn vs-primary" data-vs="copy">${icon("link", 17)}
+        <button class="vs-btn vs-primary" data-vs="participate">${L("다시 투표하기","もう一度投票","Vote again","再次投票")}</button>
+        <button class="vs-btn" data-vs="ranking">${t("전체 대학 선호도 순위","全大学人気ランキング")}</button>
+        <button class="vs-btn" data-vs="copy">${icon("link", 17)}
           ${local ? t("결과 텍스트 복사", "結果をテキストでコピー") : t("결과 링크 복사", "結果のリンクをコピー")}
         </button>
-        ${participate()}${rankingLink()}
+
       </div>
       <p class="vs-caption">${
         local
@@ -364,12 +363,7 @@
               return `${r.place}. ${lang === "en" && u.en ? u.en : t(u.ko, u.ja)}`;
             })
             .join("\n")
-        : location.origin +
-          location.pathname +
-          "#tab=result&result=" +
-          s.result +
-          "&lang=" +
-          lang;
+        : new URL(pageHref("result", { result: s.result }), location.href).href;
     try {
       await navigator.clipboard.writeText(text);
       toast(t("복사했어요.", "コピーしました。"));
@@ -405,26 +399,36 @@
     if (vs === "more") return more(el);
     if (vs === "copy") return copyResult(el);
     if (vs === "info") {
-      const [front, back] = button.parentNode.querySelectorAll(".vs-face");
-      front.hidden = !front.hidden;
-      back.hidden = !front.hidden;
-      button.setAttribute("aria-expanded", String(front.hidden));
-      button.innerHTML =
-        icon("book", 15) +
-        (front.hidden
-          ? t("대학 정보 보기", "大学情報を見る")
-          : t("입결 정보 보기", "入試情報を見る"));
+      const opening = button.getAttribute("aria-expanded") !== "true";
+      for (const toggle of el.querySelectorAll("[data-vs=info]")) {
+        const expanded = toggle === button && opening;
+        toggle.closest(".vote-card").classList.toggle("reference-open", expanded);
+        toggle.setAttribute("aria-expanded", String(expanded));
+        toggle.textContent = expanded
+          ? L("입결 정보 접기", "入試情報を閉じる", "Hide admissions", "收起入学信息")
+          : t("입결 정보 보기", "入試情報を見る");
+      }
       return;
     }
     const match = el.match;
     if (vs === "result") {
-      const id = match.local ? "local" : (await api("result", {})).id;
+      let id;
+      try {
+        id = match?.local ? "local" : (await api("result", {})).id;
+      } catch (error) {
+        if (s.result !== "create" || ![409, 503].includes(error.status)) throw error;
+        if (error.status === 503 && wins(localRows()) >= minimum) id = "local";
+        else {
+          el.querySelector("[role=alert]").textContent = L("5번 이상 선택한 후 다시 시도해 주세요.", "5回以上選択してから再試行してください。", "Vote at least five times before creating your results.", "请至少投票五次后重试。");
+          return;
+        }
+      }
       if (el.isConnected) go("result", "", false, { result: id });
       return;
     }
     if (vs !== "pick" && vs !== "skip") return;
     const selected = vs === "pick" ? match.pair[side] : null;
-    if (selected) button.classList.add("vs-picked");
+    if (selected) button.closest(".vote-card").classList.add("is-picked");
     let receipt;
     if (!match.local)
       receipt = await api("vote", { challenge: match.challenge, selected });
@@ -509,4 +513,8 @@
   });
   window.votePage = () => `<section id="ju-votes">${wait()}</section>`;
   window.voteRender = () => run(root());
+  window.voteHistory = (page) => {
+    const index = Number(page);
+    return api("results?page=" + (Number.isInteger(index) && index >= 0 && index <= 100000 ? index : 0));
+  };
 })();
