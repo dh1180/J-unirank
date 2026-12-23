@@ -13,12 +13,6 @@ const pageLabels = {
     "University operators",
     "大学举办者",
   ],
-  assemblies: [
-    "대학별 입시자료 현황",
-    "入試資料の収録状況",
-    "Admissions coverage",
-    "招生资料收录情况",
-  ],
   major: ["입결 찾기", "入試検索"],
   eju: ["유학생 전형", "留学生入試"],
   score: ["내 점수", "成績判定"],
@@ -131,7 +125,7 @@ function header() {
     ${accountHeader()}
     <button data-act="menu" aria-controls="menu-panel" aria-expanded="false" aria-label="${t("메뉴", "メニュー")}"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
    </div>
-   <div id="menu-panel" hidden>${main}${navLinks(["eju", "groups", "saved", "compare", "preference", "indicators", "foundations", "assemblies", "history", "mypage"], s.tab)}</div>
+   <div id="menu-panel" hidden>${main}${navLinks(["eju", "groups", "saved", "compare", "preference", "indicators", "foundations", "history", "mypage"], s.tab)}</div>
  </div>${mobileDock()}</header>`;
 }
 function searchBox() {
@@ -159,7 +153,6 @@ function hero() {
    <h1>${eju ? t("유학생", "留学生") : t("대학·학과", "大学・学科")} <em>${eju ? t("전형 찾기", "入試検索") : t("입결 찾기", "入試検索")}</em></h1>
    ${searchBox()}
  </div></section>
- ${!s.q && s.view === "past" && !s.phase && s.page === 1 ? campusNotice() : ""}
  <div class="home-tools"><div class="phases">
    <button data-view="past" aria-pressed="${s.view === "past"}">${accountText("입시결과", "入試結果", "Results", "录取结果")}</button>
    <button data-view="methods" aria-pressed="${s.view === "methods"}">${accountText("전형별 예측", "方式別予想", "Forecasts", "招生预测")}</button>
@@ -182,7 +175,6 @@ function sectionHeading() {
   if (s.tab === "foundations") return operatorHeader();
   if (s.tab === "workspace")
     return `<div class="section-top directory-heading"><h1>${label("workspace")}</h1><a href="${pageHref("mypage")}" data-nav="mypage">${label("mypage")} →</a></div>`;
-  if (s.tab === "assemblies") return boardHeader();
   if (s.tab !== "score") return "";
   return `<div class="section-top comparison-intro"><h1>${t("내 점수로 대학 찾기", "成績で大学を探す")}</h1>
   <p>${t("EJU와 어학 성적을 학부별 출원 기준과 비교하세요.", "EJU・語学成績を学部ごとの出願基準と比較できます。")}</p>${searchBox()}</div>`;
@@ -214,7 +206,7 @@ function footer() {
    .join("")}</select></label></div>
  <div><div class="footer-links">${navLinks([...primaryTabs, "mypage", "privacy", "terms"], s.tab, true)}</div>
  <p>${accountText("학과별 편차치는 예상치입니다. 최종 지원 전 대학별 모집요강을 확인하세요.", "偏差値は予想値です。出願前に各大学の募集要項をご確認ください。", "Scores are estimates. Check official requirements before applying.", "偏差值为预测值，请在申请前查看各大学的招生简章。")}<br>
- <button data-act="help">${t("데이터 출처 및 산정 기준", "データ出典・算出方法")}</button> · <a href="${pageHref("assemblies")}" data-nav="assemblies">${label("assemblies")}</a></p></div></div>
+ <button data-act="help">${t("데이터 출처 및 산정 기준", "データ出典・算出方法")}</button></p></div></div>
  <div class="frame foot-bottom"><span>© J-unirank</span><span>${accountText("2026 입시결과 · 2027 예상 편차치", "2026 入試結果 · 2027 予想偏差値", "2026 results · 2027 forecasts", "2026 录取结果 · 2027 预测偏差值")}</span></div></footer>`;
 }
 function pageShell() {

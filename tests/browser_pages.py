@@ -13,13 +13,14 @@ def check(page, base):
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.set_default_timeout(12000)
     page.goto(base)
-    get(".campus-notice").click()
-    expect(page).to_have_url(base + "assemblies/")
-    get(".board-entry").first.wait_for()
+    get(".admission-row").first.wait_for()
+    expect(get(".hero + .home-tools")).to_have_count(1)
+    expect(
+        get('.campus-notice, [data-nav="assemblies"], a[href*="/assemblies/"]')
+    ).to_have_count(0)
+    get("header [data-nav=directory]:visible").first.click()
     get("#query").fill("東京大学")
-    tokyo = get(".board-entry:has(.board-identity [data-open='8302c97c77'])")
-    expect(tokyo.locator(".board-detail")).to_contain_text("17건")
-    tokyo.locator(".board-identity a").click()
+    get(".directory-card .profile[data-open='8302c97c77']").click()
     expect(page).to_have_url(base + "universities/8302c97c77/")
     get(".university a[href*='foundations']").first.click()
     expect(get(".operator-row a.school").first).to_contain_text("도쿄대학")
@@ -77,7 +78,7 @@ def check(page, base):
         "admin/",
         "login/",
         "register/",
-        "ja/assemblies/",
+        "ja/",
         "en/universities/foundations/",
         "zh/universities/indicators/units/",
     ):
@@ -98,5 +99,5 @@ if __name__ == "__main__":
         )
         browser.close()
     print(
-        "Campus coverage, operators, shared comparison, mobile menu and localized links passed"
+        "Homepage, operators, shared comparison, mobile menu and localized links passed"
     )

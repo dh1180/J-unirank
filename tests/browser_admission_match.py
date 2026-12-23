@@ -59,6 +59,22 @@ def check_admissions(page, base):
     assert not set(requests) & {"/api/results", "/api/special", "/api/methods"}
     expect(get(".ad-projection")).to_have_count(0)
 
+    # No headcount, competition ratio or scale alone qualifies as a score.
+    get("[data-record-scored]").check()
+    expect(get(".admission-row")).to_have_count(0)
+    get("[data-record-scored]").uncheck()
+    expect(get(".admission-row")).to_have_count(2)
+
+    # An institution publishing only a mean still has a real numeric score.
+    page.goto(base + "admissions/unit/ba5960d212-results-0/")
+    score = get(".ad-past .ad-metrics").first
+    expect(score).to_contain_text("2026 평균점")
+    expect(score).to_contain_text("469.8 / 800")
+    expect(score).not_to_contain_text("최저점")
+    expect(score.locator(".ad-more-scores, .ad-sources, .acts")).to_have_count(0)
+    get("[data-record-scored]").check()
+    expect(score).to_contain_text("469.8 / 800")
+
     # Failure of the optional forecast feed must not hide prior-year results.
     page.route("**/api/methods", lambda route: route.abort(), times=1)
     page.goto(base)

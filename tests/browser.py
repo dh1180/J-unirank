@@ -25,12 +25,14 @@ with sync_playwright() as ctx:
     assert "430.13" in get(".ad-metrics").first.inner_text()
     get("[data-act=method-filters]").click()
     for mode, expected in [
+        ("scores", "19,073"),
         ("minimum", "2,157"),
         ("average", "2,133"),
         ("maximum", "2,008"),
     ]:
         p.select_option("[data-filter=threshold]", mode)
         assert expected in get(".ad-result strong").inner_text()
+        assert not get(".ad-no-score").count()
     get(".ad-result [data-act=reset]").click()
     p.select_option("[data-filter=phase]", "ippan")
     assert "29,946" in get(".ad-result strong").inner_text()
@@ -66,11 +68,18 @@ with sync_playwright() as ctx:
     assert get(".admission-row").count() == 6
     assert "1,229" in get(".admission-row").first.inner_text()
     assert "325.01" in get(".ad-metrics").first.inner_text()
-    assert "67.5" not in get(".ad-metrics").first.inner_text()
+    assert get(".ad-metrics .ad-projection b").first.inner_text() == "67.5"
+    assert get(".ad-major .ad-projection").count() == 0
+    first = get(".admission-row").first
+    assert first.locator(".ad-single").all_inner_texts() == ["1,229", "403", "2.4 : 1"]
+    assert "합격자" not in first.locator(".ad-metrics").text_content()
+    assert "응시자" not in first.locator(".ad-metrics").text_content()
     p.select_option("[data-filter=phase]", "suisen")
     assert "학교추천형" in get(".admission-row").first.inner_text()
-    assert "모집인원" in get(".ad-table th").nth(4).inner_text()
-    get(".ad-metrics summary").first.click()
+    assert "모집인원" in get(".ad-table th").nth(5).inner_text()
+    assert "합격자" in get(".ad-table th").nth(4).inner_text()
+    assert "모집인원" not in get(".ad-metrics").first.text_content()
+    get(".ad-info summary").first.click()
     assert "result/suisen/national/" in get(".ad-sources a").first.get_attribute("href")
     get(".ad-campus a").first.click()
     assert not get("dialog[open]").count()

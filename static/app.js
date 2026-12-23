@@ -560,7 +560,6 @@ function results() {
   if (isUniversity()) return renderUniversity(map.get(s.id), container);
   if (s.tab === "unit") return renderUnitPage(container);
   if (s.tab === "major" && s.view) return renderAdmissions(container);
-  if (s.tab === "assemblies") return renderBoard(container);
   if (s.tab === "foundations") {
     container.innerHTML = operatorList();
     return;
@@ -836,13 +835,13 @@ function close() {
 }
 function refresh() {
   const openCampus = $(".university .campus")?.open;
-  const opened = [...document.querySelectorAll(".ad-metrics details")].map(
+  const opened = [...document.querySelectorAll(".admission-row details")].map(
     (d) => d.open,
   );
   render();
   if (openCampus && $(".university .campus"))
     $(".university .campus").open = true;
-  document.querySelectorAll(".ad-metrics details").forEach((d, i) => {
+  document.querySelectorAll(".admission-row details").forEach((d, i) => {
     if (opened[i]) d.open = true;
   });
   update();
