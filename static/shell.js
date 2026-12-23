@@ -56,6 +56,44 @@ function navLinks(items, active = activeTab(), primary = false) {
     })
     .join("");
 }
+function mobileDock() {
+  const current = activeTab();
+  const entries = [
+    [
+      "major",
+      accountText("입결 찾기", "入試検索", "Search", "查录取"),
+      "M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0",
+    ],
+    [
+      "score",
+      accountText("내 점수", "成績判定", "Scores", "我的成绩"),
+      "M3 20h18M5 16v-5m7 5V4m7 12V8",
+    ],
+    [
+      "directory",
+      accountText("대학", "大学", "Schools", "大学"),
+      "M2 9l10-6 10 6H2zm4 3v6m6-6v6m6-6v6M3 21h18",
+    ],
+    [
+      "rank",
+      accountText("대학 순위", "大学順位", "Ranks", "大学排名"),
+      "M7 3h10v6a5 5 0 0 1-10 0zM7 5H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v6m-4 1h8",
+    ],
+    [
+      "vs",
+      accountText("대학 투표", "大学投票", "Vote", "大学投票"),
+      "M4 7h16l-4-4m4 14H4l4 4",
+    ],
+  ];
+  return `<div class="mobile-tabs" role="navigation" aria-label="${t("메뉴", "メニュー")}">
+    ${entries
+      .map(
+        ([tab, title, path]) =>
+          `<button data-nav="${tab}" ${current === tab ? 'aria-current="page" class="on"' : ""}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>${title}</button>`,
+      )
+      .join("")}</div>`;
+}
 function header() {
   const main = navLinks(primaryTabs, activeTab(), true);
   return `<header class="site-head"><div class="frame topbar">${logo()}
@@ -73,13 +111,20 @@ function header() {
     <button data-act="menu" aria-controls="menu-panel" aria-expanded="false" aria-label="${t("메뉴", "メニュー")}"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
    </div>
    <div id="menu-panel" hidden>${main}${navLinks(["eju", "groups", "saved", "compare", "preference", "indicators", "history", "mypage"], s.tab)}</div>
- </div><div class="mobile-tabs">${navLinks(exploreTabs, activeTab(), true)}</div></header>`;
+ </div>${mobileDock()}</header>`;
 }
 function searchBox() {
   const hint =
     s.tab === "eju" || s.tab === "score"
       ? t("대학, 학부, EJU 또는 JLPT 검색", "大学名・学部・EJU・JLPTで検索")
-      : t("대학명, 학과명, 지역을 검색하세요", "大学名・学科・地域から検索");
+      : s.tab === "major" && s.view
+        ? accountText(
+            "대학명, 학과명, 전형 검색",
+            "大学名・学科・方式で検索",
+            "University, major or admission type",
+            "搜索大学、专业或招生方式",
+          )
+        : t("대학명, 학과명, 지역을 검색하세요", "大学名・学科・地域から検索");
   return `<div class="search">${icon("search", 21)}<input type="search" id="query" autocomplete="off" aria-label="${t("검색", "検索")}" placeholder="${hint}" value="${h(s.q)}"><button data-act="go">${t("검색", "検索")}</button></div>`;
 }
 function hero() {
@@ -89,17 +134,23 @@ function hero() {
     schools.reduce((n, u) => n + (eju ? u.cuts : u.units).length, 0),
   );
   return `<section class="hero"><div class="ju-intro">
-   <p class="edition"><strong>${eju ? t("유학생 전형", "留学生入試") : t("2027학년도", "2027年度")}</strong><span>${count(schools.length)}${t("개 대학", "校")}</span><span>${total}${t("건", "件")}</span></p>
+   <p class="edition">${!eju && s.view ? admissionEdition() : `<strong>${eju ? t("유학생 전형", "留学生入試") : t("2027학년도", "2027年度")}</strong><span>${count(schools.length)}${t("개 대학", "校")}</span><span>${total}${t("건", "件")}</span>`}</p>
    <h1>${eju ? t("유학생", "留学生") : t("대학·학과", "大学・学科")} <em>${eju ? t("전형 찾기", "入試検索") : t("입결 찾기", "入試検索")}</em></h1>
    ${searchBox()}
  </div></section>
  <div class="home-tools"><div class="phases">
-   <button data-mode="major" aria-pressed="${!eju}">${t("학과별 편차치", "学科別偏差値")}</button>
-   <button data-mode="eju" aria-pressed="${eju}">${label("eju")}</button>
- </div><details class="quick-compare"><summary>${icon("compare", 17)}${t("내 점수와 비교", "成績と比較")}${icon("down", 16)}</summary>
- <form id="quick-score"><label>${t("EJU 일본어 (작문 제외)", "EJU 日本語（記述除く）")}<input inputmode="numeric" type="number" name="jp" min="0" max="400" required placeholder="0 – 400" value="${h(plan.draft.jp)}"></label>
+   <button data-view="past" aria-pressed="${s.view === "past"}">${accountText("입시결과", "入試結果", "Results", "录取结果")}</button>
+   <button data-view="methods" aria-pressed="${s.view === "methods"}">${accountText("전형별 예측", "方式別予想", "Forecasts", "招生预测")}</button>
+   <button data-mode="major" aria-pressed="${!eju && !s.view}">${accountText("학과별", "学科別", "Majors", "专业")}</button>
+   <button data-mode="eju" aria-pressed="${eju}">${accountText("유학생", "留学生", "EJU", "留学生")}</button>
+ </div>${s.view ? admissionFilters(s.view === "past") : ""}<details class="quick-compare"><summary>${icon("compare", 17)}${t("내 점수와 비교", "成績と比較")}${icon("down", 16)}</summary>
+ ${
+   s.view
+     ? forecastForm()
+     : `<form id="quick-score"><label>${t("EJU 일본어 (작문 제외)", "EJU 日本語（記述除く）")}<input inputmode="numeric" type="number" name="jp" min="0" max="400" required placeholder="0 – 400" value="${h(plan.draft.jp)}"></label>
  ${[250, 300, 350].map((n) => `<button type="button" data-preset="${n}">${n}${t("점", "点")}</button>`).join("")}
- <button type="submit">${t("출원 기준 비교", "出願条件と比較")}${icon("arrow", 16)}</button></form></details></div>`;
+ <button type="submit">${t("출원 기준 비교", "出願条件と比較")}${icon("arrow", 16)}</button></form>`
+ }</details></div>`;
 }
 function sectionHeading() {
   if (isHome()) return hero();
@@ -114,7 +165,12 @@ function sectionHeading() {
   const title = rank
     ? t("대학 순위", "大学順位")
     : s.tab === "directory"
-      ? t("대학 둘러보기", "大学を探す")
+      ? accountText(
+          "전국 대학 찾기",
+          "全国の大学を探す",
+          "Find universities",
+          "查找全国大学",
+        )
       : s.tab === "score"
         ? t("내 점수로 대학 찾기", "成績で大学を探す")
         : label(s.tab);
@@ -154,7 +210,9 @@ function quickLinks() {
   return `<aside class="rail"><div class="quick-links"><h2>${t("빠른 입결 탐색", "クイック入試検索")}</h2>${links.map(([tab, title, kind]) => `<button ${kind ? `data-shortcut="${kind}"` : `data-nav="${tab}"`}>${title}${icon("right", 15)}</button>`).join("")}</div></aside>`;
 }
 function footer() {
-  return `<footer><div class="frame foot">${logo()}<div>
+  return `<button class="back-to-top" data-act="top" aria-label="${accountText("맨 위로 이동", "トップへ戻る", "Back to top", "返回顶部")}" ${window.scrollY > 420 ? "" : "hidden"}>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  <footer><div class="frame foot">${logo()}<div>
  ${navLinks(["terms", "privacy"], s.tab)}<button data-act="help">${t("데이터 출처 및 산정 기준", "データ出典・算出方法")}</button></div>
  <small>© J-unirank · ${t("2027학년도 편차치 예측 기준 · 대학 본부 소재지 기준", "2027年度 予想偏差値・本部所在地を表示")}</small></div></footer>`;
 }
@@ -186,8 +244,8 @@ function schoolLinks(u) {
 }
 function universityCard(u) {
   return `<div class="directory-card"><button class="profile" data-open="${u.id}">${universityMark(u)}<span><strong>${name(u)}</strong><small>${sub(u)}</small></span></button>
- <p>${type(u.type)} · ${pref(u.pref)} <b>${t("평균 편차치", "平均偏差値")} ${average(u)}</b></p>
- <div><button data-open="${u.id}" data-unit="">${t("학과", "学科")} ${count(u.units.length)} ${icon("right", 13)}</button>${actions(u)}</div></div>`;
+ <p><span class="school-meta"><span class="tag t${types.indexOf(u.type)}">${type(u.type)}</span><span>·</span>${pref(u.pref)}</span> <b>${t("평균 편차치", "平均偏差値")} ${average(u)}</b></p>
+ <div><button data-open="${u.id}" data-unit="">${accountText("모집단위", "募集単位", "Programs", "招生专业")} ${count(u.units.length)} ${icon("right", 13)}</button>${actions(u)}</div></div>`;
 }
 function exploreSchools() {
   return `<section class="browse"><div><h2>${t("대학 둘러보기", "大学を探す")}</h2><button data-nav="directory">${t("전체 보기", "すべて表示")}${icon("right", 16)}</button></div><div class="school-grid">${db.slice(0, 6).map(universityCard).join("")}</div></section>`;
@@ -246,14 +304,20 @@ function browseUniversities() {
     `<div class="indicator-row"><b>${ranks.get(value(u))}</b>${base(u)}<span><small>${title}</small>${count(value(u))}</span>${actions(u)}</div>`;
   return `${
     metric
-      ? `<div class="indicators">${Object.entries(indicators)
-          .map(
-            ([k, [name]]) =>
-              `<button data-indicator="${k}" aria-pressed="${key === k}">${name}</button>`,
-          )
-          .join(
-            "",
-          )}</div><p class="note">${key === "capacity" ? accountText("2025학년도 주·야간 학부 정원 합계입니다. 편입, 대학원, 통신 과정은 제외합니다.", "2025年度の昼夜の学部入学定員です。編入・大学院・通信課程を除きます。", "2025 undergraduate capacity, excluding transfers, graduate and distance programs.", "2025 年日夜间本科招生名额总数，不含插班、研究生和函授课程。") + " " + link("https://www.mext.go.jp/a_menu/koutou/ichiran/mext_00050.html", "文部科学省") : t("J-unirank에 수록된 자료 기준입니다. 미수록 대학은 제외하며 자료 수는 실제 모집인원과 다릅니다.", "収録データを集計し、未収録の大学を除きます。資料数は募集人数と異なります。")}</p>`
+      ? `<div class="indicators"><select data-indicator-select aria-label="${label("indicators")}">
+          ${Object.entries(indicators)
+            .map(
+              ([k, [name]]) =>
+                `<option value="${k}" ${key === k ? "selected" : ""}>${name}</option>`,
+            )
+            .join("")}</select>${Object.entries(indicators)
+            .map(
+              ([k, [name]]) =>
+                `<button data-indicator="${k}" aria-pressed="${key === k}">${name}</button>`,
+            )
+            .join(
+              "",
+            )}</div><p class="note">${key === "capacity" ? accountText("2025학년도 주·야간 학부 정원 합계입니다. 편입, 대학원, 통신 과정은 제외합니다.", "2025年度の昼夜の学部入学定員です。編入・大学院・通信課程を除きます。", "2025 undergraduate capacity, excluding transfers, graduate and distance programs.", "2025 年日夜间本科招生名额总数，不含插班、研究生和函授课程。") + " " + link("https://www.mext.go.jp/a_menu/koutou/ichiran/mext_00050.html", "文部科学省") : t("J-unirank에 수록된 자료 기준입니다. 미수록 대학은 제외하며 자료 수는 실제 모집인원과 다릅니다.", "収録データを集計し、未収録の大学を除きます。資料数は募集人数と異なります。")}</p>`
       : ""
   }
  ${filters()}<div class="resultbar"><div><b>${metric ? title : t("대학 목록", "大学一覧")}</b><strong>${count(n)}</strong>
@@ -261,7 +325,14 @@ function browseUniversities() {
  ${n ? `<div class="${metric ? "table" : "school-grid"}">${subset.map(metric ? row : universityCard).join("")}</div>${pagination(n)}` : `<div class="empty">${t("조건에 맞는 결과가 없어요.", "条件に一致する結果がありません。")}</div>`}`;
 }
 function shellAction(d, el) {
-  if (d.act === "menu") {
+  if (d.act === "top") {
+    window.scrollTo({
+      top: 0,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  } else if (d.act === "menu") {
     const menu = $("#menu-panel");
     menu.hidden = !menu.hidden;
     el.setAttribute("aria-expanded", !menu.hidden);
@@ -300,7 +371,18 @@ function shellAction(d, el) {
   } else return false;
   return true;
 }
+window.addEventListener(
+  "scroll",
+  () => {
+    const button = $(".back-to-top");
+    if (button && button.hidden !== window.scrollY <= 420)
+      button.hidden = window.scrollY <= 420;
+  },
+  { passive: true },
+);
 document.addEventListener("change", (e) => {
+  if (e.target.matches("[data-indicator-select]"))
+    return shellAction({ indicator: e.target.value }, e.target);
   if (!e.target.matches("[data-metrics]")) return;
   s.metrics = e.target.checked ? "" : "all";
   if (s.metrics === "all" || ["bf", "scored"].includes(s.band)) s.band = "";

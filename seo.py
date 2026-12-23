@@ -51,10 +51,10 @@ _FALLBACK_CSS = """<style>
 # verified translation is available. Numbers come from ranking.prepare().
 _LABELS = {
     "": (
-        "일본 대학·학과별 편차치와 유학생 전형",
-        "日本の大学・学科別偏差値と留学生入試",
-        "Japanese university scores and international admissions",
-        "日本大学专业偏差值与留学生入学考试",
+        "일본 대학 전형별 입시결과와 학과별 편차치, 유학생 전형",
+        "日本の大学の入試結果・学科別偏差値と留学生入試",
+        "Japanese university admission results, scores and international admissions",
+        "日本大学录取结果、专业偏差值与留学生入学考试",
     ),
     "universities/": (
         "일본 대학 목록",
@@ -230,6 +230,8 @@ def _render(request, lang, section):
     school = None
     tail = section
     query = {"tab": ROUTES[section]}
+    if not section and not school_id:
+        query["view"] = "past"
     if school_id:
         school = schools.get(school_id)
         admissions = section == "admissions/"

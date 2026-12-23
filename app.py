@@ -10,7 +10,7 @@ from time import perf_counter_ns
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from rocksdict import Options, Rdict, WriteBatch
 
@@ -98,6 +98,26 @@ async def lifespan(app):
             "examRecords": sum(bool(c.get("exams")) for c in cuts),
             "universityGroups": len({g["id"] for r in rows for g in r["groups"]}),
         }
+        past_ids = set()
+        for source, metric in (
+            ("methods", "methods"),
+            ("results", "generalResults"),
+            ("special", "specialResults"),
+        ):
+            dataset = json.loads((ROOT / "data" / f"{source}.json").read_bytes())
+            records = dataset["schools"]
+            archived = dataset.get("archive", {})
+            if not records.keys() <= app.state.schools.keys() | archived.keys():
+                raise ValueError(f"Unknown university in {source}")
+            app.state.info[metric] = sum(len(table[1]) for table in records.values())
+            app.state.info[metric + "Schools"] = len(records)
+            if source != "methods":
+                past_ids.update(records)
+            del records, dataset
+        app.state.info["pastResults"] = (
+            app.state.info["generalResults"] + app.state.info["specialResults"]
+        )
+        app.state.info["pastResultsSchools"] = len(past_ids)
         yield
     finally:
         db.close()
@@ -158,6 +178,21 @@ def logo(school: str):
         media_type="image/webp",
         headers={"Cache-Control": "public,max-age=86400"},
     )
+
+
+@app.get("/api/methods")
+def admission_methods():
+    return FileResponse(ROOT / "data" / "methods.json", media_type="application/json")
+
+
+@app.get("/api/results")
+def past_results():
+    return FileResponse(ROOT / "data" / "results.json", media_type="application/json")
+
+
+@app.get("/api/special")
+def special_results():
+    return FileResponse(ROOT / "data" / "special.json", media_type="application/json")
 
 
 @app.get("/api/catalog")

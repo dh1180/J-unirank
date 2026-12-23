@@ -157,6 +157,13 @@ function state() {
     get = (k) => p.get(k) || "";
   return {
     tab: tabs.includes(get("tab")) ? get("tab") : "major",
+    view: !get("tab")
+      ? "past"
+      : get("tab") === "major" && ["methods", "past"].includes(get("view"))
+        ? get("view")
+        : "",
+    phase: get("phase"),
+    threshold: get("threshold"),
     metrics: get("metrics"),
     indicator: get("indicator"),
     result: get("result"),
@@ -671,6 +678,7 @@ function compare() {
 }
 function results() {
   const container = $("#results");
+  if (s.tab === "major" && s.view) return renderAdmissions(container);
   if (accountTabs.includes(s.tab)) {
     container.innerHTML = accountPage();
     return;
@@ -941,6 +949,7 @@ function detail(u) {
     markSource(p) +
     campusInfo(u) +
     membership(u) +
+    schoolAdmissions(u) +
     '<div class="switch"><button class="' +
     (!c && !major ? "on" : "") +
     '" data-panel="score">' +
@@ -1114,9 +1123,20 @@ document.addEventListener("click", (ev) => {
     update(true);
     return;
   }
-  if (d.nav) return go(d.nav);
+  if (d.view)
+    return go("major", d.school ? map.get(d.school).ja : s.q, !d.school, {
+      view: d.view,
+    });
+  if (d.act === "reload-methods") return results();
+  if (d.nav)
+    return go(d.nav, "", false, d.nav === "major" ? { view: "past" } : {});
   if (d.act === "reset")
-    return go(s.tab, "", false, s.tab === "groups" ? { group: s.group } : {});
+    return go(
+      s.tab,
+      "",
+      false,
+      s.tab === "groups" ? { group: s.group } : s.view ? { view: s.view } : {},
+    );
   if (d.act === "go") {
     if (!s.q) {
       $("#query").focus();
@@ -1314,7 +1334,8 @@ async function init() {
         .then((r) => r.json())
         .catch(() => ({}));
   await initAccount();
-  advisor.enabled = (await options).ai === true;
+  admissionInfo = await options;
+  advisor.enabled = admissionInfo.ai === true;
   s = state();
   render();
 }
