@@ -99,6 +99,8 @@ async def lifespan(app):
             "universityGroups": len({g["id"] for r in rows for g in r["groups"]}),
         }
         past_ids = set()
+        # Keep the encoded subsets, not a second in-memory catalog of parsed rows.
+        entries = {school_id: {} for school_id in app.state.schools}
         for source, metric in (
             ("methods", "methods"),
             ("results", "generalResults"),
@@ -113,11 +115,23 @@ async def lifespan(app):
             app.state.info[metric + "Schools"] = len(records)
             if source != "methods":
                 past_ids.update(records)
+            for school_id, table in records.items():
+                if school_id not in entries:
+                    continue  # A former institution with no current catalog page.
+                labels = dataset.get("faculties", {})
+                entries[school_id][source] = {
+                    "table": table,
+                    "faculties": {
+                        r[0]: labels[r[0]] for r in table[1] if r[0] in labels
+                    },
+                }
             del records, dataset
         app.state.info["pastResults"] = (
             app.state.info["generalResults"] + app.state.info["specialResults"]
         )
         app.state.info["pastResultsSchools"] = len(past_ids)
+        app.state.entries = {key: encode(value) for key, value in entries.items()}
+        del entries
         yield
     finally:
         db.close()
@@ -193,6 +207,17 @@ def past_results():
 @app.get("/api/special")
 def special_results():
     return FileResponse(ROOT / "data" / "special.json", media_type="application/json")
+
+
+@app.get("/api/universities/{school}/entries")
+def university_entries(school: str):
+    if school not in app.state.entries:
+        raise HTTPException(404, "Unknown university")
+    return Response(
+        app.state.entries[school],
+        media_type="application/json",
+        headers={"Cache-Control": "public,max-age=300"},
+    )
 
 
 @app.get("/api/catalog")

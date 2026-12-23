@@ -137,7 +137,7 @@
 .admission-row:hover {
   background: #fffafa;
 }
-.ad-campus button,
+.ad-campus :is(button, a),
 .ad-major button {
   font-size: 15px;
   text-align: left;
@@ -164,7 +164,7 @@
   height: 100%;
   object-fit: contain;
 }
-.ad-campus button:hover,
+.ad-campus :is(button, a):hover,
 .ad-major button:hover,
 .ad-sources a:hover {
   color: var(--accent);
@@ -354,7 +354,7 @@
     width: 29px;
     padding: 1px;
   }
-  .ad-campus button {
+  .ad-campus :is(button, a) {
     gap: 8px;
   }
   .ad-phase {

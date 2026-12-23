@@ -69,7 +69,7 @@ class SearchPagesTest(unittest.TestCase):
                 self.assertIn(row["ja"], html)
                 self.assertIn(f"{row['avg']:.3f}", html)
                 self.assertEqual(state["id"], row["id"])
-                self.assertEqual(state["panel"], "major")
+                self.assertEqual(state["panel"], "overview")
                 self.assertEqual(schema["about"]["name"], row["ja"])
                 self.assertIn(f'href="{path}admissions/"', html)
                 page, state, _ = self.check_page(
@@ -77,6 +77,23 @@ class SearchPagesTest(unittest.TestCase):
                 )
                 self.assertEqual(state["panel"], "cuts")
                 self.assertIn(str(row["cuts"][0]["year"]), page)
+
+    def test_university_entries(self):
+        for key in ("methods", "results", "special"):
+            source = self.client.get("/api/" + key).json()
+            for school in self.schools:
+                school_id = school["id"]
+                table = source["schools"].get(school_id)
+                actual = app.state.entries[school_id]
+                self.assertEqual(json.loads(actual).get(key, {}).get("table"), table)
+            response = self.client.get("/api/universities/8302c97c77/entries")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(
+                response.json()[key]["table"], source["schools"]["8302c97c77"]
+            )
+        self.assertEqual(
+            self.client.get("/api/universities/unknown/entries").status_code, 404
+        )
 
     def test_sitemap_only_lists_real_content(self):
         robots = self.client.get("/robots.txt").text

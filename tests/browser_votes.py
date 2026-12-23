@@ -77,7 +77,7 @@ def check_ranking(page, url, total):
     get("[data-vs=more]").click()
     expect(get(".vs-row")).to_have_count(80)
     get(".vs-row").first.click()
-    get("dialog[open]").wait_for()
+    get(".university h1").wait_for()
     page.keyboard.press("Escape")
 
 

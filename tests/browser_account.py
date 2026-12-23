@@ -43,7 +43,7 @@ def account_flow(page, url):
     schools.wait_for()
     get(".acct-check").click()
     majors.click()
-    get("dialog[open]").wait_for()
+    get(".university h1").wait_for()
     get("[data-act=close]").click()
 
     get(".acct-overview [data-nav=score]").click()
@@ -117,11 +117,11 @@ def localized_navigation(page, url):
     get = page.locator
     school = "8302c97c77"
     page.goto(f"{url}en/universities/{school}/")
-    get("dialog[open]").wait_for()
+    get(".university h1").wait_for()
     assert page.evaluate("[s.id, lang, s.panel, s.tab]") == [
         school,
         "en",
-        "major",
+        "overview",
         "directory",
     ]
     get("[data-act=close]").click()
@@ -132,7 +132,7 @@ def localized_navigation(page, url):
     page.go_back()
     assert page.evaluate("s.tab") == "directory"
     page.goto(f"{url}zh/universities/{school}/admissions/")
-    get("dialog[open]").wait_for()
+    get(".university h1").wait_for()
     assert page.evaluate("[s.id, lang, s.panel]") == [school, "zh", "cuts"]
     for locale in ("ja", "en", "zh"):
         page.goto(url + locale + "/")

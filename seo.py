@@ -76,6 +76,12 @@ _LABELS = {
     ),
     "avg": ("평균 편차치", "平均偏差値", "Mean hensachi", "平均偏差值"),
     "unit": ("학과·모집단위", "学科・募集単位", "Programs", "专业与招生单位"),
+    "overview": (
+        "대학 정보 · 입시결과 · 편차치",
+        "大学情報・入試結果・偏差値",
+        "Overview, results and scores",
+        "大学信息、录取结果与偏差值",
+    ),
     "units": ("학과별 편차치", "学科別偏差値", "Program scores", "专业偏差值"),
     "score": ("예상 편차치", "予想偏差値", "Estimated hensachi", "预测偏差值"),
     "criteria": (
@@ -239,10 +245,10 @@ def _render(request, lang, section):
             raise HTTPException(404, "Unknown university or admissions page")
         tail = f"universities/{school_id}/" + (section if admissions else "")
         query.update(
-            tab="directory", id=school_id, panel="cuts" if admissions else "major"
+            tab="directory", id=school_id, panel="cuts" if admissions else "overview"
         )
         heading = (
-            f"{_name(school, lang)} · {labels[section if admissions else 'units']}"
+            f"{_name(school, lang)} · {labels[section if admissions else 'overview']}"
         )
         summary = (
             f"{school['ja']} · {school['pref']} · {labels['avg']} {_mean(school)}. "

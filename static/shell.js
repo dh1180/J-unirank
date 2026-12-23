@@ -217,9 +217,10 @@ function footer() {
  <small>© J-unirank · ${t("2027학년도 편차치 예측 기준 · 대학 본부 소재지 기준", "2027年度 予想偏差値・本部所在地を表示")}</small></div></footer>`;
 }
 function pageShell() {
-  const rail = !accountTabs.includes(s.tab) && s.tab !== "ai";
-  return `${header()}<div class="frame layout ${rail ? "with-rail" : "solo"} ${isHome() ? "landing" : ""}"><main>
- ${sectionHeading()}${s.tab === "score" ? scoreForm() : ""}<div id="results"></div>
+  const rail =
+    !isUniversity() && !accountTabs.includes(s.tab) && s.tab !== "ai";
+  return `${header()}<div class="frame layout ${isUniversity() ? "university" : ""} ${rail ? "with-rail" : "solo"} ${isHome() ? "landing" : ""}"><main>
+ ${isUniversity() ? universityHero(map.get(s.id)) : sectionHeading()}${s.tab === "score" ? scoreForm() : ""}<div id="results"></div>
  </main>${rail ? quickLinks() : ""}</div>
  ${comp.size && s.tab !== "compare" && !accountTabs.includes(s.tab) && !voteTabs.includes(s.tab) && s.tab !== "ai" ? `<button class="compare-bar" data-nav="compare">${icon("compare")}${label("compare")} (${comp.size}/3) ${icon("right", 15)}</button>` : ""}${footer()}`;
 }
@@ -233,7 +234,8 @@ function schoolLinks(u) {
     ).values(),
   ].sort((a, b) => b.year - a.year);
   const site =
-    u.logo?.type === "official" && /^https?:\/\//.test(u.logo.source)
+    ["official", "icon"].includes(u.logo?.type) &&
+    /^https?:\/\//.test(u.logo.source)
       ? u.logo.source
       : "";
   return `<div class="school-links">
@@ -243,7 +245,7 @@ function schoolLinks(u) {
  </div>`;
 }
 function universityCard(u) {
-  return `<div class="directory-card"><button class="profile" data-open="${u.id}">${universityMark(u)}<span><strong>${name(u)}</strong><small>${sub(u)}</small></span></button>
+  return `<div class="directory-card"><a href="${schoolHref(u)}" class="profile" data-open="${u.id}">${universityMark(u)}<span><strong>${name(u)}</strong><small>${sub(u)}</small></span></a>
  <p><span class="school-meta"><span class="tag t${types.indexOf(u.type)}">${type(u.type)}</span><span>·</span>${pref(u.pref)}</span> <b>${t("평균 편차치", "平均偏差値")} ${average(u)}</b></p>
  <div><button data-open="${u.id}" data-unit="">${accountText("모집단위", "募集単位", "Programs", "招生专业")} ${count(u.units.length)} ${icon("right", 13)}</button>${actions(u)}</div></div>`;
 }
@@ -337,18 +339,7 @@ function shellAction(d, el) {
     menu.hidden = !menu.hidden;
     el.setAttribute("aria-expanded", !menu.hidden);
   } else if (d.act === "copy-school") {
-    const address =
-      location.href.split("#")[0] +
-      "#" +
-      new URLSearchParams({
-        tab: "directory",
-        id: s.id,
-        panel: s.panel,
-        unit: s.unit,
-        selected: s.selected,
-        detailKind: s.detailKind,
-        lang,
-      });
+    const address = new URL(universityUrl(), location.href).href;
     const done = () => (el.textContent = t("복사 완료", "コピーしました"));
     const show = () => window.prompt(t("링크 복사", "リンクをコピー"), address);
     if (navigator.clipboard)
@@ -384,7 +375,7 @@ document.addEventListener("change", (e) => {
   if (e.target.matches("[data-indicator-select]"))
     return shellAction({ indicator: e.target.value }, e.target);
   if (!e.target.matches("[data-metrics]")) return;
-  s.metrics = e.target.checked ? "" : "all";
+  s.metrics = e.target.checked ? (isUniversity() ? "scored" : "") : "all";
   if (s.metrics === "all" || ["bf", "scored"].includes(s.band)) s.band = "";
   s.page = 1;
   results();
@@ -407,7 +398,10 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest("#menu-panel,[data-act=menu]")) dismissMenu();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") dismissMenu();
+  if (e.key === "Escape" && $("#menu-panel") && !$("#menu-panel").hidden) {
+    e.preventDefault();
+    dismissMenu();
+  }
 });
 
 function campusInfo(u) {
