@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def account_flow(page, url):
     get = page.locator
     page.goto(url)
+    get("[data-mode=major]").click()
     get(".majorline [data-bookmark]").first.click()
     get(".majorline [data-fav]").first.click()
     get(".acct-home").click()

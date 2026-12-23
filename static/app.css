@@ -340,9 +340,7 @@ h1 {
 }
 .line {
   display: grid;
-  grid-template-columns: 0.62fr 2.65fr 1.33fr 1.7fr 1.1fr 1.23fr;
-  padding: 0 19px 0 7px;
-  gap: 16px;
+  grid-template-columns: 7% minmax(0, 1fr) 15% 18% 112px 134px;
   align-items: center;
   min-height: 92px;
 }
@@ -532,12 +530,12 @@ article + article {
 }
 .acts {
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 .heart {
   color: #a1acb8;
-  width: 32px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
 }
 .heart.chosen,
 .heart:hover {
@@ -591,8 +589,6 @@ article + article {
   margin: 0 0 16px;
 }
 footer {
-  margin-top: 56px;
-  padding: 26px 0 40px;
   border-top: 1px solid var(--stroke);
 }
 footer .wrap {
@@ -828,10 +824,6 @@ article a {
       cover;
     padding: 26px 30px;
   }
-  .line {
-    grid-template-columns: 0.48fr 2.4fr 1.35fr 1.4fr 1.1fr 1.1fr;
-    gap: 10px;
-  }
   .mark:not(.main-mark) {
     width: 50px;
   }
@@ -847,12 +839,6 @@ article a {
   }
   .head {
     gap: 35px;
-  }
-  .acts {
-    gap: 4px;
-  }
-  .add {
-    padding: 6px 9px;
   }
   .comp {
     padding: 12px;
@@ -888,9 +874,6 @@ article a {
   .meta,
   .headings span:nth-child(3) {
     display: none;
-  }
-  .line {
-    grid-template-columns: 0.5fr 2.8fr 1.45fr 1fr 1.3fr;
   }
   .school small {
     display: none;
@@ -1051,10 +1034,10 @@ article a {
   }
   .line:not(.headings) {
     grid-template-columns: 29px minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
+    grid-template-rows: minmax(64px, auto) auto;
     gap: 0 9px;
     padding: 10px 11px 9px;
-    min-height: 108px;
+    min-height: 122.5px;
   }
   .rank {
     grid-area: 1/1;
@@ -1114,10 +1097,6 @@ article a {
 
   .heart svg {
     width: 18px;
-  }
-  .add {
-    font-size: 12px;
-    padding: 5px 8px;
   }
   .cutline {
     padding: 12px 14px;

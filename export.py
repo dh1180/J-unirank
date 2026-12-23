@@ -50,6 +50,13 @@ html = html.replace(
     "</head>",
     "<script>window.catalog="
     + safe(rows)
+    + ";window.admissionData="
+    + safe(
+        {
+            key: json.loads((ROOT / "data" / f"{key}.json").read_bytes())
+            for key in ("methods", "results", "special")
+        }
+    )
     + ";window.marks="
     + safe(marks)
     + ";</script></head>",
