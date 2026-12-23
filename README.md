@@ -59,6 +59,12 @@ python -m uvicorn app:app --no-access-log --host 127.0.0.1 --port 8000
 - [대학군](http://127.0.0.1:8000/#tab=groups&group=gmarch&lang=ko)은 구제국대, 소케이, 소케이조치, GMARCH, MARCH, 칸칸도리츠, 닛토코마센, 산킨코류 8개를 담았습니다. [일본 입시에서 쓰는 통칭](https://plus.daigaku-fair.jp/news/112/)에 따른 분류로 중복 소속을 허용합니다. 그룹을 바꿔도 전국 순위는 유지됩니다. 교명 검색, 학과, 전형, 성적 비교에서도 대학군을 선택할 수 있습니다.
 - [본고사 필터](http://127.0.0.1:8000/#tab=eju&exam=any&lang=ko)는 여러 조건을 같은 전형에 적용합니다. 예를 들어 면접과 소논문을 함께 선택하면 두 가지 모두 표시된 전형만 남습니다. 필기 없음에는 면접·구술이 포함될 수 있고 본고사 없음에도 서류나 외부 성적이 필요할 수 있습니다. 자료에 시험이 누락된 경우는 시험 면제로 해석하지 않습니다. 개별 대학의 영어 시험과 TOEFL 제출을 구분합니다.
 
+## 대학 상세 페이지
+
+[도쿄대학](https://j-unirank-production.up.railway.app/universities/8302c97c77/)처럼 현재 목록의 774개교마다 `/universities/{id}/`에서 대학 정보, 2026 입시결과, 2027 전형 예측, 학과별 편차치와 유학생 전형을 볼 수 있습니다. 대학명이나 로고를 누르면 해당 학교 페이지가 열립니다. 학교별 전형 자료는 대학 ID로 한정하고 대학 정보의 편차치 그래프는 편차치가 높은 순으로 최대 6개 모집단위를 표시합니다. 전형 예측 탭에서는 BF까지 기본으로 표시합니다.
+
+탭과 검색 조건을 선택한 뒤 ‘링크 복사’를 누르면 같은 화면을 공유할 수 있습니다. 유학생 자료가 있는 학교는 `/universities/{id}/admissions/`로 바로 이동할 수 있습니다. 일본어·영어·중국어 페이지는 각각 `/ja/`, `/en/`, `/zh/`로 시작합니다. 2026년 자료에만 등장하는 과거 학교는 원문 기록으로 확인할 수 있습니다.
+
 ## 학과별 편차치 검색
 
 [학과 검색](https://j-unirank-production.up.railway.app/#tab=major&lang=ko)에서 교토대 정보, 京大 情報, 기계공학과, 간호학과 등을 입력합니다. 컴공처럼 줄여서 검색하면 컴퓨터과학·정보공학 등 관련 전공도 포함합니다. 국립·공립·사립, 본부 소재지, 편차치 구간으로 좁힐 수 있습니다. 편차치 오름차순과 내림차순 모두 BF는 마지막에 표시됩니다.
@@ -142,6 +148,7 @@ sh demo.sh --spark
 | `/api/catalog` | 검색·필터·비교용 대학 목록과 학과별 편차치, 대학군, 전형과 점수 조건 |
 | `/api/rankings?limit=20` | 평균 편차치순 상위 1~800개 요청. 평균, 반영 모집단위 수, 범위와 전국 순위를 반환하며 전부 BF인 대학은 제외 |
 | `/api/universities/{id}` | 대학별 모집단위, 전형과 출처 |
+| `/api/universities/{id}/entries` | 대학 ID에 해당하는 2026 일반선발·추천형·종합형 실적 및 2027 방식별 예측. 자료가 없는 항목은 응답에서 제외 |
 | `/api/logos/{id}` | 대학 로고 WebP. 기존 `/api/thumbs/{id}`도 같은 파일을 반환 |
 | `/api/experiment?limit=20` | 1~100개 조회 대조 |
 
@@ -153,6 +160,7 @@ python -m unittest discover -s tests -v
 python -m playwright install chromium
 # 서버를 켜둔 상태로 별도 터미널에서 실행
 python tests/browser.py
+python tests/browser_university.py http://127.0.0.1:8000/
 # 아래 테스트는 각각 임시 DB와 서버를 만듭니다.
 python tests/browser_account.py
 python tests/browser_votes.py

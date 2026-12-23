@@ -395,12 +395,7 @@ function planAction(d) {
     return true;
   }
   if (d.history) {
-    s.id = d.history;
-    s.panel = "cuts";
-    s.selected = "";
-    s.detailKind = "admitted_min";
-    update(true);
-    modal();
+    openUniversity(d.history, "cuts", { detailKind: "admitted_min" });
     return true;
   }
   if ("exam" in d) {

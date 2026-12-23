@@ -226,8 +226,11 @@ function unitHead() {
 function unitRow([u, p]) {
   const attr = unitButton(u, p);
   return (
-    '<div class="majorline"><button class="school"' +
-    attr +
+    '<div class="majorline"><a class="school" href="' +
+    schoolHref(u) +
+    '" data-open="' +
+    u.id +
+    '"' +
     ">" +
     universityMark(u) +
     "<span><strong>" +
@@ -236,7 +239,7 @@ function unitRow([u, p]) {
     type(u.type) +
     " · " +
     pref(u.pref) +
-    "</small></span></button>" +
+    "</small></span></a>" +
     '<button class="m-faculty"' +
     attr +
     ">" +
@@ -376,7 +379,9 @@ function unitPanel(u) {
   return (
     '<div class="unit-tools"><label>' +
     icon("search", 17) +
-    '<input type="search" autocomplete="off" id="unit-query" aria-label="' +
+    '<input type="search" autocomplete="off" value="' +
+    h(s.q) +
+    '" id="unit-query" aria-label="' +
     title +
     '" placeholder="' +
     title +
@@ -390,7 +395,7 @@ function unitPanel(u) {
       "2027年度 学部学科ランク · BFはボーダー未設定",
     ) +
     '</p><div id="unit-list">' +
-    unitList(u) +
+    unitList(u, s.q) +
     "</div>"
   );
 }

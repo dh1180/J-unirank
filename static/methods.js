@@ -38,33 +38,6 @@ function admissionEdition() {
     : admissionInfo[key];
   return `<strong>${past ? 2026 : 2027}${accountText("학년도", "年度", "", "年")}</strong><span>${accountText("전국 ", "", "", "全国 ")}${schools ? count(schools) : "–"}${accountText("개 대학", "校", " schools", "所大学")}</span><span>${accountText("입결 ", "", "", "")}${n ? count(n) : "–"}${accountText("건", "件", " records", "条")}</span>`;
 }
-function schoolAdmissions(u) {
-  return `<div class="school-admissions">${[
-    [
-      "methods",
-      accountText(
-        "2027 전형별 예측",
-        "2027 方式別予想",
-        "2027 forecasts",
-        "2027 招生预测",
-      ),
-    ],
-    [
-      "past",
-      accountText(
-        "2026 입시결과",
-        "2026 入試結果",
-        "2026 results",
-        "2026 录取结果",
-      ),
-    ],
-  ]
-    .map(
-      ([view, title]) =>
-        `<button data-view="${view}" data-school="${u.id}">${title}${icon("right", 14)}</button>`,
-    )
-    .join("")}</div>`;
-}
 function methodPhase(row, past) {
   const value = row[2];
   if (value === "suisen" || value === "sougou") return value;
@@ -93,6 +66,33 @@ function methodPhase(row, past) {
       ? "combined"
       : "common";
 }
+function schoolRows(u, table, labels, past) {
+  const [file, records] = table,
+    facs = new Map(u.faculties);
+  return records.map((row) => {
+    const phase = methodPhase(row, past);
+    const unit = !past && Number.isInteger(row[8]) ? u.units[row[8]] : null;
+    const faculty = facs.get(row[0]) || labels?.[row[0]] || row[0],
+      major = row[past ? 8 : 9] || "",
+      track = row[past ? 9 : 10] || "";
+    const search = clean(
+      [
+        row[0],
+        row[1],
+        row[2],
+        faculty,
+        major,
+        track,
+        ...admissionPhases[phase],
+        phase.startsWith("common") || phase === "combined" || (!past && row[6])
+          ? "공통테스트 共テ 共通テスト"
+          : "",
+        !past && row[4] === "BF" ? "BF" : "",
+      ].join("|"),
+    );
+    return { u, row, file, phase, unit, faculty, major, track, search };
+  });
+}
 function buildAdmissionIndex(key) {
   if (admissionIndex.has(key)) return admissionIndex.get(key);
   const source = admissionData[key].schools,
@@ -118,34 +118,12 @@ function buildAdmissionIndex(key) {
   );
   for (const u of [...db, ...historical]) {
     if (!source[u.id]) continue;
-    const [file, records] = source[u.id],
-      facs = new Map(u.faculties);
-    const rows = records.map((row) => {
-      const phase = methodPhase(row, past);
-      const unit = !past && Number.isInteger(row[8]) ? u.units[row[8]] : null;
-      const faculty =
-          facs.get(row[0]) || admissionData[key].faculties?.[row[0]] || row[0],
-        major = row[past ? 8 : 9] || "",
-        track = row[past ? 9 : 10] || "";
-      const search = clean(
-        [
-          row[0],
-          row[1],
-          row[2],
-          faculty,
-          major,
-          track,
-          ...admissionPhases[phase],
-          phase.startsWith("common") ||
-          phase === "combined" ||
-          (!past && row[6])
-            ? "공통테스트 共テ 共通テスト"
-            : "",
-          !past && row[4] === "BF" ? "BF" : "",
-        ].join("|"),
-      );
-      return { u, row, file, phase, unit, faculty, major, track, search };
-    });
+    const rows = schoolRows(
+      u,
+      source[u.id],
+      admissionData[key].faculties,
+      past,
+    );
     index.push({ u, rows });
   }
   admissionIndex.set(key, index);
@@ -173,7 +151,14 @@ function admissionGroups(key) {
   }
   return admissionIndex.get("allPast");
 }
-function matchingAdmissions(key) {
+// National search starts with numeric forecasts. A profile lists every method,
+// including BF, so a school with only BF entries still has a usable tab.
+function onlyNumericMethods() {
+  return isUniversity()
+    ? s.metrics === "scored"
+    : s.metrics !== "all" && s.band !== "bf";
+}
+function matchingAdmissions(key, groups = admissionGroups(key)) {
   const past = key === "results",
     query = unitQuery(s.q),
     out = [];
@@ -184,7 +169,7 @@ function matchingAdmissions(key) {
     query.every((q) => q.join(" ") !== tokensBySpace.join(" "))
   )
     query.push(tokensBySpace);
-  for (const { u, rows } of admissionGroups(key)) {
+  for (const { u, rows } of groups) {
     if (
       (s.pref && u.pref !== s.pref) ||
       (s.type && s.type !== u.type) ||
@@ -222,7 +207,7 @@ function matchingAdmissions(key) {
             ? score !== "BF"
             : s.band
               ? typeof score !== "number" || !scoreMatches(score)
-              : s.metrics !== "all" && typeof score !== "number" && pct == null
+              : onlyNumericMethods() && typeof score !== "number" && pct == null
         )
           continue;
       }
@@ -270,7 +255,7 @@ function matchingAdmissions(key) {
   }
   return out;
 }
-function admissionFilters(past) {
+function admissionFilters(past, phases) {
   const tx = accountText;
   const options = Object.entries(admissionPhases)
     .filter(([key]) =>
@@ -287,7 +272,7 @@ function admissionFilters(past) {
   const phase = select(
     "phase",
     tx("전체 전형", "全方式", "All methods", "全部方式"),
-    options,
+    phases ? options.filter(([k]) => phases.has(k)) : options,
   );
   const sector = select(
     "type",
@@ -301,7 +286,9 @@ function admissionFilters(past) {
   );
   const order = select(
     "sort",
-    tx("대학 순위순", "大学順位順", "By rank", "按大学排名"),
+    phases
+      ? tx("기본 순서", "掲載順", "Default order", "默认排序")
+      : tx("대학 순위순", "大学順位順", "By rank", "按大学排名"),
     [
       ...(past
         ? [
@@ -350,7 +337,7 @@ function admissionFilters(past) {
               tx("득점률 높은순", "得点率の高い順", "Highest %", "得分率降序"),
             ],
           ]),
-      ["name", t("대학명순", "大学名順")],
+      ...(phases ? [] : [["name", t("대학명순", "大学名順")]]),
     ],
   );
   const threshold = past
@@ -393,6 +380,8 @@ function admissionFilters(past) {
             : tx("득점률 공개", "得点率あり", "With score", "已公开"),
         ]),
       );
+  if (phases)
+    return `<div class="uni-filters">${phase}${threshold}${order}</div>`;
   const more = !!(s.group || s.threshold || s.band || s.pref || s.sort);
   return `<div class="controls method-filters"><div class="dropdowns">${sector}${phase}<button data-act="method-filters" aria-expanded="${more || showMoreMethods}" aria-controls="more-filters">${icon("sort", 16)}${tx("상세 필터", "絞り込み", "Filters", "筛选")}${icon("down", 14)}</button></div>
  <div class="dropdowns" id="more-filters" ${more || showMoreMethods ? "" : "hidden"}>${region}${groupSelect()}${past ? "" : deviationBand()}${threshold}${order}</div></div>`;
@@ -595,20 +584,24 @@ function admissionRow(item, past, headers) {
   const schoolAction = u.history
     ? 'data-act="archive-details"'
     : `data-open="${u.id}"`;
+  const identity = universityMark(u) + "<strong>" + name(u) + "</strong>";
+  const campus = u.history
+    ? `<button ${schoolAction}>${identity}</button>`
+    : `<a href="${schoolHref(u)}" ${schoolAction}>${identity}</a>`;
   return `<tr class="admission-row">
-  <td class="ad-campus"><button ${schoolAction}>${universityMark(u)}<strong>${name(u)}</strong></button></td>
+  <td class="ad-campus">${campus}</td>
   <td class="ad-phase"><span data-phase="${phase}">${segment}</span><small>${year}${tx("학년도", "年度", "", "年")}</small></td>
-  <td class="ad-major"><button ${unit ? unitButton(u, unit) : schoolAction}>${h(primary)}</button><small>${h(extra.filter(Boolean).join(" · "))}</small></td>
+  <td class="ad-major"><button ${unit ? unitButton(u, unit) : isUniversity() ? 'data-act="archive-details"' : schoolAction}>${h(primary)}</button><small>${h(extra.filter(Boolean).join(" · "))}</small></td>
   <td class="ad-single" data-caption="${headers[3]}">${a}</td>
   <td class="ad-single" data-caption="${headers[4]}">${b}</td>
   <td class="ad-metrics">${stats}<details><summary>${tx("전체 입결 지표 보기", "詳細を見る", "View details", "查看详细指标")}${icon("down", 13)}</summary>
   <section>${detail}<p lang="ja">${h(original)}</p><div class="ad-sources">${refs}</div>${u.history ? "" : actions(u, unit)}</section></details></td>
  </tr>`;
 }
-function admissionList(key, container) {
+function admissionList(key, container, groups) {
   const past = key === "results",
     tx = accountText;
-  const rows = matchingAdmissions(key),
+  const rows = matchingAdmissions(key, groups),
     n = rows.length;
   s.page = Math.min(s.page, Math.max(1, Math.ceil(n / 20)));
   const headers = admissionHeading(past);
@@ -617,7 +610,7 @@ function admissionList(key, container) {
     : tx("예상 입결", "入試予想", "Forecasts", "录取预测");
   const metrics = past
     ? `<label class="ad-metrics-toggle"><input type="checkbox" data-published ${s.metrics === "admitted" ? "checked" : ""}>${tx("합격자 수 공개 전형만 보기", "合格者数のある方式のみ", "With admitted counts", "仅显示录取人数已公布的方式")}</label>`
-    : `<label class="ad-metrics-toggle"><input type="checkbox" data-metrics ${s.metrics !== "all" && s.band !== "bf" ? "checked" : ""}>${tx("입결 지표 있는 결과만 보기", "数値のある結果のみ", "With scores only", "仅有分数")}</label>`;
+    : `<label class="ad-metrics-toggle"><input type="checkbox" data-metrics ${onlyNumericMethods() ? "checked" : ""}>${tx("입결 지표 있는 결과만 보기", "数値のある結果のみ", "With scores only", "仅有分数")}</label>`;
   const note = past
     ? tx(
         "2026학년도 일반선발·학교추천형·종합형 자료입니다. 사립 종합형 지원자는 최종 지원 인원입니다. 경쟁률은 공표값을 쓰며, 미공개 수치는 –로 표시합니다.",

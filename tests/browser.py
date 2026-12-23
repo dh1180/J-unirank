@@ -72,9 +72,20 @@ with sync_playwright() as ctx:
     assert "모집인원" in get(".ad-table th").nth(4).inner_text()
     get(".ad-metrics summary").first.click()
     assert "result/suisen/national/" in get(".ad-sources a").first.get_attribute("href")
-    get(".ad-campus button").first.click()
-    get("dialog [data-view=methods]").click()
+    get(".ad-campus a").first.click()
+    assert not get("dialog[open]").count()
+    assert "도쿄대학" in get(".university h1").inner_text()
+    if not target.startswith("file:"):
+        assert p.url.endswith("/universities/8302c97c77/")
+    get(".uni-tabs [data-panel=past]").click()
+    p.select_option("[data-filter=phase]", "front")
     assert get(".admission-row").count() == 6
+    assert "325.01" in get(".ad-metrics").first.inner_text()
+    get(".uni-tabs [data-panel=methods]").click()
+    assert get(".admission-row").count() == 6
+    get(".uni-crumb [data-act=close]").click()
+    assert get("#query").input_value() == "도쿄대"
+    assert get("[data-filter=phase]").input_value() == "suisen"
     get(".ad-result [data-act=reset]").click()
     get("[data-mode=major]").click()
     get(".majorline .school").first.wait_for()
@@ -211,10 +222,15 @@ with sync_playwright() as ctx:
     first = mark.get_attribute("src")
     assert first.startswith(("api/logos/", "data:image/webp;base64,"))
     get(".school").first.click()
-    assert get("#modal .main-mark img").get_attribute("src") == first
-    assert get("#modal .credit a").first.is_visible()
-    assert get("#modal .facts b").all_inner_texts() == ["1위", "69.167", "67.5 – 72.5"]
+    assert get(".university .main-mark img").get_attribute("src") == first
+    assert get(".university .credit a").first.is_visible()
+    assert get(".university .facts b").all_inner_texts() == [
+        "1위",
+        "69.167",
+        "67.5 – 72.5",
+    ]
     p.keyboard.press("Escape")
+    get(".university").wait_for(state="detached")
     # Simulate a missing logo. A school label should remain in its place.
     mark.evaluate("e => e.dispatchEvent(new Event('error'))")
     assert get(".school .mark").first.inner_text() == "東京"
@@ -251,8 +267,8 @@ with sync_playwright() as ctx:
     assert "70.0" in get(".unit-item").inner_text()
     p.fill("#unit-query", "NOT FOUND")
     assert get("#unit-list .note").is_visible()
-    get("#modal [data-act=close]").click()
-    assert not get("#modal").is_visible()
+    get(".university [data-act=close]").click()
+    get(".university").wait_for(state="detached")
     for q in ["京都大学 情報", "京大 情報", "교토대학교정보학과"]:
         p.fill("#query", q)
         assert get(".majorline .school").count() == 1, q
@@ -293,8 +309,9 @@ with sync_playwright() as ctx:
     assert get(".m-score button").first.inner_text() == "70.0"
     p.set_viewport_size({"width": 320, "height": 800})
     get(".m-name").first.click()
-    assert get("#modal").evaluate("el => el.scrollWidth <= el.clientWidth")
+    assert get(".university").evaluate("el => el.scrollWidth <= el.clientWidth")
     p.keyboard.press("Escape")
+    get(".university").wait_for(state="detached")
     swap_language()
     p.set_viewport_size({"width": 1280, "height": 906})
     visit("rank")
@@ -303,10 +320,11 @@ with sync_playwright() as ctx:
     p.fill("#query", "게이오대")
     assert get(".school").count() == 1
     get(".school").first.click()
-    assert "72.5" in get("#modal").inner_text()
+    assert "72.5" in get(".university").inner_text()
     assert get(".facts b").all_inner_texts()[:2] == ["5위", "65.313"]
-    get("#modal .heart").click()
+    get(".uni-head .heart").click()
     p.keyboard.press("Escape")
+    get(".university").wait_for(state="detached")
     p.reload()
     visit("saved")
     assert "慶應義塾大学" in get(".school").inner_text()
@@ -336,8 +354,9 @@ with sync_playwright() as ctx:
     assert "711" in get(".cutline article").first.inner_text()
     get(".school").first.click()
     get("[data-kind=eligibility]").click()
-    assert "680" in get("#modal article").first.inner_text()
+    assert "680" in get(".university article").first.inner_text()
     p.keyboard.press("Escape")
+    get(".university").wait_for(state="detached")
     swap_language()
     assert "最低点" in get("article").first.inner_text()
     visit("eju")
@@ -355,13 +374,17 @@ with sync_playwright() as ctx:
     assert scores.all_inner_texts() == ["512/650", "300/400", "35/50"]
     selected = get(".cutline h4").nth(3).inner_text()
     get(".school").nth(3).click()
-    assert get("#modal h4").first.inner_text() == selected
-    assert "40/50" in get("#modal article").first.locator("p strong").all_inner_texts()
+    assert get(".university h4").first.inner_text() == selected
+    assert (
+        "40/50"
+        in get(".university article").first.locator("p strong").all_inner_texts()
+    )
     p.reload()
-    assert get("#modal h4").first.inner_text() == selected
+    assert get(".university h4").first.inner_text() == selected
     p.set_viewport_size({"width": 320, "height": 640})
-    assert get("#modal").evaluate("(el) => el.scrollWidth <= el.clientWidth")
+    assert get(".university").evaluate("(el) => el.scrollWidth <= el.clientWidth")
     p.keyboard.press("Escape")
+    get(".university").wait_for(state="detached")
     p.fill("#query", "xxx-no-match-xxx")
     assert get(".empty").is_visible()
     # Different groups overlap, but filters never replace national ranks.
@@ -417,8 +440,9 @@ with sync_playwright() as ctx:
     assert "330" not in p.url and "180" not in p.url
     assert p.evaluate('Object.keys(localStorage).every(k=>!k.includes("score"))')
     get("[data-history]").click()
-    assert "합격자 최저점" in get("#modal article").first.inner_text()
+    assert "합격자 최저점" in get(".university article").first.inner_text()
     p.keyboard.press("Escape")
+    get(".university").wait_for(state="detached")
     p.fill("[name=general]", "169")
     assert not get(".feedback").count()
     submit.click()

@@ -62,8 +62,22 @@ const route = () =>
   location.pathname === document.documentElement.dataset.path
     ? document.documentElement.dataset
     : {};
-const parse = () =>
-  new URLSearchParams(location.hash.slice(1) || route().query || "");
+const parse = () => {
+  const params = new URLSearchParams(
+    location.hash.slice(1) || route().query || "",
+  );
+  const school = location.pathname.match(
+    /^\/(?:(ja|zh|en)\/)?universities\/([0-9a-f]{10})\/(admissions\/)?$/,
+  );
+  if (school && !params.has("tab")) {
+    params.set("lang", school[1] || "ko");
+    params.set("tab", "directory");
+    params.set("id", school[2]);
+    if (!params.has("panel"))
+      params.set("panel", school[3] ? "cuts" : "overview");
+  }
+  return params;
+};
 const language = (v) => (["ja", "en", "zh"].includes(v) ? v : "ko");
 let db = [],
   scoreYears = [],
@@ -200,12 +214,15 @@ function url() {
   return "#" + p;
 }
 function update(push = false) {
+  const school = isUniversity();
+  const file = location.protocol === "file:";
+  const base = /\/universities\/[^/]+\//.test(location.pathname)
+    ? "/"
+    : location.pathname + location.search;
   history[push ? "pushState" : "replaceState"](
-    {},
+    school ? { fromList: push || !!history.state?.fromList } : {},
     "",
-    location.protocol === "file:"
-      ? url()
-      : location.pathname + location.search + url(),
+    school ? universityUrl() : file ? url() : base + url(),
   );
 }
 function logo() {
@@ -396,7 +413,13 @@ function rank(u) {
 }
 function base(u, admission) {
   return (
-    '<button class="school" data-open="' +
+    '<a class="school" href="' +
+    schoolHref(
+      u,
+      admission ? "cuts" : "overview",
+      admission ? { selected: String(u.cuts.indexOf(admission)) } : {},
+    ) +
+    '" data-open="' +
     u.id +
     (admission ? '" data-entry="' + u.cuts.indexOf(admission) : "") +
     '">' +
@@ -409,7 +432,7 @@ function base(u, admission) {
     type(u.type) +
     " · " +
     pref(u.pref) +
-    "</em></span></button>"
+    "</em></span></a>"
   );
 }
 function row(u, items) {
@@ -678,6 +701,7 @@ function compare() {
 }
 function results() {
   const container = $("#results");
+  if (isUniversity()) return renderUniversity(map.get(s.id), container);
   if (s.tab === "major" && s.view) return renderAdmissions(container);
   if (accountTabs.includes(s.tab)) {
     container.innerHTML = accountPage();
@@ -927,141 +951,30 @@ function cutList(u) {
   }
   return opts + visible.map((c) => cut(c)).join("");
 }
-function detail(u) {
-  const p = u.logo,
-    major = s.panel === "major",
-    c = s.panel === "cuts";
-  return (
-    '<div class="intro">' +
-    universityMark(u, true) +
-    '<div><span class="year">' +
-    type(u.type) +
-    " · " +
-    pref(u.pref) +
-    "</span><h2>" +
-    name(u) +
-    "</h2><small>" +
-    sub(u) +
-    "</small>" +
-    actions(u) +
-    "</div></div>" +
-    schoolLinks(u) +
-    markSource(p) +
-    campusInfo(u) +
-    membership(u) +
-    schoolAdmissions(u) +
-    '<div class="switch"><button class="' +
-    (!c && !major ? "on" : "") +
-    '" data-panel="score">' +
-    t("편차치", "偏差値") +
-    '</button><button data-panel="major" class="' +
-    (major ? "on" : "") +
-    '">' +
-    t("학과별 편차치", "学科別偏差値") +
-    '</button><button class="' +
-    (c ? "on" : "") +
-    '" data-panel="cuts">' +
-    label("eju") +
-    " " +
-    u.cuts.length +
-    "</button></div>" +
-    (major
-      ? unitPanel(u)
-      : c
-        ? '<p class="note">' +
-          t(
-            "연도와 배점을 확인하세요. 출원 자격은 합격을 보장하지 않아요.",
-            "年度・配点をご確認ください。出願条件は合格を保証するものではありません。",
-          ) +
-          "</p>" +
-          (u.cuts.length
-            ? cutList(u)
-            : "<p>" +
-              t(
-                "이 대학의 유학생 전형을 아직 확인하지 못했어요. 대학이 기준을 공개하지 않았다는 뜻은 아니에요.",
-                "この大学の留学生選抜は現在未確認です。非公開とは限りません。",
-              ) +
-              "</p>")
-        : '<div class="facts"><div>' +
-          t("전국 순위", "全国順位") +
-          "<b>" +
-          (u.rank ? u.rank + t("위", "位") : "–") +
-          "</b></div><div>" +
-          t("평균 편차치", "平均偏差値") +
-          "<b>" +
-          average(u) +
-          "</b></div><div>" +
-          t("편차치 범위", "偏差値帯") +
-          "<b>" +
-          band(u) +
-          '</b></div></div><button class="unit-link" data-panel="major">' +
-          icon("book", 17) +
-          t("학과별 편차치 보기", "学科別偏差値を見る") +
-          " <b>" +
-          u.units.length +
-          "</b>" +
-          icon("right", 16) +
-          "</button><p>" +
-          (u.count
-            ? t(
-                "2027학년도 모집단위 " +
-                  u.count +
-                  "개의 예상 편차치를 평균해 전국 순위를 매겼어요." +
-                  (u.bf ? " BF " + u.bf + "개는 계산에서 제외했어요." : ""),
-                "2027年度の募集単位" +
-                  u.count +
-                  "件の予想偏差値の平均で全国順位を算出しました。" +
-                  (u.bf ? " BF " + u.bf + "件は除外しました。" : ""),
-              )
-            : t(
-                "모든 모집단위가 BF라서 평균과 전국 순위를 산정하지 않았어요.",
-                "すべての募集単位がBFのため、平均値と全国順位はありません。",
-              )) +
-          "</p>" +
-          link(
-            u.source,
-            "河合塾 Kei-Net 2027 · " + t("모집단위별 원자료", "学部学科ランク"),
-          ) +
-          "<h3>" +
-          t("수록 학부 및 모집단위", "掲載学部・募集単位") +
-          '</h3><div class="tags">' +
-          u.faculties
-            .map(
-              ([ja, ko]) =>
-                '<span title="' + h(ja) + '">' + h(t(ko, ja)) + "</span>",
-            )
-            .join("") +
-          "</div>")
-  );
-}
-function modal() {
-  const u = map.get(s.id);
-  if (!u && s.id !== "help") {
-    if (dlg.open) dlg.close();
-    return;
-  }
-  if (u && (!dlg.open || dlg.dataset.school !== u.id)) trackVisit(u);
-  dlg.dataset.school = u?.id || "";
+function showHelp() {
   dlg.innerHTML =
     '<div class="dialogbar"><button data-act="close" aria-label="' +
     t("닫기", "閉じる") +
     '">' +
     icon("close", 23) +
     '</button></div><div class="inside">' +
-    (u ? detail(u) : helps()) +
+    helps() +
     "</div>";
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }
 function render() {
   document.documentElement.lang = lang;
+  if (dlg.open) dlg.close();
+  if (isUniversity()) trackVisit(map.get(s.id));
   document.title =
+    (isUniversity() && universityTitle(map.get(s.id))) ||
     (!location.hash && route().title) ||
     "J-unirank · " + (map.has(s.id) ? name(map.get(s.id)) : label(s.tab));
   $("#app").innerHTML = pageShell();
   syncForm();
   results();
-  modal();
+  if (s.id === "help") showHelp();
 }
 function go(tab, query = "", keep = false, extra = {}) {
   s = {
@@ -1087,19 +1000,28 @@ function go(tab, query = "", keep = false, extra = {}) {
   scrollTo(0, 0);
 }
 function close() {
-  s.unit = s.selected = s.detailKind = s.id = s.panel = "";
-  update();
-  modal();
+  if (dlg.open) {
+    dlg.close();
+    if (s.id === "help") {
+      s.id = "";
+      update();
+    }
+  } else if (isUniversity()) {
+    if (history.state?.fromList) history.back();
+    else go("directory");
+  }
 }
 function refresh() {
-  let y = dlg.scrollTop;
-  const query = $("#unit-query")?.value;
+  const openCampus = $(".university .campus")?.open;
+  const opened = [...document.querySelectorAll(".ad-metrics details")].map(
+    (d) => d.open,
+  );
   render();
-  if (query && $("#unit-query")) {
-    $("#unit-query").value = query;
-    $("#unit-list").innerHTML = unitList(map.get(s.id), query);
-  }
-  dlg.scrollTop = y;
+  if (openCampus && $(".university .campus"))
+    $(".university .campus").open = true;
+  document.querySelectorAll(".ad-metrics details").forEach((d, i) => {
+    if (opened[i]) d.open = true;
+  });
   update();
 }
 dlg.addEventListener("cancel", (e) => {
@@ -1110,7 +1032,12 @@ dlg.addEventListener("click", (e) => {
   if (e.target === dlg) close();
 });
 document.addEventListener("click", (ev) => {
-  const el = ev.target.closest("button");
+  const el = ev.target.closest("button,a[data-open],a[data-panel]");
+  if (el?.tagName === "A") {
+    if (ev.button || ev.ctrlKey || ev.altKey || ev.metaKey || ev.shiftKey)
+      return;
+    ev.preventDefault();
+  }
   if (!el) return;
   const d = el.dataset;
   if (shellAction(d, el) || planAction(d)) return;
@@ -1130,6 +1057,7 @@ document.addEventListener("click", (ev) => {
   if (d.act === "reload-methods") return results();
   if (d.nav)
     return go(d.nav, "", false, d.nav === "major" ? { view: "past" } : {});
+  if (d.act === "reset" && isUniversity()) return openUniversity(s.id, s.panel);
   if (d.act === "reset")
     return go(
       s.tab,
@@ -1147,35 +1075,33 @@ document.addEventListener("click", (ev) => {
     return;
   }
   if (d.act === "close") return close();
-  if (d.open || d.cuts || d.act === "help") {
-    s.selected = d.entry ?? "";
-    s.detailKind =
-      s.tab === "eju" ? s.kind : s.tab === "score" ? "eligibility" : "";
-    s.id = d.open || d.cuts || "help";
-    s.unit = d.unit ?? "";
-    s.panel =
+  if (d.act === "help") return showHelp();
+  if (d.open || d.cuts) {
+    const panel =
       "unit" in d
         ? "major"
         : d.cuts || s.tab === "eju" || s.tab === "score"
           ? "cuts"
-          : "";
-    update(true);
-    modal();
-    return;
+          : "overview";
+    return openUniversity(d.open || d.cuts, panel, {
+      selected: d.entry ?? "",
+      detailKind:
+        s.tab === "eju" ? s.kind : s.tab === "score" ? "eligibility" : "",
+      unit: d.unit ?? "",
+    });
   }
   if ("kind" in d) {
     s.detailKind = d.kind;
     s.selected = "";
     update();
-    modal();
+    results();
     return;
   }
-  if (d.panel) {
-    s.panel = d.panel;
-    update();
-    modal();
-    return;
-  }
+  if (d.panel)
+    return openUniversity(s.id, d.panel, {
+      phase: d.phase || "",
+      detailKind: d.detailKind || "",
+    });
   if (d.fav || d.comp) {
     let id = d.fav || d.comp,
       set = d.fav ? fav : comp;
@@ -1184,21 +1110,12 @@ document.addEventListener("click", (ev) => {
       toast(t("목록에서 삭제했어요.", "リストから削除しました。"));
     } else {
       if (d.comp && comp.size >= 3) {
-        if (dlg.open) {
-          let tip = dlg.querySelector(".tip") || document.createElement("p");
-          tip.className = "tip";
-          tip.textContent = t(
-            "대학 비교에서 한 곳을 먼저 제외하세요.",
-            "大学比較から1校削除してください。",
-          );
-          dlg.querySelector(".intro").after(tip);
-        } else
-          toast(
-            t(
-              "대학은 3개까지 비교할 수 있어요.",
-              "比較できる大学は3校までです。",
-            ),
-          );
+        toast(
+          t(
+            "대학은 3개까지 비교할 수 있어요.",
+            "比較できる大学は3校までです。",
+          ),
+        );
         return;
       }
       set.add(id);
@@ -1222,13 +1139,15 @@ document.addEventListener("click", (ev) => {
   if (d.page) {
     s.page = Number(d.page);
     results();
-    update(true);
+    update(!isUniversity());
     $("#results").scrollIntoView({ block: "start" });
   }
 });
 document.addEventListener("input", (e) => {
   if (e.target.id === "unit-query") {
-    $("#unit-list").innerHTML = unitList(map.get(s.id), e.target.value);
+    s.q = e.target.value;
+    $("#unit-list").innerHTML = unitList(map.get(s.id), s.q);
+    update();
     return;
   }
   if (e.target.id === "query") {
@@ -1239,6 +1158,15 @@ document.addEventListener("input", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
+  if (
+    !e.defaultPrevented &&
+    e.key === "Escape" &&
+    isUniversity() &&
+    !dlg.open &&
+    $("#menu-panel")?.hidden &&
+    !e.target.matches("input,select,textarea")
+  )
+    close();
   if (e.target.id === "query" && e.key === "Enter" && !e.isComposing)
     $("#results").scrollIntoView({ block: "start" });
 });
@@ -1268,6 +1196,7 @@ document.addEventListener("change", (e) => {
 });
 window.addEventListener("popstate", () => {
   s = state();
+  normalizeUniversity();
   lang = language(parse().get("lang") || lang);
   render();
 });
@@ -1337,6 +1266,7 @@ async function init() {
   admissionInfo = await options;
   advisor.enabled = admissionInfo.ai === true;
   s = state();
+  normalizeUniversity();
   render();
 }
 init().catch((e) => {

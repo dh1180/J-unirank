@@ -1,0 +1,666 @@
+/* Linked university names retain the directory and ranking typography. */
+a.school,
+.directory-card a.profile,
+.ad-campus a {
+  color: inherit;
+}
+a.school:hover,
+.directory-card a.profile:hover {
+  color: var(--accent);
+}
+.university {
+  padding-bottom: 48px;
+  font-variant-numeric: tabular-nums;
+}
+.uni-crumb,
+.uni-meta,
+.uni-ident,
+.uni-actions,
+.uni-tabs,
+.uni-line,
+.uni-total,
+.uni-tools,
+.uni-filters,
+.uni-tools label,
+.uni-kinds {
+  display: flex;
+  align-items: center;
+}
+.uni-crumb,
+.uni-tabs {
+  margin: 0;
+  height: auto;
+  justify-content: flex-start;
+}
+.uni-crumb svg {
+  display: block;
+}
+.uni-tabs a span + span {
+  display: none;
+}
+.uni-tabs {
+  gap: 0;
+}
+.uni-crumb {
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 540;
+}
+.uni-crumb span {
+  color: #a8b2c1;
+}
+.uni-crumb button {
+  flex: none;
+  font-weight: 630;
+  min-height: 36px;
+  gap: 4px;
+}
+.uni-head,
+.uni-card {
+  background: white;
+  border: 1px solid var(--stroke);
+  border-radius: 18px;
+  box-shadow: 0 3px 12px #192f4b04;
+}
+.uni-banner {
+  border-radius: 17px 17px 0 0;
+  padding: 26px 32px 23px;
+  background:
+    linear-gradient(90deg, #fff 0%, #fffaf7 40%, transparent 70%),
+    url("landscape.svg") right bottom/auto 100% no-repeat,
+    linear-gradient(110deg, #fff, #fff2e9 55%, #ffebdc);
+}
+.uni-ident {
+  gap: 22px;
+  max-width: 65%;
+}
+.uni-ident .main-mark {
+  width: 96px;
+  border: 1px solid #ece5e1;
+  border-radius: 21px;
+  box-shadow: 0 3px 12px #54120708;
+}
+.uni-ident .main-mark img {
+  padding: 12px;
+}
+.uni-name {
+  min-width: 0;
+}
+.uni-meta {
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #526078;
+  font-weight: 550;
+}
+.uni-meta .tag {
+  margin-right: 5px;
+}
+.uni-meta .memberships {
+  margin: 0 0 0 5px;
+}
+.uni-meta .memberships button {
+  background: #f6eee7;
+  color: #72483c;
+  gap: 1px;
+}
+.uni-meta .memberships button:hover {
+  color: var(--accent);
+}
+.uni-name h1 {
+  font-size: clamp(26px, 2.6vw, 35px);
+  font-weight: 790;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  max-width: none;
+  margin: 7px 0 4px;
+}
+.uni-name h1:focus,
+.uni-tabs:focus {
+  outline: none;
+}
+.uni-name p {
+  font-size: 15px;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.uni-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  max-width: 70%;
+}
+.uni-actions .school-links {
+  margin: 0;
+  display: contents;
+}
+.uni-actions :is(.school-links > *, .acts button) {
+  height: 36px;
+  background: #fffffff5;
+  color: var(--ink);
+  font-weight: 620;
+  border: 1px solid #dedfe4;
+  border-radius: 9px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.uni-actions .acts .heart {
+  padding: 0;
+}
+.uni-actions :is(.school-links > *, .acts button):is(:hover, .chosen) {
+  background: var(--soft);
+  color: var(--deep);
+  border-color: #efc2c4;
+}
+.uni-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-inline: 16px;
+  scroll-margin-top: 80px;
+  border-top: 1px solid #f4e9e7;
+}
+.uni-tabs a {
+  min-height: 60px;
+  text-align: center;
+  align-self: stretch;
+  padding: 10px 4px;
+  position: relative;
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.uni-tabs a:hover,
+.uni-tabs [aria-current] {
+  color: var(--accent);
+}
+.uni-tabs [aria-current]::after {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  background: currentColor;
+  height: 3px;
+  content: "";
+  border-radius: 4px;
+}
+.university #results {
+  margin-top: 20px;
+}
+.uni-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.uni-card {
+  padding: 24px 26px;
+  min-width: 0;
+}
+.uni-score {
+  grid-row: span 2;
+  align-self: stretch;
+}
+.uni-card h2 {
+  margin: 0;
+  font-weight: 750;
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.uni-more {
+  justify-content: space-between;
+  width: 100%;
+  color: var(--ink);
+}
+.uni-more svg,
+.uni-jumps svg {
+  color: #8a98ac;
+}
+.uni-card a:hover,
+.uni-card a:hover svg {
+  color: var(--accent);
+}
+.uni-total,
+.uni-line,
+.uni-card dl > div,
+.uni-jumps a {
+  justify-content: space-between;
+  gap: 12px;
+}
+.uni-card .facts {
+  margin: 20px 0 23px;
+  background: #f6f8fc;
+  font-size: 14px;
+  font-weight: 560;
+  grid-template-columns: 0.85fr 1fr 1.2fr;
+  padding: 20px 0;
+}
+.uni-card .facts b {
+  line-height: 1.25;
+  font-family: inherit;
+  font-size: 24px;
+  letter-spacing: -0.035em;
+  font-weight: 760;
+}
+.uni-card .facts div:first-child b,
+.uni-total b {
+  color: var(--accent);
+}
+.uni-line {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.uni-line a {
+  color: var(--muted);
+  gap: 3px;
+  flex: none;
+  font-weight: 570;
+}
+.uni-bars a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 42px;
+  gap: 16px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 620;
+  font-size: 15px;
+  line-height: 1.3;
+  padding: 7px 0;
+}
+.uni-bars a + a,
+.uni-card article + article {
+  border-top: 1px solid #edf0f5;
+}
+.uni-bars a small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-weight: 460;
+  font-size: 12px;
+}
+.uni-bars i {
+  display: block;
+  border-radius: 12px;
+  background: #edf1f6;
+  height: 8px;
+}
+.uni-bars i i {
+  background: #526f96;
+}
+.uni-bars .peak i {
+  background: #e54a59;
+}
+.uni-bars b {
+  white-space: nowrap;
+  text-align: right;
+  font-size: 16px;
+}
+.uni-note,
+.uni-wait,
+.uni-card .unit-note {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 15px;
+}
+.uni-wait {
+  padding: 32px 0;
+  text-align: center;
+}
+.uni-total {
+  margin: 14px 0 6px;
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--muted);
+}
+.uni-total b {
+  font-size: 22px;
+  font-weight: 760;
+}
+.uni-jumps > span {
+  justify-content: space-between;
+  align-items: center;
+}
+.uni-jumps > span small {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.uni-jumps > a,
+.uni-jumps > span {
+  display: flex;
+  min-height: 41px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 590;
+  border-bottom: 1px solid #edf0f5;
+}
+.uni-jumps b {
+  margin-left: auto;
+  font-size: 16px;
+}
+.uni-card dl {
+  margin-top: 10px;
+}
+.uni-card dl > div {
+  display: flex;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 7px 0;
+}
+.uni-card dt {
+  flex: none;
+  max-width: 51%;
+}
+.uni-card dd {
+  text-align: right;
+  font-weight: 650;
+  color: var(--ink);
+}
+:is(.uni-next, .uni-foreign) .uni-jumps a {
+  border: 0;
+  border-radius: 9px;
+  padding: 0 12px;
+  background: #f6f8fc;
+  margin-top: 13px;
+}
+.uni-kinds {
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 17px;
+}
+.uni-kinds a {
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-weight: 610;
+  color: #236659;
+  background: #eaf6f3;
+}
+.uni-card .unit-tools {
+  margin-top: 18px;
+}
+.uni-card .unit-item {
+  padding: 15px 12px;
+}
+.uni-card .unit-item .m-score {
+  text-align: right;
+}
+.uni-card .unit-item .m-score a {
+  display: flex;
+}
+.uni-card .unit-item .m-score b {
+  font-size: 19px;
+}
+.uni-card .choices {
+  margin-top: 20px;
+}
+.uni-card article {
+  padding-block: 20px;
+}
+.uni-card article h4 {
+  font-size: 17px;
+}
+.uni-card article a {
+  text-align: left;
+}
+.uni-tools {
+  margin-top: 18px;
+  gap: 10px;
+  align-items: stretch;
+}
+.uni-tools > label {
+  flex: 1;
+  gap: 9px;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  padding-inline: 12px;
+  min-height: 40px;
+  min-width: 0;
+  color: var(--muted);
+}
+.uni-tools > label:focus-within {
+  border-color: var(--accent);
+}
+.uni-tools input {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  outline: none;
+  font-size: 14px;
+}
+.uni-filters {
+  gap: 8px;
+}
+.uni-filters .sel {
+  min-width: 0;
+}
+.uni-filters select {
+  width: 100%;
+  min-width: 0;
+  max-width: 185px;
+  text-overflow: ellipsis;
+}
+.uni-table .ad-table :is(th:first-child, .ad-campus) {
+  display: none;
+}
+@media (min-width: 1025px) {
+  .uni-table .ad-table th:nth-child(2) {
+    width: 15%;
+  }
+  .uni-table .ad-table th:nth-child(3) {
+    width: 31%;
+  }
+  .uni-table .ad-table th:nth-child(6) {
+    width: 34%;
+  }
+  .uni-table .ad-table tr > :nth-child(2) {
+    padding-left: 22px;
+  }
+}
+@media (max-width: 1024px) {
+  .uni-table .ad-table .admission-row .ad-major {
+    padding-right: 100px;
+  }
+  .uni-table .ad-table tr.admission-row {
+    padding-top: 16px;
+  }
+  .uni-grid {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  }
+  .uni-card {
+    padding: 20px;
+  }
+  .uni-card .facts b {
+    font-size: 17px;
+  }
+  .uni-card .facts {
+    font-size: 12px;
+  }
+  .uni-banner {
+    padding: 24px;
+    background-size:
+      auto,
+      auto 155px,
+      auto;
+  }
+  .uni-ident {
+    max-width: 69%;
+  }
+  .uni-actions {
+    max-width: 62%;
+  }
+  .uni-tabs a {
+    font-size: 14px;
+  }
+  .uni-tools {
+    flex-direction: column;
+  }
+  .uni-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .uni-filters select {
+    max-width: none;
+  }
+}
+@media (max-width: 760px) {
+  .university {
+    padding-bottom: 32px;
+  }
+  .uni-crumb {
+    min-height: 46px;
+    padding: 4px 0;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .uni-banner {
+    padding: 18px 16px 14px;
+    border-radius: 13px 13px 0 0;
+    background:
+      linear-gradient(110deg, #fffcf9 26%, #fff2ebda 68%, #fff2eb33),
+      url("landscape.svg") right bottom/auto 86px no-repeat,
+      #fff6ec;
+  }
+  .uni-ident {
+    gap: 14px;
+    max-width: none;
+  }
+  .uni-name h1 {
+    font-size: 23px;
+    margin-block: 6px 3px;
+  }
+  .uni-name p {
+    font-size: 13px;
+  }
+  .uni-ident .main-mark {
+    width: 70px;
+    border-radius: 16px;
+  }
+  .uni-ident .main-mark img {
+    padding: 8px;
+  }
+  .uni-meta {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .uni-meta .tag,
+  .uni-meta .memberships button {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  .uni-meta .memberships {
+    gap: 4px;
+    margin: 0;
+  }
+  .uni-actions {
+    max-width: none;
+    gap: 6px;
+    margin-top: 15px;
+  }
+  .uni-actions :is(.school-links > *, .acts button) {
+    padding-inline: 8px;
+    font-size: 12px;
+    gap: 4px;
+    min-height: 34px;
+    height: auto;
+  }
+  .uni-actions .acts {
+    gap: 6px;
+  }
+  .uni-card .facts {
+    grid-template-columns: 0.73fr 1fr 1.25fr;
+  }
+  .uni-tabs {
+    padding-inline: 5px;
+    scroll-margin-top: 68px;
+  }
+  .uni-tabs a span:first-child {
+    display: none;
+  }
+  .uni-tabs a span + span {
+    display: inline;
+  }
+  .uni-tabs a {
+    white-space: nowrap;
+    min-height: 49px;
+    padding: 10px 1px;
+    font-size: clamp(12px, 3.45vw, 15px);
+  }
+  .university #results {
+    margin-top: 12px;
+  }
+  .uni-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .uni-score {
+    grid-row: auto;
+  }
+  .uni-head,
+  .uni-card {
+    border-radius: 14px;
+  }
+  .uni-card {
+    padding: 17px 15px;
+  }
+  .uni-card h2 {
+    font-size: 18px;
+  }
+  .uni-card .facts {
+    margin: 14px 0 18px;
+    padding: 16px 0;
+  }
+  .uni-card .facts b {
+    font-size: clamp(15px, 4.5vw, 20px);
+  }
+  .uni-card .facts div {
+    padding-inline: 3px;
+  }
+  .uni-line {
+    font-size: 14px;
+  }
+  .uni-bars a {
+    min-height: 40px;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 43px;
+    font-size: 14px;
+  }
+  .uni-bars b {
+    font-size: 15px;
+  }
+  .uni-bars i {
+    height: 6px;
+  }
+  .uni-total b {
+    font-size: 19px;
+  }
+  .uni-card .unit-item {
+    padding: 13px 0;
+    gap: 6px;
+  }
+  .uni-card .unit-item .m-score b {
+    font-size: 17px;
+  }
+  .uni-filters {
+    gap: 5px;
+  }
+  .uni-filters .sel select {
+    padding: 0 21px 0 7px;
+    font-size: 12px;
+  }
+  .uni-filters .sel svg {
+    right: 5px;
+    width: 13px;
+  }
+  .uni-table .ad-result {
+    gap: 8px;
+  }
+  .uni-table .ad-table tr.admission-row {
+    padding-inline: 10px;
+  }
+}
