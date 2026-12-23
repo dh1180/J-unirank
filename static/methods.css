@@ -31,7 +31,7 @@
   border-color: #e4b4af;
 }
 .method-filters [data-act][aria-expanded="true"] svg:last-child,
-.ad-metrics details[open] svg {
+.admission-row details[open] > summary svg {
   transform: rotate(180deg);
 }
 #more-filters[hidden] {
@@ -121,6 +121,25 @@
 }
 .ad-table th:nth-child(6) {
   width: 28%;
+}
+/* The results table gives admitted students their own column. */
+.ad-past th:nth-child(1) {
+  width: 18%;
+}
+.ad-past th:nth-child(3) {
+  width: 19%;
+}
+.ad-past th:is(:nth-child(4), :nth-child(5), :nth-child(6)) {
+  width: 9%;
+  padding-inline: 5px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ad-past th:nth-child(7) {
+  width: 26%;
+}
+.ad-past td.ad-single {
+  padding-inline: 5px;
 }
 .ad-table td {
   padding: 17px 12px;
@@ -217,7 +236,7 @@
   font-weight: 670;
 }
 .ad-metrics > div,
-.ad-metrics section > div:not(.acts, .ad-sources) {
+.admission-row section > div:not(.acts, .ad-sources) {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -226,7 +245,8 @@
   color: #435676;
   font-size: 13px;
 }
-.ad-metrics div + div {
+.admission-row section > div + div,
+.ad-metrics > div + div {
   margin-top: 5px;
 }
 .ad-metrics b {
@@ -234,7 +254,7 @@
   font-size: 17px;
   font-weight: 760;
 }
-.ad-metrics summary {
+.admission-row summary {
   display: inline-flex;
   align-items: center;
   color: var(--deep);
@@ -245,26 +265,26 @@
   list-style: none;
   margin-top: 7px;
 }
-.ad-metrics summary::-webkit-details-marker {
+.admission-row summary::-webkit-details-marker {
   display: none;
 }
-.ad-metrics section {
+.admission-row section {
   border-top: 1px dashed var(--stroke);
   padding-top: 8px;
   margin-top: 7px;
 }
-.ad-metrics section b {
+.admission-row section b {
   font-size: 14px;
   color: var(--ink);
 }
-.ad-metrics p,
+.admission-row p,
 .ad-note {
   font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
   margin: 5px 0;
 }
-.ad-metrics .acts,
+.admission-row .acts,
 .ad-sources {
   display: flex;
   justify-content: flex-start;
@@ -414,7 +434,8 @@
     font-size: 12px;
     flex-wrap: wrap;
   }
-  .ad-metrics div + div {
+  .admission-row section > div + div,
+  .ad-metrics > div + div {
     margin: 0;
   }
   .ad-metrics b {
@@ -423,16 +444,16 @@
   .ad-metrics details {
     grid-column: 1/-1;
   }
-  .ad-metrics summary {
+  .admission-row summary {
     display: flex;
     justify-content: flex-end;
     margin: 0;
     min-height: 29px;
   }
-  .ad-metrics section {
+  .admission-row section {
     padding-bottom: 10px;
   }
-  .ad-metrics .acts {
+  .admission-row .acts {
     margin-top: 7px;
   }
 }
@@ -694,9 +715,76 @@
   height: 34px;
   font-size: 13px;
 }
-.ad-metrics .quota-only {
-  font-size: 12px;
+.ad-info {
+  min-width: 0;
+  flex: 0 0 100%;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.ad-past .ad-major button:not(.major-link) {
+  font-size: 13px;
+  gap: 4px;
+}
+.ad-past .ad-metrics .ad-projection {
+  margin-top: 0;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 2px 14px;
+  grid-column: 1/-1;
+}
+.ad-past .ad-projection span {
   color: var(--muted);
+  font-size: 12px;
+}
+.ad-past .ad-projection b {
+  font-size: 16px;
+  color: var(--accent);
+}
+.ad-past .ad-metrics > div:not(.ad-projection) {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 2px 8px;
+  grid-column: 1/-1;
+}
+.ad-past .ad-metrics b {
+  white-space: nowrap;
+}
+.ad-no-score {
+  font-size: 13px;
+  color: var(--muted);
+  grid-column: 1/-1;
+}
+@media (max-width: 1024px) {
+  .ad-past tr.admission-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ad-past .ad-single {
+    gap: 1px 4px;
+  }
+  .ad-past .ad-metrics {
+    row-gap: 5px;
+    padding-bottom: 9px;
+  }
+  .ad-past .ad-projection span {
+    flex: 0 0 100%;
+  }
+  .ad-past .ad-info summary {
+    justify-content: flex-start;
+    min-height: 30px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+}
+@media (max-width: 760px) {
+  .ad-table.ad-past tr.admission-row .ad-metrics {
+    border-top: 1px solid #edf0f5;
+    padding-block: 9px;
+    margin-top: 3px;
+  }
+  .ad-past .ad-single {
+    font-size: 13px;
+  }
 }
 @media (max-width: 920px) {
   #method-score {
@@ -848,13 +936,13 @@
     background: var(--soft);
     border-radius: 10px;
   }
-  .ad-metrics summary {
+  .admission-row summary {
     margin-top: 8px;
     padding-top: 8px;
     justify-content: center;
     border-top: 1px solid var(--stroke);
   }
-  .ad-metrics section {
+  .admission-row section {
     padding-bottom: 0;
   }
 }
@@ -879,18 +967,18 @@
     flex-direction: column;
     gap: 2px;
   }
-  .ad-metrics .acts {
+  .admission-row .acts {
     flex-direction: row;
   }
 }
 @media (max-width: 760px) {
-  .ad-metrics summary {
+  .admission-row summary {
     min-height: 36px;
     color: var(--muted);
     font-weight: 550;
     gap: 7px;
   }
-  .ad-metrics section {
+  .admission-row section {
     background: #f6f8fb;
     padding: 12px;
     margin: 0 0 9px;

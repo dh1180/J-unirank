@@ -835,13 +835,13 @@ function close() {
 }
 function refresh() {
   const openCampus = $(".university .campus")?.open;
-  const opened = [...document.querySelectorAll(".ad-metrics details")].map(
+  const opened = [...document.querySelectorAll(".admission-row details")].map(
     (d) => d.open,
   );
   render();
   if (openCampus && $(".university .campus"))
     $(".university .campus").open = true;
-  document.querySelectorAll(".ad-metrics details").forEach((d, i) => {
+  document.querySelectorAll(".admission-row details").forEach((d, i) => {
     if (opened[i]) d.open = true;
   });
   update();
