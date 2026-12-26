@@ -107,12 +107,42 @@ def check_pages(page, base):
         expect(tab("cuts")).to_have_attribute("aria-current", "page")
         expect(get(".university article").first).to_be_visible()
 
+    # A summary link preserves the same score scope after reloading.
+    page.goto(base + TOKYO)
+    get('.uni-ranges [data-band="scored"]').click()
+    expect(get("[data-filter=band]")).to_have_value("scored")
+    page.reload()
+    expect(get("[data-filter=band]")).to_have_value("scored")
+    check_width()
+
+    # The academic data survives a failed optional feed, with a working retry.
+    page.route(
+        "**/api/universities/*/entries", lambda r: r.fulfill(status=503), times=1
+    )
+    page.goto(base + TOKYO + "#panel=major")
+    get("#unit-query").fill("이과3류")
+    expect(get(".unit-item")).to_contain_text("72.5")
+    get(".university [data-act=reload-methods]").click()
+    expect(get(".unit-records a")).to_have_count(2)
+    expect(get(".uni-tab-count").first).to_contain_text("17")
+    expect(get("#unit-query")).to_have_value("이과3류")
+
+    # Different admission track names link to the same academic program.
+    page.goto(base + "universities/00a6c909c4/#panel=major&unit=0")
+    get('.unit-item.selected .unit-records a[href*="-methods-"]').click()
+    expect(get(".record-page h1")).to_have_text("경영사회학")
+    expect(get(".admission-row")).to_have_count(16)
+    check_width()
+
     page.goto(base + TOKYO + "#panel=major")
     get("#unit-query").fill("이과3류")
     page.reload()
     expect(get("#unit-query")).to_have_value("이과3류")
     expect(get(".unit-item")).to_have_count(1)
     expect(get(".unit-item")).to_contain_text("72.5")
+    get("#unit-query").fill("도쿄대 이과3류")
+    expect(get(".unit-match-count b")).to_have_text("1")
+    expect(get(".unit-records a")).to_have_count(2)
     get("[data-act=menu]").click()
     page.keyboard.press("Escape")
     expect(get("#menu-panel")).to_be_hidden()
@@ -127,6 +157,12 @@ def check_pages(page, base):
     expect(get("[data-metrics]")).to_be_checked()
     expect(get(".admission-row")).to_have_count(0)
     get("[data-metrics]").uncheck()
+    expect(get(".admission-row")).to_have_count(1)
+    get("[data-filter=band]").select_option("scored")
+    expect(get("[data-metrics]")).to_be_checked()
+    expect(get(".admission-row")).to_have_count(0)
+    get("[data-metrics]").uncheck()
+    expect(get("[data-filter=band]")).to_have_value("")
     expect(get(".admission-row")).to_have_count(1)
     page.goto(base + NO_RECORDS)
     expect(get(".uni-total b")).to_contain_text("0")

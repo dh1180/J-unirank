@@ -57,6 +57,10 @@ const examples = () => [
 
 // Keep international admission requirements separate from domestic selection.
 // The latter is looked up locally, with only a dataset key sent to the server.
+const internationalQuestion =
+  /유학|외국인|출원|지원자격|본고사|면접|留学|外国人|出願|出愿|面接|面试|eju|jlpt|toefl|ielts|international|interview|eligibility/;
+const minimumQuestion =
+  /최저점|최저합격|최저득점|最低点|最低分|minimumscore|커트라인|최저컷|합격컷/;
 const commonTestQuestion =
   /공통(테|시험|기준점)|공테|득점률|共通テ|共テ|得点率|共通考试|得分率|commontest/;
 const specialQuestions = {
@@ -66,21 +70,13 @@ const specialQuestions = {
 };
 function adviceSeries(question) {
   const q = clean(question);
-  if (
-    /유학|외국인|출원|지원자격|본고사|면접|留学|外国人|出願|出愿|面接|面试|eju|jlpt|toefl|ielts|international|interview|eligibility/.test(
-      q,
-    )
-  )
-    return "";
+  if (internationalQuestion.test(q)) return "";
   const year = Number(q.match(/20\d\d/)?.[0]);
-  const min =
-    /최저점|최저합격|최저득점|最低点|最低分|minimumscore|커트라인|최저컷/.test(
-      q,
-    );
+  const min = minimumQuestion.test(q);
   const general =
     /일반(선발|전형|입시)|一般(選抜|入試|选拔)|generalselection/.test(q);
   const results =
-    /합격자평균점|최고점|平均点|最高点|평균점수|경쟁[률율]|倍率|ratio|competition|竞争比|지원자|지원인원|응시자|합격자수|합격자몇|합격인원|몇명합격|입시결과|志願|受験者|合格者数|入試結果|报名人数|录取人数|applicants?|examinees?|admitted|admissionresults/.test(
+    /평균점|최고점|平均点|最高点|경쟁[률율]|倍率|ratio|competition|竞争比|지원자|지원인원|응시자|합격자수|합격자몇|합격인원|몇명합격|입시결과|志願|受験者|合格者数|入試結果|报名人数|录取人数|applicants?|examinees?|admitted|admissionresults/.test(
       q,
     ) ||
     (year === 2026 && /합격자|合格者/.test(q));
@@ -91,9 +87,10 @@ function adviceSeries(question) {
     );
   if (Object.values(specialQuestions).some((pattern) => pattern.test(q)))
     return year && year !== 2026 ? "unsupported" : "special";
-  if (!(general || common || results || methods || (min && year))) return "";
+  const past = /입결/.test(q) && year !== 2027 && !/편차치|예상|예측/.test(q) && !common;
+  if (!(general || common || results || methods || min || past)) return "";
   const key =
-    results || (min && !common) || year === 2026 ? "results" : "methods";
+    results || past || (min && !common) || year === 2026 ? "results" : "methods";
   if (year && year !== (key === "results" ? 2026 : 2027)) return "unsupported";
   return key;
 }
@@ -105,6 +102,19 @@ function grams(raw) {
   const result = new Set();
   for (let i = 0; i < word.length - 1; i++) result.add(word.slice(i, i + 2));
   return result;
+}
+// A named faculty must match a program on the record itself. In particular,
+// matching the common "학부" suffix or the university alone is not evidence.
+// Some guidelines list multiple faculties as "상학·경제·법·사회학부".
+function programMention(text, ...labels) {
+  return labels.some((label) =>
+    (label || "").split(/[·・、/\s]+/).some((part) => {
+      const stem = clean(part).replace(/학[부과]?$|学[部科]?$/, "");
+      return stem && ["학부", "학과", "学部", "学科"].some((suffix) =>
+        text.includes(stem + suffix),
+      );
+    }),
+  );
 }
 function advisorSearch(question, previous = [], series = "") {
   const text = clean(question);
@@ -140,6 +150,7 @@ function advisorSearch(question, previous = [], series = "") {
     (q, token) => q.replaceAll(token, ""),
     normal,
   );
+  const namedProgram = /[가-힣]학[부과]|[一-龥]学[部科]/.test(residual);
   const query = grams(
     series === "special"
       ? residual
@@ -160,15 +171,22 @@ function advisorSearch(question, previous = [], series = "") {
             ? "essay"
             : "";
   const admission =
-    !!exam ||
+    !!exam || internationalQuestion.test(text) ||
     /유학생|전형|출원|지원자격|조건|본고사|합격|최저점|eju|jlpt|toefl|ielts|留学|出願|入試|最低点|admission|eligibility|requirements?|出愿|招生|考试/.test(
       text,
     );
   const schoolOnly =
     /순위|평균|비교|평가|順位|平均|比較|rank|compare|排名|对比/.test(residual);
-  const subjects = [...related.keys()].filter(
-    (w) => residual.includes(w) && (w !== "ai" || /\bai\b/i.test(question)),
-  );
+  // Do not interpret Economics as CS, or 치의학과/수의학과 as 의학과.
+  const subjects = [];
+  let remaining = residual;
+  for (const w of [...related.keys()].sort((a, b) => b.length - a.length)) {
+    if (!remaining.includes(w)) continue;
+    if ((w === "cs" || w === "ai") && !new RegExp("\\b" + w + "\\b", "i").test(question))
+      continue;
+    subjects.push(w);
+    remaining = remaining.replaceAll(w, "|");
+  }
   const year = Number(text.match(/20[12]\d/)?.[0] || 0);
   const kindWanted = /합격|최저점|合格|最低点|minimumadmitted/.test(residual)
     ? "admitted_min"
@@ -226,12 +244,17 @@ function advisorSearch(question, previous = [], series = "") {
     const common = commonTestQuestion.test(residual);
     const ordinary = /일반전형|一般方式/.test(residual);
     const method = residual.match(/([a-z])(?:방식|전형|方式)/)?.[1];
-    const minimum = /최저|最低|minimum|커트라인/.test(residual);
+    const minimum = minimumQuestion.test(residual);
     for (const { u, rows } of buildAdmissionIndex(series)) {
       if (!map.has(u.id) || !permitted.has(u.id)) continue;
       const found = [];
       for (const record of rows) {
         const { row, unit, faculty, major, track, search } = record;
+        if (
+          namedProgram && !subjects.length &&
+          !programMention(residual, faculty, major, row[0], row[1])
+        )
+          continue;
         if (series === "special" && !specialQuestions[record.phase]?.test(text))
           continue;
         if (
@@ -265,11 +288,12 @@ function advisorSearch(question, previous = [], series = "") {
         )
           continue;
         const program = Math.max(
-          ...[faculty, major, row[0], ...row[1].split(" / ")].map((v) => {
+          ...[faculty, major, row[0], row[0] + "学部", ...row[1].split(" / ")].map((v) => {
             const term = clean(v);
-            return term.length > 1 && residual.includes(term)
-              ? 1 + term.length / 100
-              : similarity(v);
+            if (term.length > 1 && residual.includes(term))
+              return 1 + term.length / 100;
+            // The shared 学部 suffix alone is not a faculty match.
+            return similarity(v.replace(/学部$|학부$/, ""));
           }),
         );
         const weight =
@@ -312,7 +336,11 @@ function advisorSearch(question, previous = [], series = "") {
         const subjectMatch = subjects.some((w) =>
           related.get(w).test(c.facultyJa),
         );
-        if (subjects.length && !subjectMatch && !facultyMatch) continue;
+        if (namedProgram && !programMention(residual, c.facultyKo, c.facultyJa))
+          continue;
+        if (!namedProgram && subjects.length && !subjectMatch &&
+          !subjects.some((w) => clean(c.facultyKo).includes(w)))
+          continue;
         const summaryMatch = Math.max(
           similarity(c.summaryKo),
           similarity(c.summaryJa),
@@ -337,14 +365,22 @@ function advisorSearch(question, previous = [], series = "") {
     } else {
       if (year && year !== 2027) continue;
       if (
-        !subjects.length &&
+        !subjects.length && !namedProgram &&
         (schoolOnly ||
           (hasAnchor && !residual.match(/학과|학부|学科|学部|专业|department/)))
       ) {
         candidates.push({ u, weight: 0, ref: { school: u.id } });
         if (schoolOnly) continue;
       }
-      for (const p of u.units) {
+      const exactUnits = u.units.filter((p) =>
+        namedProgram
+          ? programMention(residual, p.majorKo, p.majorJa, p.facultyKo, p.facultyJa)
+          : [p.majorKo, p.majorJa, p.facultyKo, p.facultyJa].some(
+              (term) => term?.length > 1 && residual.includes(clean(term)),
+            ),
+      );
+      if (namedProgram && !exactUnits.length && !subjects.length) continue;
+      for (const p of exactUnits.length ? exactUnits : u.units) {
         const exact = subjects.some((w) => subjectMatches(p, w));
         if (subjects.length && !exact) continue;
         const weight =
@@ -512,7 +548,7 @@ function admissionAnswer(record, past, wantMinimum) {
 function answerCard({ u, p, c, ref, series, record, minimum }, i) {
   if (record) {
     const past = series !== "methods";
-    return `<div class="advice-source"><button data-view="${past ? "past" : "methods"}" data-school="${u.id}"><span>${i + 1}</span>${universityMark(u)}${name(u)}${icon("right", 15)}</button>${series === "special" ? specialAnswer(record) : admissionAnswer(record, past, minimum)}</div>`;
+    return `<div class="advice-source"><button data-record="${u.id}-${series}-${record.index}"><span>${i + 1}</span>${universityMark(u)}${name(u)}${icon("right", 15)}</button>${series === "special" ? specialAnswer(record) : admissionAnswer(record, past, minimum)}</div>`;
   }
 
   const attr = p
@@ -525,6 +561,22 @@ function answerCard({ u, p, c, ref, series, record, minimum }, i) {
     : `${t("전국 순위", "全国順位")} <b>${u.rank || "–"}</b> · ${t("평균 편차치", "平均偏差値")} <b>${average(u)}</b>`;
   return `<div class="advice-source"><button ${attr}><span>${i + 1}</span>${universityMark(u)}${name(u)}${icon("right", 15)}</button>
  ${c ? cut(c) : `<p>${txt}</p>${p ? unitSource(u, p) : link(u.source, t("편차치", "偏差値"))}`}</div>`;
+}
+function advisorTurn({
+  question, matches, generated, pending, failed, unavailable, unsupported,
+}) {
+  const L = adviceText;
+  return `<div class="turn"><h3>${h(question)}</h3>
+ ${pending ? `<p>${t("불러오는 중…", "読み込み中…")}</p>` : ""}
+ ${generated ? `<p>${h(generated)}</p>` : ""}
+ ${failed ? `<p>${L("AI 답변을 가져오지 못해 관련 자료를 보여드려요.", "AIの回答を取得できないため関連資料を表示します。", "AI is unavailable. Showing matching records.", "AI 暂不可用，显示相关资料。")}</p>` : ""}
+ ${unsupported ? `<p>${L("일반선발은 2026학년도 입시결과와 2027학년도 전형별 예상치, 학교추천형과 종합형은 2026학년도 결과를 검색할 수 있어요.", "一般選抜は2026年度の結果と2027年度の予想、学校推薦型・総合型は2026年度の結果を検索できます。", "Search 2026 selection results or 2027 general selection forecasts.", "可以查询2026年选拔结果或2027年一般选拔预测。")}</p>` : ""}
+ ${unavailable ? `<p>${L("입시 자료를 불러오지 못했어요. 잠시 후 다시 질문해 주세요.", "入試データを取得できません。再度お試しください。", "Unable to load admissions data. Please try again.", "无法加载入学资料，请重试。")}</p>` : ""}
+ ${matches.length ? `<h4>${L("입결 검색 결과","入試検索結果","Admissions results","招生查询结果")}</h4>` : ""}
+ ${matches.map(answerCard).join("")}
+ ${matches[0]?.series === "special" ? `<p>${L("공개되지 않은 인원은 –로 표시해요. 경쟁률과 최저점은 이 자료에 없어요.", "未掲載の人数は – です。この資料には倍率と最低点がありません。", "Missing counts are shown as –. The source does not include ratios or minimum scores.", "未公布人数以 – 表示。资料中没有竞争比和最低分。")}</p>` : ""}
+ ${matches.length || pending || unavailable || unsupported ? "" : `<p>${L("일치하는 자료가 없어요. 대학명이나 학과명을 더해 보세요.", "該当資料がありません。大学名や学科名を追加してください。", "No matching records. Try adding a school or program name.", "未找到匹配的资料。请添加大学或专业名称。")}</p>`}
+ </div>`;
 }
 function advisorPage() {
   const L = adviceText,
@@ -568,29 +620,7 @@ function advisorPage() {
  ${gated ? "" : `<details class="advisor-examples"><summary>${L("질문 예시 더 보기", "質問例をもっと見る", "More examples", "更多示例")}</summary><div class="question-grid">${prompts.slice(4).join("")}</div></details>`}`
      : ""
  }
- ${advisor.turns
-   .map(
-     ({
-       question,
-       matches,
-       generated,
-       pending,
-       failed,
-       unavailable,
-       unsupported,
-     }) => `<div class="turn"><h3>${h(question)}</h3>
- ${pending ? `<p>${t("불러오는 중…", "読み込み中…")}</p>` : ""}
- ${generated ? `<p>${h(generated)}</p>` : ""}
- ${failed ? `<p>${L("AI 답변을 가져오지 못해 관련 자료를 보여드려요.", "AIの回答を取得できないため関連資料を表示します。", "AI is unavailable. Showing matching records.", "AI 暂不可用，显示相关资料。")}</p>` : ""}
- ${unsupported ? `<p>${L("일반선발은 2026학년도 입시결과와 2027학년도 전형별 예상치, 학교추천형과 종합형은 2026학년도 결과를 검색할 수 있어요.", "一般選抜は2026年度の結果と2027年度の予想、学校推薦型・総合型は2026年度の結果を検索できます。", "Search 2026 selection results or 2027 general selection forecasts.", "可以查询2026年选拔结果或2027年一般选拔预测。")}</p>` : ""}
- ${unavailable ? `<p>${L("입시 자료를 불러오지 못했어요. 잠시 후 다시 질문해 주세요.", "入試データを取得できません。再度お試しください。", "Unable to load admissions data. Please try again.", "无法加载入学资料，请重试。")}</p>` : ""}
- ${matches.length ? `<h4>${L("입결 검색 결과","入試検索結果","Admissions results","招生查询结果")}</h4>` : ""}
- ${matches.map(answerCard).join("")}
- ${matches[0]?.series === "special" ? `<p>${L("공개되지 않은 인원은 –로 표시해요. 경쟁률과 최저점은 이 자료에 없어요.", "未掲載の人数は – です。この資料には倍率と最低点がありません。", "Missing counts are shown as –. The source does not include ratios or minimum scores.", "未公布人数以 – 表示。资料中没有竞争比和最低分。")}</p>` : ""}
- ${matches.length || pending || unavailable || unsupported ? "" : `<p>${L("일치하는 자료가 없어요. 대학명이나 학과명을 더해 보세요.", "該当資料がありません。大学名や学科名を追加してください。", "No matching records. Try adding a school or program name.", "未找到匹配的资料。请添加大学或专业名称。")}</p>`}
- </div>`,
-   )
-   .join("")}</div>
+ ${advisor.turns.map(advisorTurn).join("")}</div>
  ${gated ? gate : `<form id="ask"><label><input id="ai-question" aria-describedby="ai-length" value="${h(initial)}" aria-label="${t("AI 입결", "AI入試検索")}" maxlength="800" required autocomplete="off" placeholder="${hasResults ? L("이어서 질문하세요","続けて質問してください","Ask a follow-up","继续提问") : L("대학 입시에 대해 질문하세요", "入試について質問", "Ask about admissions", "请输入入学问题")}">
  <button type="submit" aria-label="${t("검색", "検索")}">${icon("arrow", 21)}</button></label>
  ${enabled ? `<label class="allow-ai"><input type="checkbox" name="generate">${L("질문과 공개 입시 자료를 OpenAI로 보내 답변 받기", "質問と公開資料をOpenAIに送って回答を受け取る", "Send my question and public data to OpenAI for an answer", "将问题及公开数据发送至 OpenAI 以获取回答")}</label>` : ""}
@@ -623,7 +653,11 @@ async function askAdvisor(question, generate = false) {
     } else {
       const res = await fetch("/api/advisor", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-J-Unirank": "1" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-J-Unirank": "1",
+          "X-J-User": String(advisor.owner),
+        },
         body: JSON.stringify({
           question,
           sources: matches.map((row) => row.ref),
@@ -638,10 +672,11 @@ async function askAdvisor(question, generate = false) {
   }
   turn.pending = false;
   if (s.tab === "ai" && advisor.turns.includes(turn)) {
-    const current = $("#ask input").value;
-    results();
-    $("#ask input").value = current;
-    $("#ai-length").textContent = current.length + " / 800";
+    // Update only this result. Replacing the composer interrupts IME input,
+    // drops focus and silently clears the next question's opt-in.
+    const index = advisor.turns.indexOf(turn);
+    const row = document.querySelectorAll(".advisor-feed .turn")[index];
+    if (row) row.outerHTML = advisorTurn(turn);
   }
 }
 document.addEventListener("input", (e) => {

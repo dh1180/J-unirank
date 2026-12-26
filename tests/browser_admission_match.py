@@ -88,6 +88,32 @@ def check_admissions(page, base):
     expect(get(".admission-row")).to_have_count(1)
     expect(get(".ad-metrics")).to_contain_text("596.32")
 
+    # Collapsed filters remain visible and can be removed individually.
+    get("[data-act=method-filters]").click()
+    get("[data-clear-ad-filter=threshold]").click()
+    expect(get("[data-filter=threshold]")).to_have_value("")
+    expect(get("#query")).to_have_value("교토대 건축")
+    get("#query").fill("아사히카와의과대 의대")
+    expect(get(".admission-row")).to_have_count(3)
+    expect(get(".ad-major .major-link")).to_have_text(["의학"] * 3)
+
+    # Combined filters survive mobile navigation and apply to the same data.
+    page.set_viewport_size({"width": 320, "height": 740})
+    page.goto(base + "?view=methods&band=65-100&group=imperial&threshold=70&sort=low")
+    expect(get(".admission-row")).to_have_count(20)
+    get("[data-act=method-filters]").click()
+    expect(get(".ad-applied button")).to_have_count(4)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    get("[data-clear-ad-filter=threshold]").click()
+    page.reload()
+    expect(get("[data-filter=group]")).to_have_value("imperial")
+    expect(get("[data-filter=band]")).to_have_value("65-100")
+    expect(get("[data-filter=sort]")).to_have_value("low")
+    expect(get("[data-filter=threshold]")).to_have_value("")
+    expect(get(".admission-row")).to_have_count(20)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width": 1280, "height": 900})
+
     page.goto(base + "admissions/compare/")
     get("[data-score-jp='300']").click()
     expect(get("#score-form [name=jp]")).to_have_value("300")

@@ -167,6 +167,34 @@ function projectionFor(item) {
     programs.get(programKey(row, series));
   return { unit, method };
 }
+// Group records for navigation only. A 2027 source index identifies a
+// department even if the published label includes a track, or the department
+// is null (faculty-only intake). It must never broaden the score join above.
+function unitRecordKey(unit) {
+  return JSON.stringify([unit.facultyJa, unit.majorJa || ""]);
+}
+function recordGroup(item) {
+  const { unit } = projectionFor(item);
+  return unit ? unitRecordKey(unit) : programKey(item.row, item.series);
+}
+const recordLinksByTable = new WeakMap();
+function firstProgramRows(u, data, series) {
+  if (!data) return;
+  if (!recordLinksByTable.has(data.table)) {
+    const first = new Map();
+    for (const item of schoolRows(
+      u,
+      data.table,
+      data.faculties,
+      series !== "methods",
+    )) {
+      const group = recordGroup(item);
+      if (!first.has(group)) first.set(group, item.index);
+    }
+    recordLinksByTable.set(data.table, first);
+  }
+  return recordLinksByTable.get(data.table);
+}
 // The second score field is the scale, not a student's result.
 function hasAdmissionScore(item) {
   const row = item.row;
@@ -274,9 +302,26 @@ function admissionGroups(key) {
 // National search starts with numeric forecasts. A profile lists every method,
 // including BF, so a school with only BF entries still has a usable tab.
 function onlyNumericMethods() {
-  return isUniversity()
-    ? s.metrics === "scored"
-    : s.metrics !== "all" && s.band !== "bf";
+  if (s.band) return s.band !== "bf";
+  return isUniversity() ? s.metrics === "scored" : s.metrics !== "all";
+}
+function admissionWordMatches(item, word) {
+  const synonym = related.get(word);
+  if (synonym) {
+    // A faculty may contain unrelated programs (e.g. medicine and nursing).
+    // Compare aliases against the program, excluding recommendation tracks.
+    const unit = item.unit || projectionFor(item).unit;
+    if (unit) return subjectMatches(unit, word);
+    const [faculty, label] = item.row;
+    const program = item.series === "special" ? label.split(" / ")[0] : label;
+    return (
+      synonym.test(program || faculty) ||
+      related.get(clean(item.major)) === synonym
+    );
+  }
+  return (
+    item.search.includes(word) || (item.unit && subjectMatches(item.unit, word))
+  );
 }
 function matchingAdmissions(key, groups = admissionGroups(key)) {
   const past = key === "results",
@@ -339,12 +384,7 @@ function matchingAdmissions(key, groups = admissionGroups(key)) {
       if (
         !whole &&
         !terms.some((words) =>
-          words.every(
-            (word) =>
-              (x.unit && subjectMatches(x.unit, word)) ||
-              related.get(word)?.test(r[1] || r[0]) ||
-              x.search.includes(word),
-          ),
+          words.every((word) => admissionWordMatches(x, word)),
         )
       )
         continue;
@@ -362,12 +402,7 @@ function matchingAdmissions(key, groups = admissionGroups(key)) {
   }[s.sort];
   if (s.sort === "name") {
     const collator = new Intl.Collator(lang);
-    out.sort((a, b) =>
-      collator.compare(
-        a.u[lang === "ko" ? "ko" : "ja"],
-        b.u[lang === "ko" ? "ko" : "ja"],
-      ),
-    );
+    out.sort((a, b) => collator.compare(sortName(a.u), sortName(b.u)));
   } else if (typeof col === "number") {
     const value = (x) => (s.sort === "pct" ? x.row[col]?.[2] : x.row[col]);
     out.sort((a, b) => {
@@ -533,13 +568,43 @@ function admissionFilters(past, phases) {
         ]),
       );
   if (phases)
-    return `<div class="uni-filters">${phase}${threshold}${order}</div>`;
+    return `<div class="uni-filters">${phase}${past ? "" : deviationBand()}${threshold}${order}</div>`;
   const more = !!(s.group || s.threshold || s.band || s.pref || s.sort);
   return `<div class="controls method-filters"><div class="dropdowns">${sector}${phase}<button data-act="method-filters" aria-expanded="${more || showMoreMethods}" aria-controls="more-filters">${icon("sort", 16)}${tx("상세 필터", "絞り込み", "Filters", "筛选")}${icon("down", 14)}</button></div>
- <div class="dropdowns" id="more-filters" ${more || showMoreMethods ? "" : "hidden"}>${region}${groupSelect()}${past ? "" : deviationBand()}${threshold}${order}</div></div>`;
+ <div class="dropdowns" id="more-filters" ${more || showMoreMethods ? "" : "hidden"}>${region}${groupSelect()}${past ? "" : deviationBand()}${threshold}${order}</div><div class="ad-applied"></div></div>`;
+}
+// Preserve the meaning of the result count even when advanced filters are closed.
+function syncAdmissionFilters() {
+  const applied = $(".ad-applied");
+  if (!applied) return;
+  const remove = accountText(
+    "필터 해제",
+    "絞り込みを解除",
+    "Remove filter",
+    "取消筛选",
+  );
+  applied.innerHTML = Array.from(
+    document.querySelectorAll("#more-filters [data-filter]"),
+  )
+    .filter((field) => field.value)
+    .map((field) => {
+      const label = h(field.selectedOptions[0].textContent);
+      return `<button data-clear-ad-filter="${field.dataset.filter}" aria-label="${label} · ${remove}">${label}${icon("close", 13)}</button>`;
+    })
+    .join("");
 }
 let showMoreMethods = false;
 document.addEventListener("click", (ev) => {
+  const clear = ev.target.closest("[data-clear-ad-filter]");
+  if (clear) {
+    const field = $(
+      `#more-filters [data-filter="${clear.dataset.clearAdFilter}"]`,
+    );
+    field.value = "";
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    $("[data-act=method-filters]").focus({ preventScroll: true });
+    return;
+  }
   const archive = ev.target.closest("[data-act=archive-details]");
   if (archive)
     archive.closest("tr").querySelector(".ad-info").toggleAttribute("open");
@@ -789,6 +854,11 @@ function admissionTable(caption, rows, past, headers, selected) {
 function admissionList(key, container, groups) {
   const past = key === "results",
     tx = accountText;
+  const bandSelect = $(
+    ".uni-filters [data-filter=band], .method-filters [data-filter=band]",
+  );
+  if (bandSelect) bandSelect.value = s.band || "";
+  syncAdmissionFilters();
   const rows = matchingAdmissions(key, groups),
     n = rows.length;
   s.page = Math.min(s.page, Math.max(1, Math.ceil(n / 20)));
@@ -847,8 +917,6 @@ function renderAdmissions(container) {
   const required = key === "methods" ? [key] : [key, "special"];
   if (key === "results" && !forecastsUnavailable) required.push("methods");
   if (required.every((k) => admissionData[k])) {
-    const band = $(".method-filters [data-filter=band]");
-    if (band && band.value !== (s.band || "")) band.value = s.band || "";
     const edition = $(".hero .edition");
     if (edition?.textContent.includes("–"))
       edition.innerHTML = admissionEdition();
@@ -1043,20 +1111,26 @@ function renderUnitPage(container) {
   const u = archived
     ? { ...historical, history: true, units: [], faculties: [], groups: [] }
     : school;
-  const key = programKey(raw, series);
-  const all = ["results", "special", "methods"].flatMap((source) => {
-    const data = entries[source];
-    return data
-      ? schoolRows(u, data.table, data.faculties, source !== "methods").filter(
-          (x) => programKey(x.row, source) === key,
-        )
-      : [];
-  });
-  const selected = all.find(
+  const recordsForSchool = ["results", "special", "methods"].flatMap(
+    (source) => {
+      const data = entries[source];
+      return data
+        ? schoolRows(u, data.table, data.faculties, source !== "methods")
+        : [];
+    },
+  );
+  const selected = recordsForSchool.find(
     (x) => x.series === series && x.index === selectedIndex,
   );
   if (!selected) return missing();
+  const groupKey = recordGroup(selected);
+  const all = recordsForSchool.filter((item) => recordGroup(item) === groupKey);
+  const program = projectionFor(selected).unit;
   const title =
+    (program &&
+      (lang === "ko"
+        ? program.majorKo || program.facultyKo
+        : program.majorJa || program.facultyJa)) ||
     (lang === "ko" && selected.major) ||
     (series === "special" ? raw[1].split(" / ")[0] : raw[1]) ||
     (lang === "ko" && selected.faculty) ||
