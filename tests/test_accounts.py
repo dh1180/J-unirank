@@ -95,6 +95,63 @@ class Accounts(unittest.TestCase):
             conn.execute("UPDATE sessions SET expires=0")
         self.assertIsNone(self.client.get("/api/account").json()["user"])
 
+    def test_password_change_rotates_cookie_and_revokes_other_sessions(self):
+        endpoint = "/api/account/password"
+        old = self.credentials["password"]
+        data = {
+            "currentPassword": old,
+            "password": "changed password",
+            "passwordConfirm": "changed password",
+        }
+        self.assertEqual(self.client.post(endpoint, json=data).status_code, 401)
+        user = self.register().json()["user"]
+        original = self.client.cookies["__Host-ju_session"]
+        other = self.browser()
+        other.post("/api/account/login", json=self.credentials).raise_for_status()
+        for mistake in (
+            {"currentPassword": "invalid"},
+            {"passwordConfirm": "invalid"},
+            {"password": old, "passwordConfirm": old},
+            {"password": "short", "passwordConfirm": "short"},
+        ):
+            self.assertEqual(
+                self.client.post(endpoint, json=data | mistake).status_code, 400
+            )
+        self.assertEqual(other.get("/api/account").json()["user"], user)
+        change = self.client.post(endpoint, json=data)
+        self.assertEqual(change.status_code, 200)
+        self.assertNotIn(data["password"], change.text)
+        self.assertNotEqual(self.client.cookies["__Host-ju_session"], original)
+        self.assertEqual(self.client.get("/api/account").json()["user"], user)
+        self.assertIsNone(other.get("/api/account").json()["user"])
+        self.assertEqual(
+            other.post("/api/account/login", json=self.credentials).status_code, 401
+        )
+        new = self.credentials | {"password": data["password"]}
+        self.assertEqual(other.post("/api/account/login", json=new).json()["user"], user)
+
+    def test_bookmarks_merge_changes_from_stale_tabs(self):
+        self.register()
+        url = "/api/account/state"
+        a, b, c = sorted(accounts._schools)[:3]
+        x, y, z = list(accounts._units)[:3]
+        original = {"fav": [a], "majors": [x]}
+        self.client.patch(url, json=original).raise_for_status()
+        other = self.browser()
+        user = other.post("/api/account/login", json=self.credentials).json()["user"]
+        other.headers["X-J-User"] = str(user["id"])
+        first = {"fav": [b], "majors": [y], "base": original}
+        self.client.patch(url, json=first).raise_for_status()
+        delayed = {"fav": [a, c], "majors": [x, z], "base": original}
+        for _ in range(2):  # A retry after a dropped response is idempotent.
+            merged = other.patch(url, json=delayed).json()["state"]
+            self.assertEqual(merged["fav"], [b, c])
+            self.assertEqual(merged["majors"], [y, z])
+        self.assertEqual(self.client.get("/api/account").json()["state"], merged)
+        for invalid in (None, [], {"scores": {}}, {"comp": []}, {"fav": ["missing"]}):
+            response = other.patch(url, json={"fav": [], "base": invalid})
+            self.assertEqual(response.status_code, 400)
+
     def test_state_saved_across_sessions_and_deleted(self):
         self.register()
         major = next(iter(accounts._units))

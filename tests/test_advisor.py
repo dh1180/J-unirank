@@ -132,6 +132,26 @@ class AdvisorTests(unittest.TestCase):
             self.assertNotIn(value, raw.decode())
         self.conn.close.assert_called_once()
 
+    def test_stale_account_never_sends_question(self):
+        self.member()
+        self.client.headers["X-J-User"] = "0"
+        self.assertEqual(self.post().status_code, 409)
+        self.https.assert_not_called()
+
+    def test_generated_references_must_exist_in_selected_rows(self):
+        self.member()
+        output = json.loads(self.res.read.return_value)
+        for text, status in (
+            ("No reference", 502),
+            ("Wrong source [2]", 502),
+            ("Additional source [1, 2]", 502),
+            ("See https://example.com [1]", 502),
+            ("Valid reference [1]", 200),
+        ):
+            output["output"][1]["content"][0]["text"] = text
+            self.res.read.return_value = json.dumps(output).encode()
+            self.assertEqual(self.post().status_code, status)
+
     def test_caller_cannot_supply_untrusted_records(self):
         self.member()
         row = {"school": "a"}

@@ -292,9 +292,32 @@ def _patch(data):
             or len(set(values)) != len(values)
         ):
             raise HTTPException(400, "저장할 대학과 학과 목록을 확인해 주세요.")
-    if "majors" in data:
-        data["majors"] = [_units[k] for k in data["majors"]]
     return data
+
+
+def _bookmarks(state, key):
+    if key == "majors":
+        return [
+            _indices[tuple(v)]
+            for v in state.get("majors", [])
+            if tuple(v) in _indices
+        ]
+    return [s for s in state.get(key, []) if s in _schools]
+
+
+def _merge_bookmarks(state, changes, base):
+    """Apply only the device's additions and removals to the current lists."""
+    for key, original in base.items():
+        previous = set(original)
+        removed = previous.difference(changes[key])
+        existing = [v for v in _bookmarks(state, key) if v not in removed]
+        added = [v for v in changes[key] if v not in previous]
+        merged = list(dict.fromkeys(existing + added))
+        if len(merged) > _lists[key]:
+            raise HTTPException(400, "저장 가능한 관심 목록 수를 초과했습니다.")
+        changes[key] = merged
+    if "majors" in changes:
+        changes["majors"] = [_units[k] for k in changes["majors"]]
 
 
 def _result(request, response, user=None):
@@ -310,15 +333,7 @@ def _result(request, response, user=None):
         if user
         else None,
         "state": {
-            **{
-                k: [s for s in state.get(k, []) if s in _schools]
-                for k in ("fav", "comp", "history")
-            },
-            "majors": [
-                _indices[tuple(v)]
-                for v in state.get("majors", [])
-                if tuple(v) in _indices
-            ],
+            **{k: _bookmarks(state, k) for k in _lists},
             "scores": state.get("scores", {}),
         },
         "providers": [p for p in _providers if _oauth_config(request, p)],
@@ -359,6 +374,15 @@ def _text(data, key):
     return value
 
 
+def _new_password(data, username):
+    password = _text(data, "password")
+    if not 8 <= len(password) <= 256 or password.casefold() == username.casefold():
+        raise HTTPException(400, "비밀번호는 아이디와 다른 8~256자를 입력해 주세요.")
+    if password != data.get("passwordConfirm"):
+        raise HTTPException(400, "비밀번호가 서로 다릅니다.")
+    return password
+
+
 def _add_user(
     conn, username, nickname, email, provider, subject=None, password_hash=None
 ):
@@ -388,7 +412,6 @@ def register(
     rate_limit(request, "register", 12, 600)
     username = _text(data, "username").strip()
     email = _text(data, "email").strip()
-    password = _text(data, "password")
     if not re.fullmatch(r"[a-zA-Z0-9가-힣ぁ-ゖァ-ヺー一-鿿々._-]{2,40}", username):
         raise HTTPException(
             400,
@@ -398,11 +421,7 @@ def register(
         len(email) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+", email)
     ):
         raise HTTPException(400, "이메일 형식을 확인해 주세요.")
-    if not 8 <= len(password) <= 256 or password.casefold() == username.casefold():
-        raise HTTPException(400, "비밀번호는 아이디와 다른 8~256자를 입력해 주세요.")
-    if password != data.get("passwordConfirm"):
-        raise HTTPException(400, "비밀번호가 서로 다릅니다.")
-    hashed = _password(password)
+    hashed = _password(_new_password(data, username))
     with database() as conn:
         try:
             uid = _add_user(
@@ -429,10 +448,46 @@ def login(
         user = conn.execute(
             "SELECT * FROM users WHERE username=? AND provider='local'", (username,)
         ).fetchone()
-        if not _matches(password[:257], user["password_hash"] if user else None):
+        stored = user["password_hash"] if user else None
+        if not _matches(password[:257], stored):
+            raise HTTPException(401, "아이디와 비밀번호를 확인해 주세요.")
+        # Hash outside the write lock, then recheck for an intervening password
+        # change or account deletion before creating a session.
+        conn.execute("BEGIN IMMEDIATE")
+        user = conn.execute(
+            "SELECT * FROM users WHERE id=? AND password_hash=?", (user["id"], stored)
+        ).fetchone()
+        if not user:
             raise HTTPException(401, "아이디와 비밀번호를 확인해 주세요.")
         _grant(conn, request, response, user["id"])
         return _result(request, response, user)
+
+
+@router.post("/password")
+def change_password(
+    request: Request, response: Response, data: Annotated[dict, Depends(payload)]
+):
+    user = _check_user(request)
+    if user["provider"] != "local":
+        raise HTTPException(403, "소셜 계정은 로그인 제공자에서 비밀번호를 변경해 주세요.")
+    rate_limit(request, "password", 10, 300)
+    password = _new_password(data, user["username"])
+    old = _text(data, "currentPassword")
+    if not _matches(old[:257], user["password_hash"]):
+        raise HTTPException(400, "현재 비밀번호를 확인해 주세요.")
+    if old == password:
+        raise HTTPException(400, "현재 비밀번호와 다른 비밀번호를 입력해 주세요.")
+    hashed = _password(password)
+    with database() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        current = _lookup(conn, request)
+        if not current or current["password_hash"] != user["password_hash"]:
+            raise HTTPException(401, "다시 로그인해 주세요.")
+        uid = user["id"]
+        conn.execute("UPDATE users SET password_hash=? WHERE id=?", (hashed, uid))
+        conn.execute("DELETE FROM sessions WHERE user_id=?", (uid,))
+        _grant(conn, request, response, uid)
+        return _result(request, response, current)
 
 
 @router.post("/logout", dependencies=[Depends(check_origin)])
@@ -458,6 +513,9 @@ def delete(
     ):
         raise HTTPException(400, "회원 탈퇴 확인과 비밀번호를 확인해 주세요.")
     with database() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if not _lookup(conn, request):
+            raise HTTPException(401, "다시 로그인해 주세요.")
         conn.execute("DELETE FROM users WHERE id=?", (user["id"],))
     response.delete_cookie(
         _cookie(request), secure=secure_cookie(request), httponly=True
@@ -474,6 +532,9 @@ def edit_account(
     if not 1 <= len(nickname) <= 40:
         raise HTTPException(400, "닉네임은 1~40자를 입력해 주세요.")
     with database() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if not _lookup(conn, request):
+            raise HTTPException(401, "다시 로그인해 주세요.")
         conn.execute("UPDATE users SET nickname=? WHERE id=?", (nickname, user["id"]))
         return _result(request, response, _lookup(conn, request))
 
@@ -484,13 +545,19 @@ def edit_state(
 ):
     user = _check_user(request)
     rate_limit(request, "save", 180, 60)
+    base = data.pop("base", {})
+    if not isinstance(base, dict) or not base.keys() <= {"fav", "majors"} & data.keys():
+        raise HTTPException(400, "저장할 대학과 학과 목록을 확인해 주세요.")
+    _patch(base)
     changes = _patch(data)
     with database() as conn:
         conn.execute("BEGIN IMMEDIATE")
         current = _lookup(conn, request)
         if not current or current["id"] != user["id"]:
             raise HTTPException(401, "다시 로그인해 주세요.")
-        state = json.loads(current["state"]) | changes
+        state = json.loads(current["state"])
+        _merge_bookmarks(state, changes, base)
+        state.update(changes)
         conn.execute(
             "UPDATE users SET state=? WHERE id=?", (json.dumps(state), user["id"])
         )

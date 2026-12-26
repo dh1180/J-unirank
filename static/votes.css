@@ -465,7 +465,12 @@
 .preference-school:hover strong { color: var(--accent); }
 .preference-school:focus-visible .preference-name { outline: 2px solid var(--accent); outline-offset: 3px; }
 .preference-place { grid-area: 1 / 1; text-align: center; white-space: nowrap; color: #56647b; font-size: 15px; }
-.preference-board li:nth-child(-n+3) .preference-place { color: var(--accent); }
+.preference-board .preference-place.top { color: var(--accent); }
+.preference-search.section-top { margin: 0 0 18px; padding: 0; }
+.preference-search.section-top .search { margin-top: 0; }
+.preference-board { scroll-margin-top: 90px; }
+.preference-empty { color: var(--muted); padding: 20px 16px 36px; text-align: center; }
+#ju-votes [hidden] { display: none; }
 .preference-school .mark { grid-area: 1 / 2; width: 50px; height: 50px; padding: 4px; margin: 0; border: 0; box-shadow: none; }
 .preference-name { grid-area: 1 / 3; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 .preference-name strong { font-size: 17px; line-height: 1.45; letter-spacing: -.035em; }

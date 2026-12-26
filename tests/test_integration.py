@@ -77,3 +77,54 @@ class Integration(TestCase):
         self.assertTrue(
             all(x["source"].startswith("https://www.mext.go.jp/") for x in profiles)
         )
+
+    def test_cache_negotiation_and_entries(self):
+        import json
+
+        with TestClient(app.app) as client:
+            tags = set()
+            for key in ("catalog", "methods", "results", "special"):
+                url = "/api/" + key
+                zipped = client.get(url, headers={"Accept-Encoding": "gzip"})
+                self.assertEqual(zipped.headers["content-encoding"], "gzip")
+                self.assertEqual(zipped.headers["vary"], "Accept-Encoding")
+                self.assertEqual(zipped.headers["cache-control"], "public, no-cache")
+                tag = zipped.headers["etag"]
+                tags.add(tag)
+                for encoding in ("identity", "br, gzip;q=0, *;q=1"):
+                    raw = client.get(url, headers={"Accept-Encoding": encoding})
+                    self.assertNotIn("Content-Encoding", raw.headers)
+                    self.assertEqual(zipped.content, raw.content)
+                    self.assertEqual(raw.headers["etag"], tag)
+                for header in (tag, '"other", ' + tag.removeprefix("W/"), "*"):
+                    response = client.get(url, headers={"If-None-Match": header})
+                    self.assertEqual(response.status_code, 304)
+                    self.assertFalse(response.content)
+                    self.assertEqual(response.headers["etag"], tag)
+                    self.assertEqual(response.headers["vary"], "Accept-Encoding")
+                fresh = client.get(url, headers={"If-None-Match": '"stale"'})
+                self.assertEqual(fresh.status_code, 200)
+                self.assertEqual(fresh.content, zipped.content)
+            self.assertEqual(len(tags), 4)
+            for path in ("account", "vs/ranking"):
+                response = client.get("/api/" + path)
+                self.assertIn("no-store", response.headers["cache-control"])
+                self.assertNotIn("ETag", response.headers)
+
+            # Validate every school and archived table against its complete source.
+            entries = {k: json.loads(v) for k, v in app.app.state.entries.items()}
+            coverage = client.get("/api/coverage").json()
+            self.assertEqual(coverage.keys(), app.app.state.schools.keys())
+            for key in ("methods", "results", "special"):
+                full = client.get("/api/" + key).json()
+                self.assertEqual(
+                    full["schools"].keys(), {k for k, v in entries.items() if key in v}
+                )
+                for uid, table in full["schools"].items():
+                    self.assertEqual(entries[uid][key]["table"], table, uid)
+                    if uid in coverage:
+                        self.assertEqual(coverage[uid][key], len(table[1]), uid)
+                    else:
+                        self.assertEqual(entries[uid]["archive"], full["archive"][uid])
+                    for code, label in entries[uid][key]["faculties"].items():
+                        self.assertEqual(label, full["faculties"][code])
