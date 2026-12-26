@@ -25,6 +25,7 @@ def choose_five(page, local=False):
     expect(get(".vs-kind")).to_have_text(["국립", "국립"])
     get("[data-vs=info]").first.click()
     expect(get(".vs-reference").first).to_contain_text("평균 편차치")
+    expect(get("[data-vs=info]").first).to_have_attribute("aria-expanded", "true")
     get("[data-vs=skip]").click()
     expect(get(".vs-reference").first).to_be_hidden()
     expect(counter).to_have_text("0")
@@ -33,12 +34,17 @@ def choose_five(page, local=False):
         expect(get("[data-vs=result]")).to_be_disabled()
         if index == 0:
             page.keyboard.press("ArrowRight")
+        elif index == 1:
+            get(".vs-pick").first.focus()
+            page.keyboard.press("Enter")
         else:
             get(".vs-pick").first.click()
         expect(counter).to_have_text(str(index + 1))
+        if index == 1:
+            expect(get(".vs-pick").first).to_be_focused()
         winners.add(get(".vs-receipt").get_attribute("data-open"))
     get("[data-vs=result]").click()
-    expect(get(".vs-intro p")).to_contain_text("5회 투표")
+    expect(get(".vs-intro p")).to_have_text(f"5회 투표로 뽑은 나의 TOP {len(winners)}")
     assert set(school_ids(page)) == winners
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.reload()
@@ -48,7 +54,7 @@ def choose_five(page, local=False):
     page.wait_for_function("Boolean(window.copied)")
     copied = page.evaluate("window.copied")
     if local:
-        assert copied.startswith("J-unirank TOP 10") and "http" not in copied
+        assert copied.startswith(f"J-unirank TOP {len(winners)}\n") and "http" not in copied
         assert "result=local" in page.url
     else:
         assert copied == page.url and "result=local" not in copied
@@ -65,6 +71,27 @@ def check_ranking(page, url, total):
     expect(get(".vs-best")).to_have_count(3)
     expect(get(".vs-row")).to_have_count(40)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # Filtering should preserve the original position, even in preview mode.
+    query = get("#preference-query")
+    target = get(".vs-row").nth(20)
+    school = target.get_attribute("data-open")
+    place = target.locator(".preference-place").inner_text()
+    query.fill(page.evaluate("id => map.get(id).ja", school))
+    expect(get(".vs-row")).to_have_count(1)
+    assert school_ids(page) == [school]
+    expect(get(".preference-place")).to_have_text(place)
+    expect(get(".podium-grid")).to_be_hidden()
+    query.fill("unmatched-0000")
+    expect(get(".preference-empty")).to_be_visible()
+    query.fill("도쿄대학")
+    get("[data-vs-kind=private]").click()
+    expect(query).to_have_value("도쿄대학")
+    expect(get(".preference-empty")).to_be_visible()
+    get("[data-vs-kind=all]").click()
+    expect(get(".vs-row")).to_have_count(1)
+    query.fill("")
+    expect(get(".vs-row")).to_have_count(40)
+    expect(get(".podium-grid")).to_be_visible()
     if total is None:
         expect(get(".vs-board h2")).to_contain_text("초기 점수 미리보기")
         expect(get(".vs-notice")).to_contain_text("개인 모드")

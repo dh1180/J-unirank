@@ -66,6 +66,7 @@ async function accountRequest(path = "", method = "GET", body) {
 }
 function accountUnit(key) {
   const [id, index] = String(key).split(":");
+  if (key !== id + ":" + index || !/^\d+$/.test(index)) return;
   const u = map.get(id);
   const p = u?.units[index];
   if (p && String(p.index) === index) return { u, p, key };
@@ -82,11 +83,11 @@ function accountSnapshot() {
 function guestList(key) {
   const list = read(key, []);
   if (!Array.isArray(list)) return [];
-  if (key !== "majors") return list;
+  if (key !== "majors") return [...new Set(list.filter((v) => typeof v === "string"))];
   // Keep bookmarks attached to the same program when the catalog is reordered.
-  return list
+  const units = list
     .map((entry) => {
-      if (!Array.isArray(entry)) return entry;
+      if (!Array.isArray(entry)) return typeof entry === "string" ? entry : null;
       const [id, faculty, major] = entry;
       const p = map
         .get(id)
@@ -95,10 +96,13 @@ function guestList(key) {
         );
       return p ? id + ":" + p.index : null;
     })
-    .filter(Boolean);
+    .filter(accountUnit);
+  return [...new Set(units)];
 }
 function setAccount(data) {
   advisor.turns = [];
+  scoreOptions.schools = "";
+  scoreOptions.min = 1;
   account.user = data?.user || null;
   if (data?.providers) account.providers = data.providers;
   account.search = "";
@@ -112,7 +116,7 @@ function setAccount(data) {
       .filter((id) => map.has(id))
       .slice(0, 3),
   );
-  account.majors = new Set(list("majors").filter(accountUnit));
+  account.majors = new Set(list("majors").filter(accountUnit).slice(0, 1000));
   account.visits = list("history")
     .filter((id) => map.has(id))
     .slice(0, 100);
@@ -173,11 +177,32 @@ function accountSync() {
       ),
     );
     try {
-      if (Object.keys(changes).length)
-        await accountRequest("/state", "PATCH", changes);
+      if (Object.keys(changes).length) {
+        // Keep bookmarks made on a second device while this tab was open.
+        const base = {};
+        for (const key of ["fav", "majors"])
+          if (changes[key]) base[key] = account.saved[key];
+        const result = await accountRequest("/state", "PATCH", { ...changes, base });
+        if (account.user !== user) return false;
+        for (const key of Object.keys(base)) {
+          const list = key === "fav" ? fav : account.majors;
+          // A later local change is already queued and has its own delta.
+          if (JSON.stringify([...list]) !== JSON.stringify(next[key])) continue;
+          if (JSON.stringify(result.state[key]) === JSON.stringify(next[key])) continue;
+          next[key] = result.state[key];
+          list.clear();
+          for (const entry of next[key]) list.add(entry);
+          if ($("#acct-lists")) {
+            $("#acct-lists").innerHTML = accountLists();
+            $(".acct-overview [data-user-action=schools] b").textContent = fav.size;
+            $(".acct-overview [data-user-action=majors] b").textContent = account.majors.size;
+          }
+        }
+      }
       if (account.user !== user) return false;
       account.saved = next;
       account.failed = false;
+      if ($("#acct-sync-error")) $("#acct-sync-error").hidden = true;
       return true;
     } catch (err) {
       if (account.user !== user) return false;
@@ -192,6 +217,7 @@ function accountSync() {
         );
       } else {
         account.failed = true;
+        if ($("#acct-sync-error")) $("#acct-sync-error").hidden = false;
         toast(
           t(
             "저장 실패 · 마이페이지에서 다시 시도하세요.",
@@ -245,6 +271,8 @@ function accountScoreButton() {
   return `<p>${message}</p>${account.user ? `<button type="button" class="acct-score" data-user-action="scores">${t("계정에 점수 저장", "成績を保存")}</button>` : ""}`;
 }
 function accountLink(tab, title, css = "acct-btn") {
+  if (tab === "subjects")
+    return `<button type="button" class="${css}" data-mode="major">${title}</button>`;
   const next = ["login","register"].includes(tab) && accountDestinations.has(s.next)
     ? ` data-next="${h(s.next)}"` : "";
   return `<button type="button" class="${css}" data-nav="${tab}"${next}>${title}</button>`;
@@ -391,13 +419,15 @@ function accountSchoolRow({ u, p, key }, visited = false) {
 }
 function accountLists() {
   const query = clean(account.search);
+  const terms = unitQuery(account.search);
   const sorted = (rows) => {
     const list = rows.filter(
       ({ u, p }) =>
-        u._name.includes(query) ||
+        !query ||
         clean(pref(u.pref) + u.pref).includes(query) ||
-        p?._major.includes(query) ||
-        p?._faculty.includes(query),
+        (p
+          ? unitMatches(u, p, terms)
+          : terms.some((words) => words.every((word) => schoolMatches(u, word)))),
     );
     if (account.sort === "name")
       return list.sort((a, b) => name(a.u).localeCompare(name(b.u), lang));
@@ -453,11 +483,11 @@ function accountLists() {
                   "아직 저장한 학과가 없어요.",
                   "保存した学科はまだありません。",
                 ),
-            "major",
+            "subjects",
             major,
             "book",
           ),
-      accountLink("major", major + icon("right", 14), "acct-link"),
+      accountLink("subjects", major + icon("right", 14), "acct-link"),
       "acct-majors",
       programs.length,
     )
@@ -470,7 +500,7 @@ function accountSavedScores() {
   if (!rows.length) return "";
   const data = rows
     .map(([k, v]) => {
-      const key = k === "math" ? "math" + account.scores.course : k;
+      const key = k === "math" ? (String(account.scores.course) === "2" ? "math2" : "math1") : k;
       return `<div><dt>${h(subjectName(key))}</dt><dd>${k === "jlpt" ? "N" + (6 - Number(v)) : h(v)}</dd></div>`;
     })
     .join("");
@@ -481,10 +511,23 @@ function accountSavedScores() {
   );
 }
 function accountSettings(user) {
+  const L = accountText;
+  const change = L("비밀번호 변경", "パスワード変更", "Change password", "修改密码");
+  const password = user.provider !== "local" ? "" : `<details class="acct-password">
+    <summary>${change}</summary>
+    <form data-account-form="password">
+      <input type="hidden" name="username" value="${h(user.username)}" autocomplete="username">
+      ${accountField(t("현재 비밀번호", "現在のパスワード"), "currentPassword", "password", 'autocomplete="current-password" required maxlength="256"')}
+      ${accountField(L("새 비밀번호", "新しいパスワード", "New password", "新密码"), "password", "password", 'autocomplete="new-password" required minlength="8" maxlength="256" aria-describedby="acct-new-help"')}
+      <p id="acct-new-help">${L("아이디 및 현재 비밀번호와 다른 8자 이상을 입력하세요. 변경하면 다른 기기에서 로그아웃됩니다.", "IDや現在のパスワードとは異なる8文字以上を入力してください。変更すると他の端末はログアウトします。", "Use at least 8 characters, different from your username and current password. Other devices will be signed out.", "至少输入8个字符，与用户名及当前密码不同。修改后其他设备会退出登录。")}</p>
+      ${accountField(L("새 비밀번호 확인", "新しいパスワードの確認", "Confirm new password", "确认新密码"), "passwordConfirm", "password", 'autocomplete="new-password" required minlength="8" maxlength="256"')}
+      ${accountAlert()}<button class="acct-btn acct-primary" type="submit">${change}</button>
+    </form></details>`;
   return `<details class="acct-panel acct-settings"><summary>${t("계정 설정", "アカウント設定")}</summary>
     <form data-account-form="nickname">
       ${accountField(t("닉네임", "ニックネーム"), "nickname", "text", `value="${h(user.nickname)}" autocomplete="nickname" maxlength="40" required`)}
       <button class="acct-btn" type="submit">${t("변경하기", "変更")}</button>${accountAlert()}</form>
+    ${password}
     <details><summary class="acct-delete">${t("회원 탈퇴", "退会")}</summary>
       <form data-account-form="delete">
         <p>${t("탈퇴하면 이 계정의 관심 목록, 저장한 점수와 활동 기록을 복구할 수 없어요.", "退会すると、お気に入り・保存した成績・履歴を復元できません。")}</p>
@@ -535,7 +578,7 @@ function accountWorkspace() {
         <button data-nav="score">${L("내 점수로 찾기", "成績で探す", "Find by score", "按成绩查找")}${icon("right", 17)}</button>
       </div>
     </section>
-    ${account.failed ? `<div class="acct-notice" role="alert">${t("계정에 반영되지 않은 변경이 있어요.", "未保存の変更があります。")} <button data-user-action="retry" class="acct-link">${t("다시 저장", "再度保存")}</button></div>` : ""}
+    <div id="acct-sync-error" ${account.failed ? "" : "hidden"} class="acct-notice" role="alert">${t("계정에 반영되지 않은 변경이 있어요.", "未保存の変更があります。")} <button data-user-action="retry" class="acct-link">${t("다시 저장", "再度保存")}</button></div>
     ${user && extra ? `<div class="acct-notice">${L(`이 브라우저에 비회원으로 저장한 대학·학과가 ${extra}개 있어요.`, `このブラウザにゲストとして保存した大学・学科が${extra}件あります。`, `You have ${extra} guest favorites in this browser.`, `此浏览器有 ${extra} 个访客收藏。`)} <button class="acct-link" data-user-action="merge">${t("내 계정으로 복사", "アカウントにコピー")}</button></div>` : ""}
     <div class="acct-tools" ${!fav.size && !account.majors.size ? "hidden" : ""}><label>${icon("search", 19)}
       <input type="search" maxlength="100" id="acct-search" placeholder="${search}" aria-label="${search}" value="${h(account.search)}"></label>
@@ -670,9 +713,10 @@ function accountRecords(admin) {
           : await voteHistory(parse().get("page"));
         if (node.isConnected && account.user === user)
           node.innerHTML = admin ? accountAdmin(data) : accountVoteList(data);
-      } catch {
-        if (node.isConnected)
-          node.innerHTML = `<p class="acct-notice">${t("기록을 불러오지 못했어요.", "記録を読み込めませんでした。")} <button class="acct-link" data-user-action="reload">${t("다시 시도", "再試行")}</button></p>`;
+      } catch (error) {
+        if (!node.isConnected || account.user !== user) return;
+        const expired = error.reload || error.status === 401;
+        node.innerHTML = `<p class="acct-notice" role="alert">${t("기록을 불러오지 못했어요.", "記録を読み込めませんでした。")} <button class="acct-link" data-user-action="${expired ? "refresh" : "reload"}">${t("다시 시도", "再試行")}</button></p>`;
       }
     });
   return `<div class="acct-space">${admin ? `<div class="acct-section"><div><strong class="acct-label">ADMIN CONSOLE</strong><h1>${t("관리자 대시보드", "管理ダッシュボード")}</h1></div>
@@ -827,6 +871,8 @@ document.addEventListener("submit", async (ev) => {
       );
       return;
     }
+  }
+  if (action === "register" || action === "password") {
     if (data.password !== data.passwordConfirm) {
       error.textContent = accountText(
         "비밀번호가 서로 다릅니다.",
@@ -834,6 +880,7 @@ document.addEventListener("submit", async (ev) => {
         "Passwords do not match.",
         "密码不一致。",
       );
+      form.elements.passwordConfirm.focus();
       return;
     }
   }
@@ -841,6 +888,15 @@ document.addEventListener("submit", async (ev) => {
   try {
     await account.pending;
     if (!form.isConnected) return;
+    if (action === "password") {
+      await accountRequest("/password", "POST", data);
+      form.reset();
+      const panel = form.closest("details");
+      panel.open = false;
+      panel.querySelector("summary").focus();
+      toast(accountText("비밀번호를 변경했어요.", "パスワードを変更しました。", "Password changed.", "密码已修改。"));
+      return;
+    }
     if (action === "nickname") {
       const res = await accountRequest("", "PATCH", data);
       if (account.user?.id !== res.user.id) return;
@@ -857,6 +913,12 @@ document.addEventListener("submit", async (ev) => {
     if (action === "delete")
       toast(t("탈퇴가 완료됐어요.", "退会が完了しました。"));
   } catch (err) {
+    if (account.user && [401, 409].includes(err.status)) {
+      setAccount(null);
+      go("login");
+      toast(t("세션이 변경됐어요. 다시 로그인하세요.", "再度ログインしてください。"));
+      return;
+    }
     error.textContent = err.message;
   } finally {
     submit.disabled = false;
@@ -944,7 +1006,13 @@ document.addEventListener("click", async (ev) => {
       case "logout":
         await account.pending;
         if (!account.user) return;
-        setAccount(await accountRequest("/logout", "POST", {}));
+        try {
+          setAccount(await accountRequest("/logout", "POST", {}));
+        } catch (error) {
+          if (error.status === 409) return location.reload();
+          if (error.status !== 401) throw error;
+          setAccount(null);
+        }
         save("sessionChanged", Date.now());
         go("major");
         break;
@@ -952,6 +1020,8 @@ document.addEventListener("click", async (ev) => {
         await initAccount();
         render();
         break;
+      case "refresh":
+        return location.reload();
       case "reload":
         render();
         break;

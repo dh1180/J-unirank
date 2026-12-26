@@ -116,7 +116,7 @@
   function card(u, i) {
     const id = "vs-info-" + i;
     return `<article class="vote-card">
-      <button class="vs-pick vs-choice" data-vs="pick" data-side="${i}">
+      <button class="vs-pick vs-choice" data-vs="pick" data-side="${i}" aria-keyshortcuts="${i === 0 ? "ArrowLeft" : "ArrowRight"}">
         ${universityMark(u, true)}
         <span class="vs-kind vs-school-badge">${type(u.type)}</span>
         <strong>${name(u)}</strong><span class="muted">${h(pref(u.pref))}</span>
@@ -129,7 +129,7 @@
           <b>${L("클릭하여 선택","クリックして選択","Click to select","点击选择")} →</b></span>
         </span>
       </button>
-      <button class="vote-reference-toggle" data-vs="info" aria-controls="${id}" aria-expanded="false">
+      <button class="vote-reference-toggle" data-vs="info" aria-controls="${id}" aria-expanded="false" aria-label="${name(u)} · ${t("입결 정보 보기", "入試情報を見る")}">
         ${t("입결 정보 보기", "入試情報を見る")}
       </button>
     </article>`;
@@ -171,18 +171,18 @@
       </div>
       <section class="vote-panel">
         <div class="vs-toolbar">${filters()}
-          <span class="vs-count vote-session-pill" role="status">${L("이 세션의 투표 참여", "投票数", "Your votes", "投票次数")} <b>${count(match.voteCount)}</b>${lang === "en" ? "" : t("회", "回")}</span>
+          <span class="vs-count vote-session-pill" role="status">${t("내 투표", "自分の投票")} <b>${count(match.voteCount)}</b>${lang === "en" ? "" : t("회", "回")}</span>
         </div>
         ${match.local ? `<p class="vs-mode">${modeNote()}</p>` : ""}
         ${feedback(last)}
         <div class="vs-grid"><span class="vs-versus-badge" aria-hidden="true">VS</span>${schools.map(card).join("")}</div>
         <div class="vs-actions">
-          <button class="vs-btn" data-vs="skip">${t("건너뛰고 다음 대진", "次の対戦へ")}</button>
+          <button class="vs-btn" data-vs="skip" aria-keyshortcuts="Space">${t("건너뛰고 다음 대진", "次の対戦へ")}</button>
           ${resultButton(left > 0)}${rankingLink()}
         </div>
         <p class="vs-keyboard-hint"><kbd>←</kbd> ${L("왼쪽 선택","左を選択","Choose left","选择左侧")} · <kbd>→</kbd> ${L("오른쪽 선택","右を選択","Choose right","选择右侧")} · <kbd>Space</kbd> ${t("건너뛰기", "スキップ")}</p>
       </section>
-      <p class="vs-caption">${left > 0 ? t(`앞으로 ${left}회 더 선택하면 나의 TOP 10을 볼 수 있어요.`, `あと${left}回投票すると、あなたの TOP 10 が見られます。`) + " " : ""}
+      <p class="vs-caption">${left > 0 ? L(`앞으로 ${left}회 더 선택하면 내 선호도 순위를 볼 수 있어요.`, `あと${left}回の投票で自分の順位を確認できます。`, `Vote ${left} more time${left === 1 ? "" : "s"} to see your ranking.`, `再投${left}次即可查看你的偏好排名。`) + " " : ""}
       ${match.local
         ? t("개인 점수는 이 기기의 선택 기록으로 계산한 Elo 점수예요.", "個人スコアはこの端末の選択履歴による Elo レーティングです。")
         : t("투표 결과는 이용자의 선호도를 보여 주며, 대학의 공식 평가와는 무관합니다.", "投票結果は利用者の好みを示すもので、大学の公式評価とは無関係です。")}
@@ -195,7 +195,7 @@
     return `<button class="vs-best podium-card podium-${r.place}" data-open="${h(r.id)}">
       <span class="podium-rank">${r.place}</span>${universityMark(u, true)}
       <h2>${name(u)}</h2><p><b>${rating(r.rating)}</b> <span>${points()}</span></p>
-      <small>${L(`${n}번의 선택이 모였어요`,`${n}回の投票`,`${n} votes`,`${n} 次投票`)}</small></button>`;
+      <small>${L(`${n}전 · ${count(r.wins)}승`,`${n}戦 · ${count(r.wins)}勝`,`${n} votes · ${count(r.wins)} wins`,`${n}场 · ${count(r.wins)}胜`)}</small></button>`;
   }
 
   function rankRow(r) {
@@ -210,7 +210,7 @@
     }
     const n = count(r.wins + r.losses), w = count(r.wins), l = count(r.losses);
     return `<li><button class="vs-row preference-school" data-open="${h(r.id)}">
-      <b class="preference-place">${r.place}</b>${universityMark(u)}
+      <b class="preference-place ${r.place <= 3 ? "top" : ""}">${r.place}</b>${universityMark(u)}
       <span class="preference-name"><strong>${name(u)}</strong><small>${type(u.type)} · ${h(pref(u.pref))}</small></span>
       <span class="preference-rating">${r.rating.toFixed(2)}<small>Rating</small></span></button>
       <small class="preference-games">${L(`${n}전 · ${w}승 · ${l}패`,`${n}戦 · ${w}勝 · ${l}敗`,`${n} votes · ${w} wins · ${l} losses`,`${n}场 · ${w}胜 · ${l}负`)}</small>
@@ -235,8 +235,25 @@
       s.show = list.children.length;
       update();
     }
-    if (rows.length === list.children.length) button.remove();
-    else button.textContent = t("더 보기", "もっと見る");
+    button.hidden = rows.length === list.children.length;
+    if (!button.hidden) button.textContent = t("더 보기", "もっと見る");
+  }
+
+  function filterRanking(el) {
+    const query = unitQuery(s.q);
+    const searching = Boolean(clean(s.q));
+    // Filter after ranking. A single search result keeps its actual place.
+    el.rows = searching ? el.board.filter((row) => {
+      const u = map.get(row.id);
+      return query.some((words) => words.every((word) => schoolMatches(u, word)))
+        || u.units.some((p) => unitMatches(u, p, query));
+    }) : el.board;
+    el.querySelector(".podium-grid").hidden = searching;
+    const total = count(el.rows.length);
+    el.querySelector(".preference-count").textContent = t(`${total}개 대학`, `${total}校`);
+    el.querySelector(".preference-empty").hidden = el.rows.length > 0;
+    el.querySelector(".vs-list").replaceChildren();
+    more(el);
   }
 
   async function showRanking(el) {
@@ -265,16 +282,24 @@
       r.place =
         i && rows[i - 1].rating === r.rating ? rows[i - 1].place : i + 1;
     });
-    el.rows = rows;
-    const empty = !wins(board);
+    el.board = rows;
+    const empty = !rows.some((r) => r.wins || r.losses);
     const title =
       preview || empty
         ? t("초기 점수 미리보기", "初期スコアのプレビュー")
         : t("선호도 순위", "人気ランキング");
-    el.innerHTML = `<div class="ranking-filter-bar">${filters()}${participate()}</div>
+    const hint = t("대학명, 학과명, 지역을 검색하세요", "大学名・学科・地域から検索");
+    el.innerHTML = `<form class="preference-search section-top" role="search">
+        <div class="search">${icon("search", 21)}
+          <input id="preference-query" type="search" maxlength="100" autocomplete="off" placeholder="${hint}" aria-label="${hint}" value="${h(s.q)}">
+          <button type="submit">${t("검색", "検索")}</button>
+        </div>
+      </form>
+      <div class="ranking-filter-bar">${filters()}${participate()}</div>
       <div class="podium-grid">${rows.slice(0, 3).map(podium).join("")}</div>
       <div class="vs-board preference-board">
-        <h2>${kindName(kind())} ${title} (${t(`${rows.length}개 대학`, `${rows.length}校`)})</h2>
+        <h2 aria-live="polite">${kindName(kind())} ${title} (<span class="preference-count"></span>)</h2>
+        <p class="preference-empty" hidden>${t("조건에 맞는 결과가 없어요.", "条件に一致する結果がありません。")}</p>
         <ol class="vs-list"></ol>
         <button class="preference-more" data-vs="more"></button>
       </div>
@@ -299,7 +324,7 @@
         </p>
       </div>
 `;
-    more(el);
+    filterRanking(el);
   }
 
   async function showResult(el) {
@@ -328,9 +353,11 @@
     el.rows = result.top10
       .filter((r) => map.has(r.id))
       .map((r, i) => ({ ...r, place: i + 1 }));
+    if (!el.rows.length) throw { status: 404 };
+    const n = count(result.voteCount), top = "TOP " + el.rows.length;
     el.innerHTML = `<div class="ranking-personal">
       <div class="vs-intro"><h1>${t("나의 대학 선호도 결과", "大学の好み診断結果")}</h1>
-        <p>${t(`${count(result.voteCount)}회 투표로 뽑은 나의 TOP 10`, `${count(result.voteCount)}回の投票から選んだ TOP 10`)}</p>
+        <p>${L(`${n}회 투표로 뽑은 나의 ${top}`, `${n}回の投票から選んだ ${top}`, `My ${top} from ${n} votes`, `${n}次投票选出的 ${top}`)}</p>
       </div>
       <ol class="vs-list ranking-list"></ol>
       <div class="vs-actions">
@@ -356,7 +383,7 @@
   async function copyResult(el) {
     const text =
       s.result === "local"
-        ? "J-unirank TOP 10\n" +
+        ? `J-unirank TOP ${el.rows.length}\n` +
           el.rows
             .map((r) => {
               const u = map.get(r.id);
@@ -389,7 +416,7 @@
 
   async function action(el, button) {
     const { vs, vsKind, side } = button.dataset;
-    if (vs === "filter") return go(s.tab, "", false, { type: kinds[vsKind] });
+    if (vs === "filter") return go(s.tab, s.tab === "preference" ? s.q : "", false, { type: kinds[vsKind] });
     if (vs === "participate" || vs === "ranking")
       return go(vs === "participate" ? "vs" : "preference", "", false, {
         type: kinds[kind()],
@@ -407,6 +434,7 @@
         toggle.textContent = expanded
           ? L("입결 정보 접기", "入試情報を閉じる", "Hide admissions", "收起入学信息")
           : t("입결 정보 보기", "入試情報を見る");
+        toggle.setAttribute("aria-label", toggle.closest(".vote-card").querySelector("strong").textContent + " · " + toggle.textContent);
       }
       return;
     }
@@ -427,14 +455,18 @@
       return;
     }
     if (vs !== "pick" && vs !== "skip") return;
+    const restoreFocus = document.activeElement === button && button.matches(":focus-visible");
     const selected = vs === "pick" ? match.pair[side] : null;
     if (selected) button.closest(".vote-card").classList.add("is-picked");
     let receipt;
     if (!match.local)
       receipt = await api("vote", { challenge: match.challenge, selected });
     else if (selected) receipt = localVote(match.pair, selected);
-    if (el.isConnected)
+    if (el.isConnected) {
       await showPair(el, selected ? { id: selected, ...receipt } : null);
+      if (restoreFocus && el.isConnected && document.activeElement === document.body)
+        el.querySelector(selected ? `[data-side="${side}"]` : '[data-vs="skip"]').focus({ preventScroll: true });
+    }
   }
 
   function load(el) {
@@ -480,6 +512,18 @@
     }
   }
 
+  document.addEventListener("input", (event) => {
+    if (event.target.id !== "preference-query") return;
+    s.q = event.target.value;
+    s.show = "";
+    filterRanking(root());
+    update();
+  });
+  document.addEventListener("submit", (event) => {
+    if (!event.target.matches(".preference-search")) return;
+    event.preventDefault();
+    root().querySelector(".preference-board").scrollIntoView({ block: "start" });
+  });
   document.addEventListener("click", (event) => {
     const button = event.target.closest("#ju-votes button[data-vs]");
     if (button) run(root(), button);
