@@ -1,5 +1,6 @@
 """Read-only catalog and optional community API. Exactly one process owns the RocksDB volume."""
 
+import gzip
 import json
 import os
 from base64 import b64decode
@@ -8,17 +9,72 @@ from hashlib import sha256
 from pathlib import Path
 from time import perf_counter_ns
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from rocksdict import Options, Rdict, WriteBatch
+from starlette.datastructures import Headers
 
 import accounts
 import advisor
 import seo
 import votes
 from ranking import ROOT, encode, ordered, prepare, rank_order
+
+
+def accepts_gzip(value):
+    # An explicit gzip preference overrides a wildcard, including gzip;q=0.
+    wildcard = False
+    for item in value.lower().split(","):
+        coding, _, params = item.partition(";")
+        if coding.strip() not in ("gzip", "*"):
+            continue
+        quality = 1
+        if params:
+            key, _, value = params.partition("=")
+            try:
+                quality = float(value) if key.strip() == "q" else 0
+            except ValueError:
+                quality = 0
+        if coding.strip() == "gzip":
+            return 0 < quality <= 1
+        wildcard = 0 < quality <= 1
+    return wildcard
+
+
+class NegotiatedGZip(GZipMiddleware):
+    async def __call__(self, scope, receive, send):
+        # Starlette's substring check would otherwise recompress gzip;q=0.
+        if scope["type"] == "http" and not accepts_gzip(
+            Headers(scope=scope).get("accept-encoding", "")
+        ):
+            return await self.app(scope, receive, send)
+        return await super().__call__(scope, receive, send)
+
+
+class PublicDataset:
+    """One snapshot for the catalog and its per-school views until restart."""
+
+    def __init__(self, raw):
+        self.raw = raw
+        self.compressed = gzip.compress(raw, compresslevel=6, mtime=0)
+        self.tag = '"' + sha256(raw).hexdigest() + '"'
+
+    def response(self, request):
+        headers = {
+            "Cache-Control": "public, no-cache",
+            "Vary": "Accept-Encoding",
+            "ETag": "W/" + self.tag,
+        }
+        validators = request.headers.get("if-none-match", "").split(",")
+        if any(v.strip().removeprefix("W/") in ("*", self.tag) for v in validators):
+            return Response(status_code=304, headers=headers)
+        body = self.raw
+        if accepts_gzip(request.headers.get("accept-encoding", "")):
+            headers["Content-Encoding"] = "gzip"
+            body = self.compressed
+        return Response(body, media_type="application/json", headers=headers)
 
 
 def scan(db, prefix, limit=None):
@@ -75,7 +131,8 @@ async def lifespan(app):
         if len(catalog) != len(rows):
             raise RuntimeError("Incomplete index")
         catalog.sort(key=rank_order)
-        app.state.catalog = encode(catalog)
+        app.state.catalog = PublicDataset(encode(catalog))
+        del catalog
         cuts = [c for r in rows for c in r["cuts"]]
         app.state.info = {
             "engine": engine,
@@ -102,12 +159,15 @@ async def lifespan(app):
         # Keep the encoded subsets, not a second in-memory catalog of parsed rows.
         entries = {school_id: {} for school_id in app.state.schools}
         app.state.archive = {}
+        app.state.datasets = {}
         for source, metric in (
             ("methods", "methods"),
             ("results", "generalResults"),
             ("special", "specialResults"),
         ):
-            dataset = json.loads((ROOT / "data" / f"{source}.json").read_bytes())
+            raw = (ROOT / "data" / f"{source}.json").read_bytes()
+            app.state.datasets[source] = PublicDataset(raw)
+            dataset = json.loads(raw)
             records = dataset["schools"]
             archived = dataset.get("archive", {})
             app.state.archive.update(archived)
@@ -148,7 +208,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="J-unirank", version="1.0", lifespan=lifespan)
-app.add_middleware(GZipMiddleware, minimum_size=1500)
+app.add_middleware(NegotiatedGZip, minimum_size=1500)
 app.include_router(accounts.router)
 app.include_router(advisor.router)
 app.include_router(votes.router)
@@ -205,18 +265,18 @@ def logo(school: str):
 
 
 @app.get("/api/methods")
-def admission_methods():
-    return FileResponse(ROOT / "data" / "methods.json", media_type="application/json")
+async def admission_methods(request: Request):
+    return app.state.datasets["methods"].response(request)
 
 
 @app.get("/api/results")
-def past_results():
-    return FileResponse(ROOT / "data" / "results.json", media_type="application/json")
+async def past_results(request: Request):
+    return app.state.datasets["results"].response(request)
 
 
 @app.get("/api/special")
-def special_results():
-    return FileResponse(ROOT / "data" / "special.json", media_type="application/json")
+async def special_results(request: Request):
+    return app.state.datasets["special"].response(request)
 
 
 @app.get("/api/universities/{school}/entries")
@@ -240,12 +300,8 @@ def coverage():
 
 
 @app.get("/api/catalog")
-def catalog():
-    return Response(
-        app.state.catalog,
-        media_type="application/json",
-        headers={"Cache-Control": "no-cache"},
-    )
+async def catalog(request: Request):
+    return app.state.catalog.response(request)
 
 
 @app.get("/api/universities/{school}")
