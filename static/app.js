@@ -138,8 +138,9 @@ const scoreLabel = () =>
       ? t("최저 편차치", "最低偏差値")
       : t("평균 편차치", "平均偏差値");
 const band = (u) => num(u.lo) + (u.lo === u.hi ? "" : " – " + num(u.hi));
-let fav = new Set(read("fav", [])),
-  comp = new Set(read("comp", [])),
+// setAccount validates browser storage once the catalog is available.
+let fav = new Set(),
+  comp = new Set(),
   s,
   tm;
 const count = (n) => n.toLocaleString("en-US");
@@ -168,7 +169,11 @@ function state() {
     next: get("next"),
     record: get("record"),
     category: get("category"),
-    ids: get("ids"),
+    // Restoring our own comparison from browser history must reflect subsequent edits.
+    ids:
+      get("tab") === "compare" && history.state?.ownComparison
+        ? ""
+        : get("ids"),
     q: get("q"),
     type: get("type"),
     pref: get("pref"),
@@ -197,7 +202,9 @@ function state() {
 function update(push = false) {
   const school = isUniversity();
   history[push ? "pushState" : "replaceState"](
-    school ? { fromList: push || !!history.state?.fromList } : {},
+    school
+      ? { fromList: push || !!history.state?.fromList }
+      : { ownComparison: s.tab === "compare" && !s.ids },
     "",
     school ? universityUrl() : pageHref(s.tab, s),
   );
@@ -395,6 +402,10 @@ function actions(u, p) {
     u.id +
     '" aria-pressed="' +
     b +
+    '" aria-label="' +
+    name(u) +
+    " " +
+    y +
     '" class="add ' +
     (b ? "chosen" : "") +
     '">' +
@@ -481,7 +492,10 @@ function find(hits) {
   if (s.tab === "score") return scoreResults(schools);
   if (s.tab === "major") return unitsFor(schools);
   const query = unitQuery(s.q);
-  if (q && ["rank", "saved", "directory", "indicators"].includes(s.tab)) {
+  if (
+    q &&
+    ["rank", "saved", "directory", "indicators", "groups"].includes(s.tab)
+  ) {
     for (const u of schools) {
       if (query.some((words) => words.every((w) => schoolMatches(u, w))))
         continue;
@@ -528,20 +542,24 @@ function pagination(n) {
   const pages = Math.ceil(n / 20),
     start = Math.max(1, Math.min(s.page - 2, pages - 4));
   if (pages < 2) return "";
-  const btn = (p, label) =>
+  const btn = (p, label, description = p) =>
     '<button data-page="' +
     p +
     '" ' +
-    (p === s.page ? 'class="current"' : "") +
+    (p === s.page ? 'class="current" aria-current="page"' : "") +
     (p < 1 || p > pages ? " disabled" : "") +
     ' aria-label="' +
-    p +
+    description +
     '">' +
     label +
     "</button>";
   return (
     '<div class="pages">' +
-    btn(s.page - 1, icon("left")) +
+    btn(
+      s.page - 1,
+      icon("left"),
+      accountText("이전 페이지", "前のページ", "Previous page", "上一页"),
+    ) +
     Array.from(
       new Set([
         1,
@@ -551,7 +569,11 @@ function pagination(n) {
     )
       .map((p, i, a) => (a[i - 1] < p - 1 ? "<span>…</span>" : "") + btn(p, p))
       .join("") +
-    btn(s.page + 1, icon("right")) +
+    btn(
+      s.page + 1,
+      icon("right"),
+      accountText("다음 페이지", "次のページ", "Next page", "下一页"),
+    ) +
     "</div>"
   );
 }
@@ -625,6 +647,7 @@ function results() {
   const nSchools = new Set(a.map(([u]) => u.id)).size;
   const detailCount = t(nSchools + "개 대학", nSchools + "校");
   const reset =
+    (personal && (scoreOptions.schools || scoreOptions.min !== 1)) ||
     s.band ||
     s.metrics ||
     s.q ||
@@ -833,12 +856,23 @@ function close() {
     else go("directory");
   }
 }
+function rerenderSelection() {
+  const overview = $(".compare-overview")?.open;
+  const picker = $("#compare-search")?.value;
+  render();
+  if (overview != null && $(".compare-overview"))
+    $(".compare-overview").open = overview;
+  if (picker && $("#compare-search")) {
+    $("#compare-search").value = picker;
+    $("#compare-options").innerHTML = compareOptions(picker);
+  }
+}
 function refresh() {
   const openCampus = $(".university .campus")?.open;
   const opened = [...document.querySelectorAll(".admission-row details")].map(
     (d) => d.open,
   );
-  render();
+  rerenderSelection();
   if (openCampus && $(".university .campus"))
     $(".university .campus").open = true;
   document.querySelectorAll(".admission-row details").forEach((d, i) => {
@@ -870,6 +904,7 @@ document.addEventListener("click", (ev) => {
   if (d.act === "clear-comp") {
     comp.clear();
     s.ids = "";
+    s.q = "";
     if (!accountUser()) save("comp", []);
     accountSync();
     refresh();
@@ -890,6 +925,7 @@ document.addEventListener("click", (ev) => {
       view: d.view,
     });
   if (d.act === "reload-methods") return results();
+  if (d.nav === "compare" && s.tab === "compare") return dismissMenu();
   if (d.nav)
     return go(
       d.nav,
@@ -953,6 +989,8 @@ document.addEventListener("click", (ev) => {
   if (d.panel)
     return openUniversity(s.id, d.panel, {
       phase: d.phase || "",
+      band: d.band || "",
+      threshold: d.threshold || "",
       detailKind: d.detailKind || "",
     });
   if (d.fav || d.comp) {
@@ -999,9 +1037,16 @@ document.addEventListener("click", (ev) => {
           : t("대학 비교에 추가했어요.", "大学比較に追加しました。"),
       );
     }
+    if (s.tab === "compare" && d.comp && !set.size) s.q = "";
     if (!accountUser()) save(d.fav ? "fav" : "comp", [...set]);
     accountSync();
+    const adding = !!el.closest("#compare-options");
+    if (adding) $("#compare-search").value = "";
     refresh();
+    if (adding)
+      ($("#compare-search") || $(".compare-overview summary"))?.focus({
+        preventScroll: true,
+      });
     return;
   }
   if ("type" in d) {
@@ -1018,6 +1063,18 @@ document.addEventListener("click", (ev) => {
   }
 });
 document.addEventListener("input", (e) => {
+  if (e.target.id === "compare-subject") {
+    s.q = e.target.value;
+    $("#compare-programs").innerHTML = comparePrograms(
+      [...comparisonIds()].map((id) => map.get(id)),
+    );
+    update();
+    return;
+  }
+  if (e.target.id === "compare-search") {
+    $("#compare-options").innerHTML = compareOptions(e.target.value);
+    return;
+  }
   if (e.target.id === "unit-query") {
     s.q = e.target.value;
     $("#unit-list").innerHTML = unitList(map.get(s.id), s.q);
@@ -1041,6 +1098,26 @@ document.addEventListener("keydown", (e) => {
     !e.target.matches("input,select,textarea")
   )
     close();
+  if (e.target.closest(".compare-picker") && !e.isComposing) {
+    const input = $("#compare-search");
+    const options = [...document.querySelectorAll("#compare-options button")];
+    if (e.key === "Escape") {
+      input.value = "";
+      $("#compare-options").replaceChildren();
+      input.focus();
+    } else if (
+      e.key === "Enter" &&
+      e.target === input &&
+      options.length === 1
+    ) {
+      e.preventDefault();
+      options[0].click();
+    } else if (["ArrowDown", "ArrowUp"].includes(e.key) && options.length) {
+      e.preventDefault();
+      const i = options.indexOf(e.target) + (e.key === "ArrowDown" ? 1 : -1);
+      (options[i] || input).focus();
+    }
+  }
   if (e.target.id === "query" && e.key === "Enter" && !e.isComposing)
     $("#results").scrollIntoView({ block: "start" });
 });
@@ -1049,7 +1126,14 @@ document.addEventListener("change", (e) => {
     lang = language(e.target.value);
     save("lang", lang);
     update();
-    render();
+    rerenderSelection();
+    return;
+  }
+  if (e.target.matches("[data-ranked]")) {
+    s.metrics = e.target.checked ? "ranked" : "";
+    s.page = 1;
+    results();
+    update();
     return;
   }
   const k = e.target.dataset.filter;
@@ -1072,9 +1156,15 @@ window.addEventListener("popstate", () => {
   s = state();
   normalizeUniversity();
   lang = language(parse().get("lang") || lang);
+  if (s.tab === "compare" && history.state?.ownComparison) update();
   render();
 });
 async function init() {
+  const options = window.catalog
+    ? {}
+    : fetch("api/health")
+        .then((r) => r.json())
+        .catch(() => ({}));
   db =
     window.catalog ||
     (await fetch("api/catalog").then((r) => {
@@ -1094,8 +1184,6 @@ async function init() {
   ]
     .sort()
     .reverse();
-  for (const set of [fav, comp])
-    for (const id of set) if (!map.has(id)) set.delete(id);
   for (const [words, pattern] of majorSynonyms)
     for (const word of words) related.set(clean(word), pattern);
   for (const u of db) {
@@ -1132,11 +1220,6 @@ async function init() {
       ].join("|"),
     );
   }
-  const options = window.catalog
-    ? {}
-    : fetch("api/health")
-        .then((r) => r.json())
-        .catch(() => ({}));
   await initAccount();
   admissionInfo = await options;
   advisor.enabled = admissionInfo.ai === true;

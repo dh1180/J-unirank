@@ -602,9 +602,10 @@ main:focus {
   }
   .ju-school-tabs {
     margin-bottom: 14px;
-    gap: 20px;
+    gap: 8px;
   }
   .ju-school-tabs a {
+    gap: 3px;
     min-height: 42px;
     padding-bottom: 10px;
     font-size: 14px;
@@ -1668,4 +1669,261 @@ main:focus {
   .rank-yen .rank-value strong {
     font-size: 13px;
   }
+}
+
+/* Compare without leaving a shared list. */
+.compare-picker,
+.compare-overview {
+  margin-bottom: 16px;
+  border: 1px solid var(--ju-line);
+  border-radius: 14px;
+  background: white;
+  color: var(--ju-ink);
+}
+.compare-picker label,
+.compare-picker button,
+.compare-overview summary,
+.ju-comparison-tools .compare-copy {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.compare-picker label {
+  padding: 0 16px;
+  color: var(--ju-muted);
+}
+.compare-picker:focus-within {
+  border-color: var(--ju-accent);
+}
+.compare-picker input {
+  border: none;
+  outline: none;
+  min-height: 48px;
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ju-ink);
+  background: none;
+}
+.compare-picker p {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--ju-muted);
+}
+.compare-picker button {
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid var(--ju-line);
+  padding: 10px 16px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.compare-picker button:hover,
+.compare-picker button:focus-visible {
+  background: var(--ju-tint);
+}
+.compare-picker .mark {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+}
+.compare-picker small {
+  display: block;
+  color: var(--ju-muted);
+  font-weight: 400;
+}
+.compare-picker button > svg,
+.compare-overview summary svg:last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.compare-overview summary {
+  cursor: pointer;
+  padding: 13px 16px;
+  font-weight: 700;
+}
+.compare-overview summary::-webkit-details-marker {
+  display: none;
+}
+.compare-overview[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.compare-overview summary svg:first-child,
+.ju-comparison-tools .compare-copy {
+  color: var(--ju-accent);
+}
+.ju-comparison-tools .compare-copy {
+  min-height: 40px;
+  font-weight: 650;
+  gap: 4px;
+}
+.compare-overview table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.compare-overview td,
+.compare-overview th {
+  padding: 9px 8px;
+  line-height: 1.42;
+  border-top: 1px solid var(--ju-line);
+  overflow-wrap: anywhere;
+}
+.compare-overview td {
+  font-weight: 650;
+}
+.compare-overview th:first-child {
+  text-align: left;
+  padding-left: 16px;
+  color: var(--ju-muted);
+}
+.compare-overview thead {
+  background: #f6f8fb;
+}
+.compare-overview tbody tr:nth-child(2) td {
+  color: var(--ju-accent);
+}
+.compare-overview tbody th {
+  font-weight: 500;
+}
+.compare-overview small {
+  color: var(--ju-muted);
+}
+.compare-overview > small {
+  display: block;
+  padding: 10px 16px;
+}
+.compare-overview td svg {
+  vertical-align: middle;
+  color: var(--ju-accent);
+}
+.school-matches .unit-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.school-matches .unit-hint button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--ju-ink);
+  background: var(--ju-tint);
+  max-width: 100%;
+  border-radius: 7px;
+  padding: 6px 9px;
+}
+@media (max-width: 600px) {
+  .compare-overview table {
+    font-size: 12px;
+  }
+  .compare-overview th:first-child {
+    padding-left: 8px;
+  }
+  .compare-overview th,
+  .compare-overview td {
+    padding: 9px 3px;
+  }
+  .compare-overview td svg {
+    display: none;
+  }
+  .compare-overview th a {
+    display: block;
+    font-size: inherit;
+    hyphens: auto;
+  }
+  .compare-overview th small {
+    white-space: nowrap;
+    display: block;
+  }
+  .ju-comparison-tools strong {
+    font-size: 12px;
+  }
+  .compare-picker input::placeholder {
+    font-size: 14px;
+  }
+}
+.ju-comparison-card dl {
+  border: 0;
+  padding: 0;
+}
+.ju-comparison-card dd {
+  text-align: left;
+}
+.ju-comparison-metrics dd {
+  text-align: center;
+}
+.ju-comparison-cut dl > div:last-child {
+  text-align: right;
+  align-self: center;
+}
+.compare-subject,
+.rank-only {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ju-muted);
+}
+.compare-subject {
+  border: 1px solid var(--ju-line);
+  border-radius: 9px;
+  margin: 0 12px 12px;
+  padding: 0 12px;
+}
+.compare-subject:focus-within {
+  border-color: var(--ju-accent);
+}
+.compare-subject input {
+  background: transparent;
+  border: 0;
+  outline: 0;
+  flex: 1;
+  min-width: 0;
+  color: var(--ju-ink);
+  font-size: 16px;
+  height: 40px;
+}
+.compare-subject input::placeholder {
+  font-size: 14px;
+}
+#compare-programs td {
+  vertical-align: top;
+}
+.compare-program,
+.compare-program small,
+.compare-program b {
+  display: block;
+}
+.compare-program small {
+  font-weight: 400;
+}
+.compare-program b {
+  color: var(--ju-accent);
+  font-size: 1.12em;
+}
+.compare-program + .compare-program {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--ju-line);
+}
+.rank-only {
+  cursor: pointer;
+  margin: -4px 0 14px;
+  font-size: 13px;
+  width: fit-content;
+  min-height: 32px;
+}
+.rank-only input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ju-accent);
+  margin: 0;
+}
+.rank-only b {
+  font-weight: 600;
+  color: var(--ju-ink);
 }

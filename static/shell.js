@@ -63,11 +63,28 @@ const activeTab = () =>
 function navLinks(items, active = activeTab(), primary = false) {
   return items
     .map((tab) => {
+      const shortTabs = {
+        directory: "Schools",
+        saved: "Saved",
+        compare: "Compare",
+      };
       const caption =
-        primary && tab === "rank" ? t("대학 순위", "大学順位") : label(tab);
+        lang === "en" && items[0] === "directory" && shortTabs[tab]
+          ? shortTabs[tab]
+          : primary && tab === "rank"
+            ? t("대학 순위", "大学順位")
+            : label(tab);
       const count =
-        tab === "compare" ? comp.size : tab === "saved" ? fav.size : 0;
-      return `<a href="${h(pageHref(tab))}" data-nav="${tab}" ${active === tab ? 'aria-current="page" class="on"' : ""}>${caption}${count ? ` <b>${count}</b>` : ""}</a>`;
+        tab === "compare"
+          ? (s.tab === "compare" ? comparisonIds() : comp).size
+          : tab === "saved"
+            ? fav.size
+            : 0;
+      const selection =
+        tab === "compare" && s.tab === "compare"
+          ? { ids: [...comparisonIds()].join(",") }
+          : {};
+      return `<a href="${h(pageHref(tab, selection))}" data-nav="${tab}" ${active === tab ? 'aria-current="page" class="on"' : ""}>${caption}${count ? ` <b>${count}</b>` : ""}</a>`;
     })
     .join("");
 }
@@ -253,8 +270,12 @@ function shellAction(d, el) {
     const menu = $("#menu-panel");
     menu.hidden = !menu.hidden;
     el.setAttribute("aria-expanded", !menu.hidden);
-  } else if (d.act === "copy-school") {
-    const address = new URL(universityUrl(), location.href).href;
+  } else if (d.act === "copy-school" || d.act === "copy-compare") {
+    const target =
+      d.act === "copy-compare"
+        ? pageHref("compare", { ids: [...comparisonIds()].join(",") })
+        : universityUrl();
+    const address = new URL(target, location.href).href;
     const done = () => (el.textContent = t("복사 완료", "コピーしました"));
     const show = () => window.prompt(t("링크 복사", "リンクをコピー"), address);
     if (navigator.clipboard)

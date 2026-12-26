@@ -15,20 +15,22 @@ function schoolMeta(u) {
 function entryAnchor(u, caption, panel = "past") {
   return `<a data-open="${u.id}" data-admission-panel="${panel}" href="${h(schoolHref(u, panel))}">${caption}${icon("right", 14)}</a>`;
 }
-function universityCard(u) {
+function universityCard(u, matches) {
   const L = accountText;
   return `<article class="school-card directory-card"><a href="${schoolHref(u)}" class="profile school ju-school-profile" data-open="${u.id}">${universityMark(u)}<div><h2>${name(u)}</h2><small>${sub(u)}</small></div></a>
  <div class="ju-school-meta">${schoolMeta(u)}<strong>${t("평균 편차치", "平均偏差値")} ${average(u)}</strong></div>
- <div class="ju-school-footer">${entryAnchor(u, L("모집단위", "募集単位", "Programs", "招生专业") + " " + count(u.units.length))}${actions(u)}</div></article>`;
+ ${matches?.length ? `<div class="school-matches">${unitHint(u, matches)}</div>` : ""}
+ <div class="ju-school-footer">${entryAnchor(u, L("모집단위", "募集単位", "Programs", "招生专业") + " " + count(u.units.length), "major")}${actions(u)}</div></article>`;
 }
 function browseUniversities() {
-  const items = find(new Map()),
+  const hits = new Map(),
+    items = find(hits),
     n = items.length;
   s.page = Math.min(s.page, Math.max(1, Math.ceil(n / 20)));
   const subset = items.slice((s.page - 1) * 20, s.page * 20);
   return `${filters()}<div class="ju-school-count"><p>${lang === "ko" ? "총 " : ""}<b>${count(n)}</b>${accountText("개 대학", "校", " universities", " 所大学")}</p>
  ${s.type || s.pref || s.sort || s.q || s.group ? `<button data-act="reset">${t("초기화", "リセット")}</button>` : ""}</div>
- ${n ? `<div class="school-grid">${subset.map(universityCard).join("")}</div>${pagination(n)}` : `<div class="empty">${s.tab === "saved" && !fav.size ? t("하트를 눌러 관심 대학을 저장하세요.", "ハートで大学を保存できます。") : t("조건에 맞는 결과가 없어요.", "条件に一致する結果がありません。")}</div>`}`;
+ ${n ? `<div class="school-grid">${subset.map((u) => universityCard(u, hits.get(u.id))).join("")}</div>${pagination(n)}` : `<div class="empty">${s.tab === "saved" && !fav.size ? t("하트를 눌러 관심 대학을 저장하세요.", "ハートで大学を保存できます。") : t("조건에 맞는 결과가 없어요.", "条件に一致する結果がありません。")}</div>`}`;
 }
 function exploreSchools() {
   return `<section class="browse"><div><h2>${t("대학 둘러보기", "大学を探す")}</h2><a data-nav="directory" href="${pageHref("directory")}">${accountText("전체 대학 보기", "すべての大学", "All schools", "全部大学")}${icon("arrow", 17)}</a></div>
@@ -40,24 +42,112 @@ function exploreSchools() {
    )
    .join("")}</div></section>`;
 }
+function sharedSchools(favoritesOnly) {
+  const selected = new Set();
+  for (const id of (s.ids || "").split(",")) {
+    if (map.has(id) && (!favoritesOnly || fav.has(id))) selected.add(id);
+    if (selected.size === 3) break;
+  }
+  return selected;
+}
 function workspaceIds() {
-  return new Set(
-    (s.ids || "")
-      .split(",")
-      .filter((id) => fav.has(id) && map.has(id))
-      .slice(0, 3),
-  );
+  return sharedSchools(true);
 }
 function comparisonIds() {
   if (s.tab === "workspace") return workspaceIds();
-  if (!s.ids) return comp;
-  return new Set(
-    s.ids
-      .split(",")
-      .filter((id) => map.has(id))
-      .slice(0, 3),
-  );
+  return s.ids ? sharedSchools(false) : comp;
 }
+function comparePicker() {
+  const label = accountText(
+    "대학명으로 검색해 비교에 추가",
+    "大学名で検索して比較に追加",
+    "Find a university to add",
+    "搜索大学并添加对比",
+  );
+  return `<div class="compare-picker"><label>${icon("search")}<input id="compare-search" type="search" maxlength="100" autocomplete="off" placeholder="${label}" aria-label="${label}" aria-controls="compare-options"></label><div id="compare-options" aria-live="polite"></div></div>`;
+}
+
+function compareOptions(value) {
+  if (!clean(value)) return "";
+  const query = unitQuery(value),
+    selected = comparisonIds();
+  const matches = db
+    .filter(
+      (u) =>
+        !selected.has(u.id) &&
+        query.some((words) => words.every((w) => schoolMatches(u, w))),
+    )
+    .slice(0, 6);
+  if (!matches.length)
+    return `<p>${accountText("추가할 수 있는 대학이 없어요.", "追加できる大学はありません。", "No more matching schools.", "没有可添加的大学。")}</p>`;
+  return matches
+    .map(
+      (u) =>
+        `<button data-comp="${u.id}">${universityMark(u)}<span>${name(u)}<small>${sub(u)}</small></span>${icon("plus")}</button>`,
+    )
+    .join("");
+}
+
+function comparePrograms(chosen) {
+  if (!clean(s.q || "")) return "";
+  const query = unitQuery(s.q);
+  const none = accountText("일치 없음", "該当なし", "No match", "无匹配项");
+  return `<tr><th scope="row">${accountText("학과별 편차치", "学科別偏差値", "Program scores", "专业偏差值")}<small> 2027</small></th>${chosen
+    .map((u) => {
+      const matches = u.units.filter((p) => unitMatches(u, p, query));
+      const links = matches
+        .map((p) => {
+          const caption = p.majorJa ? `<small>${unitFaculty(p)}</small>` : "";
+          const url = schoolHref(u, "major", { unit: String(p.index) });
+          return `<a class="compare-program" href="${h(url)}"${unitButton(u, p)}>${caption}${unitName(p)}<b>${num(p.score)}</b></a>`;
+        })
+        .join("");
+      return `<td>${links || `<small>${none}</small>`}</td>`;
+    })
+    .join("")}</tr>`;
+}
+
+function compareOverview(chosen) {
+  const L = accountText;
+  const rows = [
+    [t("전국 순위", "全国順位"), (u) => u.rank ?? "–"],
+    [t("평균 편차치", "平均偏差値"), average],
+    [t("편차치 범위", "偏差値帯"), band],
+    [
+      L(
+        "편차치 공개 / 전체",
+        "偏差値あり / 全体",
+        "Scored / total programs",
+        "有偏差值 / 全部专业",
+      ),
+      (u) =>
+        entryAnchor(u, count(u.count) + " / " + count(u.units.length), "major"),
+    ],
+    [
+      L("유학생 전형", "留学生入試", "Int’l entries", "留学生招生"),
+      (u) =>
+        u.cuts.length ? entryAnchor(u, count(u.cuts.length), "cuts") : "–",
+    ],
+    [
+      indicatorOptions()["capacity"][0],
+      (u) => (u.profile?.capacity ? count(u.profile.capacity) : "–"),
+    ],
+    ...comparisonFields(),
+  ];
+  const placeholder = L(
+    "학과를 입력해 편차치 비교",
+    "学科名から偏差値を比較",
+    "Compare scores by program",
+    "搜索专业比较偏差值",
+  );
+  return `<details class="compare-overview" ${s.q || matchMedia("(max-width: 900px)").matches ? "open" : ""}><summary>${icon("compare")}${L("한눈에 비교", "比較一覧", "Compare at a glance", "对比一览")}${icon("down", 16)}</summary>
+  <label class="compare-subject">${icon("search", 16)}<input type="search" id="compare-subject" maxlength="80" aria-label="${placeholder}" placeholder="${placeholder}" autocomplete="off" value="${h(s.q)}"></label>
+  <table><thead><tr><th scope="col">${L("비교 항목", "項目", "Metric", "比较项")}</th>${chosen.map((u) => `<th scope="col"><a data-open="${u.id}" href="${schoolHref(u)}">${name(u)}</a></th>`).join("")}</tr></thead>
+  <tbody id="compare-programs" aria-live="polite">${comparePrograms(chosen)}</tbody>
+  <tbody>${rows.map(([title, value]) => `<tr><th scope="row">${title}</th>${chosen.map((u) => `<td>${value(u)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+  <small>${L("– 자료 미수록 · BF 편차치 산출 불가", "– 未収録 · BF 偏差値算出不可", "– No data · BF No numerical score", "– 暂无数据 · BF 无法计算偏差值")}</small></details>`;
+}
+
 function compare() {
   const L = accountText,
     workspace = s.tab === "workspace";
@@ -73,7 +163,9 @@ function compare() {
             `<button data-comp="${id}" aria-pressed="${ids.has(id)}">${icon(ids.has(id) ? "check" : "plus", 15)}${name(map.get(id))}</button>`,
         )
         .join("")}</div>`
-    : "";
+    : chosen.length < 3
+      ? comparePicker()
+      : "";
   if (!chosen.length)
     return (
       picker +
@@ -82,8 +174,9 @@ function compare() {
   return (
     picker +
     `<div class="ju-comparison"><div class="ju-comparison-tools"><strong>${L("선택한 대학", "選択した大学", "Selected", "已选大学")} <span>${chosen.length} / 3</span></strong>
- ${chosen.length < 3 && !workspace ? `<a data-nav="directory" href="${pageHref("directory")}">+ ${L("대학 더 고르기", "大学を追加", "Add a school", "添加大学")}</a>` : ""}
+ ${chosen.length > 1 && !workspace && location.protocol !== "file:" ? `<button class="compare-copy" data-act="copy-compare">${icon("link", 16)}${L("비교 링크 복사", "比較リンクをコピー", "Copy link", "复制对比链接")}</button>` : ""}
  ${!workspace ? `<button data-act="clear-comp">${icon("reset", 14)}${t("초기화", "リセット")}</button>` : ""}</div>
+ ${chosen.length > 1 ? compareOverview(chosen) : ""}
  <div class="ju-comparison-list">${chosen
    .map(
      (u) => `<article class="ju-comparison-card comp">
@@ -98,17 +191,35 @@ function compare() {
    .join("")}</div></div>`
   );
 }
-function comparisonIndicators(u) {
-  const metrics = u.profile?.metrics;
-  const L = accountText;
-  const values = [
-    ["employment-rate", metrics?.employmentRate],
-    ["graduate-rate", metrics?.gradSchoolRate],
-    ["students-per-faculty", metrics?.studentFacultyRatio],
-    ["average-tuition", u.tuition?.low],
-  ];
+function comparisonFields() {
   const labels = indicatorOptions();
-  return `<div class="ju-comparison-cut"><h3>${label("indicators")}</h3><div class="compare-official">${values.map(([id, value]) => `<div><a data-indicator="${id}" href="${pageHref("indicators", { indicator: id })}">${labels[id][0]} <small>${id === "average-tuition" ? "2025" : "2026"}</small></a><strong>${value == null ? "–" : id === "average-tuition" ? tuitionLabel(u) : id.endsWith("rate") ? value.toFixed(2) + "%" : count(value)}</strong></div>`).join("")}</div><small>${L("– 자료 미수록", "– 未収録", "– No data", "– 暂无数据")}</small></div>`;
+  return [
+    "employment-rate",
+    "graduate-rate",
+    "students-per-faculty",
+    "average-tuition",
+  ].map((id) => {
+    const [label, readValue] = labels[id];
+    const title =
+      lang === "en" && id === "employment-rate" ? "Employed" : label;
+    const heading = `<a data-indicator="${id}" href="${pageHref("indicators", { indicator: id })}">${title} <small>${id === "average-tuition" ? "2025" : "2026"}</small></a>`;
+    const format = (u) => {
+      const value = readValue(u);
+      if (value == null) return "–";
+      if (id === "average-tuition") return tuitionLabel(u);
+      return id.endsWith("rate") ? value.toFixed(2) + "%" : count(value);
+    };
+    return [heading, format];
+  });
+}
+function comparisonIndicators(u) {
+  return `<div class="ju-comparison-cut"><h3>${label("indicators")}</h3><div class="compare-official">${comparisonFields()
+    .map(
+      ([heading, value]) => `<div>${heading}<strong>${value(u)}</strong></div>`,
+    )
+    .join(
+      "",
+    )}</div><small>${accountText("– 자료 미수록", "– 未収録", "– No data", "– 暂无数据")}</small></div>`;
 }
 function operatorHeader() {
   const L = accountText;
@@ -316,6 +427,16 @@ function rankPage() {
   const hits = new Map(),
     ranks = new Map();
   let items = find(hits);
+  const ranked = items.filter((u) => u.rank != null);
+  const rankedOnly = !metric && s.metrics === "ranked";
+  const rankFilter =
+    !metric && (rankedOnly || ranked.length < items.length)
+      ? `<label class="rank-only"><input type="checkbox" data-ranked ${rankedOnly ? "checked" : ""}>${L("순위가 있는 대학만", "順位のある大学のみ", "Ranked schools only", "仅显示有排名的大学")} <b>${count(ranked.length)} / ${count(items.length)}</b></label>`
+      : "";
+  if (rankedOnly) {
+    items = ranked;
+    for (const id of hits.keys()) if (map.get(id).rank == null) hits.delete(id);
+  }
   const publicNote = metric ? publicIndicatorNote(key) : "";
   const direction = ["average-tuition", "students-per-faculty"].includes(key)
     ? 1
@@ -399,12 +520,17 @@ function rankPage() {
           "全国順位は募集単位の平均偏差値に基づき、絞り込み・並べ替え後も変わりません。",
         ));
   const reset =
-    s.type || s.q || s.pref || s.sort || (s.tab !== "groups" && s.group);
-  return `${s.tab === "groups" ? groupChooser() : ""}${filters()}${hits.size && !metric ? unitSummary(hits) : ""}
+    rankedOnly ||
+    s.type ||
+    s.q ||
+    s.pref ||
+    s.sort ||
+    (s.tab !== "groups" && s.group);
+  return `${s.tab === "groups" ? groupChooser() : ""}${filters()}${hits.size && !metric ? unitSummary(items) : ""}
  <div class="resultbar"><div><b>${metric ? title : t("대학 목록", "大学一覧")}</b><strong>${count(n)}</strong>
  ${reset ? `<button class="reset" data-act="reset">${icon("reset", 14)}${t("초기화", "リセット")}</button>` : ""}</div>
  <button data-act="help">${icon("info", 15)}${L("산정 기준", "算出基準", "Method", "计算方法")}</button></div>
- ${publicNote ? `<p class="ju-official-note">${publicNote}</p>` : ""}
+ ${rankFilter}${publicNote ? `<p class="ju-official-note">${publicNote}</p>` : ""}
  ${n ? `<div class="rank-sheet ${key === "average-tuition" ? "rank-yen" : ""}"><table><thead class="headings"><tr><th class="rank-order">${columns[0]}</th><th>${columns[1]}</th><th class="rank-area"><span>${columns[2]}</span></th><th class="rank-score">${title}</th><th class="rank-visit"><span>${columns[4]}</span><span>${columns[5]}</span></th></tr></thead><tbody>${subset.map(row).join("")}</tbody></table></div>${pagination(n)}` : `<div class="empty">${t("조건에 맞는 결과가 없어요.", "条件に一致する結果がありません。")}</div>`}
  ${publicNote ? "" : `<p class="note center">${caption}</p>`}`;
 }
