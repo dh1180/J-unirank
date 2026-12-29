@@ -212,6 +212,28 @@ class Accounts(unittest.TestCase):
                 conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0], 0
             )
 
+    def test_recent_visits_merge_and_stale_tabs_cannot_restore_cleared_history(self):
+        self.register().raise_for_status()
+        a, b, c, d, *rest = sorted(accounts._schools)
+
+        def visit(original, latest):
+            data = {"history": latest, "base": {"history": original}}
+            result = self.client.patch("/api/account/state", json=data)
+            result.raise_for_status()
+            return result.json()["state"]["history"]
+
+        self.assertEqual(visit([], [a]), [a])
+        self.assertEqual(visit([], [b]), [b, a])
+        self.assertEqual(visit([a], [c, a]), [c, b, a])
+        self.assertEqual(visit([b, a], [a, b]), [a, c, b])
+        self.assertEqual(visit([a, c, b], []), [])
+        self.assertEqual(visit([b, a], [d, b, a]), [d])
+        self.assertEqual(visit([b, a], [d, b, a]), [d])
+        old = rest[:100]
+        self.assertEqual(visit([d], old), old)
+        self.assertEqual(visit(old, [b] + old[:99]), [b] + old[:99])
+        self.assertEqual(visit(old, [a] + old[:99]), [a, b] + old[:98])
+
     def test_reject_cross_origin_stale_account_and_oversize(self):
         for header in (
             {"Origin": "https://evil.example.org"},

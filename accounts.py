@@ -305,9 +305,26 @@ def _bookmarks(state, key):
     return [s for s in state.get(key, []) if s in _schools]
 
 
-def _merge_bookmarks(state, changes, base):
-    """Apply only the device's additions and removals to the current lists."""
+def _merge_lists(state, changes, base):
+    """Apply only this device's changes to the current lists."""
     for key, original in base.items():
+        if key == "history":
+            # A visit moves one school to the front. The untouched suffix
+            # stays in its old relative order, even at the 100-school limit.
+            # Replaying that suffix would restore a different tab's deletions.
+            if not changes[key]:  # Explicitly clear all recent visits.
+                continue
+            positions = {school: i for i, school in enumerate(original)}
+            start, limit = len(changes[key]), len(original)
+            for school in reversed(changes[key]):
+                index = positions.get(school, limit)
+                if index >= limit:
+                    break
+                start -= 1
+                limit = index
+            recent = changes[key][:start] + _bookmarks(state, key)
+            changes[key] = list(dict.fromkeys(recent))[: _lists[key]]
+            continue
         previous = set(original)
         removed = previous.difference(changes[key])
         existing = [v for v in _bookmarks(state, key) if v not in removed]
@@ -546,7 +563,10 @@ def edit_state(
     user = _check_user(request)
     rate_limit(request, "save", 180, 60)
     base = data.pop("base", {})
-    if not isinstance(base, dict) or not base.keys() <= {"fav", "majors"} & data.keys():
+    if (
+        not isinstance(base, dict)
+        or not base.keys() <= {"fav", "majors", "history"} & data.keys()
+    ):
         raise HTTPException(400, "저장할 대학과 학과 목록을 확인해 주세요.")
     _patch(base)
     changes = _patch(data)
@@ -556,7 +576,7 @@ def edit_state(
         if not current or current["id"] != user["id"]:
             raise HTTPException(401, "다시 로그인해 주세요.")
         state = json.loads(current["state"])
-        _merge_bookmarks(state, changes, base)
+        _merge_lists(state, changes, base)
         state.update(changes)
         conn.execute(
             "UPDATE users SET state=? WHERE id=?", (json.dumps(state), user["id"])

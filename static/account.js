@@ -162,7 +162,6 @@ function accountSync() {
         .filter(Boolean)
         .map(({ u, p }) => [u.id, p.facultyJa, p.majorJa]),
     );
-    save("history", account.visits);
     return Promise.resolve(true);
   }
   // Queue changes in order and PATCH only changed fields. A page view must
@@ -178,13 +177,20 @@ function accountSync() {
     );
     try {
       if (Object.keys(changes).length) {
-        // Keep bookmarks made on a second device while this tab was open.
+        // Keep bookmarks and recent visits made on other devices.
         const base = {};
-        for (const key of ["fav", "majors"])
+        for (const key of ["fav", "majors", "history"])
           if (changes[key]) base[key] = account.saved[key];
         const result = await accountRequest("/state", "PATCH", { ...changes, base });
         if (account.user !== user) return false;
         for (const key of Object.keys(base)) {
+          if (key === "history") {
+            if (JSON.stringify(account.visits) === JSON.stringify(next.history)) {
+              next.history = result.state.history;
+              account.visits = [...next.history];
+            }
+            continue;
+          }
           const list = key === "fav" ? fav : account.majors;
           // A later local change is already queued and has its own delta.
           if (JSON.stringify([...list]) !== JSON.stringify(next[key])) continue;
@@ -236,7 +242,8 @@ function trackVisit(u) {
     0,
     100,
   );
-  accountSync();
+  if (account.user) accountSync();
+  else save("history", account.visits);
 }
 function accountHeader() {
   const title = accountText("마이페이지", "マイページ", "My page", "我的主页");
@@ -926,6 +933,8 @@ document.addEventListener("submit", async (ev) => {
 });
 window.addEventListener("storage", (ev) => {
   if (ev.key === "junirank.sessionChanged") location.reload();
+  if (!account.user && ev.key === "junirank.history" && map)
+    account.visits = guestList("history").filter((id) => map.has(id)).slice(0, 100);
 });
 document.addEventListener("input", (ev) => {
   if (ev.target.id !== "acct-search") return;
@@ -1074,7 +1083,8 @@ document.addEventListener("click", async (ev) => {
         )
           return;
         account.visits = [];
-        await accountSync();
+        if (account.user) await accountSync();
+        else save("history", []);
         render();
         break;
       case "result":

@@ -21,6 +21,14 @@ def choose_five(page, local=False):
     counter = get(".vs-count b")
     expect(counter).to_have_text("0")
     assert get(".vs-mode").is_visible() == local
+    if local:
+        get("[data-act=menu]").click()
+        expect(get("#menu-panel")).to_be_visible()
+        page.keyboard.press("ArrowLeft")
+        page.keyboard.press("s")
+        expect(get("#menu-panel")).to_be_visible()
+        expect(counter).to_have_text("0")
+        page.keyboard.press("Escape")
     get("[data-vs-kind=national]").click()
     expect(get(".vs-kind")).to_have_text(["국립", "국립"])
     get("[data-vs=info]").first.click()
@@ -134,6 +142,29 @@ def online(page, url):
     get("[data-user-action=result]").click()
     get(".vs-row").first.wait_for()
     assert page.url == member and school_ids(page) == member_ranks
+
+    # History offsets begin at zero. Page two must survive reload and locale changes.
+    headers = {"X-J-Unirank": "1"}
+    for _ in range(15):
+        pair = page.request.get(url + "api/vs/next", headers=headers).json()
+        skipped = page.request.post(
+            url + "api/vs/vote",
+            headers=headers,
+            data={"challenge": pair["challenge"], "selected": None},
+        )
+        assert skipped.json() == {"voteCount": 5}
+    page.goto(url + "mypage/history/")
+    expect(get("#acct-load div.acct-record")).to_have_count(20)
+    get('[data-user-action=history-page][data-offset="1"]').click()
+    expect(get(".acct-history-pages b")).to_have_text("2")
+    page.reload()
+    expect(get("#acct-load div.acct-record")).to_have_count(1)
+    get(".footer-language").select_option("ja")
+    expect(get(".acct-history-pages b")).to_have_text("2")
+    expect(get("#acct-load div.acct-record")).to_have_count(1)
+    get(".footer-language").select_option("ko")
+    get('[data-user-action=history-page][data-offset="0"]').click()
+    expect(get(".acct-history-pages b")).to_have_text("1")
 
     # A different visitor can view both snapshots without inheriting a session.
     page.context.clear_cookies()

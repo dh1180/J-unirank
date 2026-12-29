@@ -538,8 +538,9 @@
       event.altKey ||
       event.ctrlKey ||
       event.shiftKey ||
-      document.querySelector("dialog[open]") ||
-      event.target.closest("input,select,textarea,[contenteditable]")
+      event.isComposing ||
+      document.querySelector("dialog[open],#menu-panel:not([hidden])") ||
+      event.target.closest("input,select,textarea,[contenteditable],.site-head,.site-footer")
     )
       return;
     if (event.key === " " && event.target.closest("button,a")) return;
