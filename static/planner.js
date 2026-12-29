@@ -115,21 +115,45 @@ const examLabels = {
 const examLabel = (k) => t(...examLabels[k]);
 const selectedExams = () =>
   s.exam ? s.exam.split(",").filter((k) => Object.hasOwn(examLabels, k)) : [];
+function matchesExamTag(c, key) {
+  if (key === "any") return !!c.exams?.length;
+  // A missing exam list is not evidence of an exemption.
+  return (
+    c.exams?.includes(key) ||
+    (["noInterview", "noWritten"].includes(key) && c.exams?.includes("none"))
+  );
+}
 function examMatches(c) {
   if (!s.exam) return true;
-  if (s.exam === "any") return !!c.exams?.length;
-  // Only a confirmed document-only/no-test route implies these absences.
-  return selectedExams().every(
-    (k) =>
-      c.exams?.includes(k) ||
-      (["noInterview", "noWritten"].includes(k) && c.exams?.includes("none")),
-  );
+  if (s.exam === "any") return matchesExamTag(c, "any");
+  return selectedExams().every((key) => matchesExamTag(c, key));
 }
 function examFilters() {
   const active = selectedExams();
+  let options = ["any", ...Object.keys(examLabels)];
+  if (s.tab === "score") {
+    // Scores and tests must be documented for the very same route and year.
+    // Keep selected filters removable even after switching to a different year.
+    const known = db.flatMap((u) =>
+      u.cuts.filter(
+        (c) =>
+          c.kind === "eligibility" &&
+          !survey(c) &&
+          cutYear(c) === s.year &&
+          c.exams?.length,
+      ),
+    );
+    options = options.filter(
+      (key) =>
+        s.exam === key ||
+        active.includes(key) ||
+        known.some((c) => matchesExamTag(c, key)),
+    );
+    if (!options.length) return "";
+  }
   return `<section class="exam-pick"><div><strong>${t("본고사", "大学独自の選考")}</strong>
     <span>${t("같은 전형에서 선택한 조건을 모두 확인한 경우만 표시해요.", "同じ選抜で選択条件がすべて確認できたものを表示。")}</span></div>
-    <div class="plan-chips">${["", "any", ...Object.keys(examLabels)]
+    <div class="plan-chips">${["", ...options]
       .map(
         (k) =>
           `<button data-exam="${k}" aria-pressed="${k === "any" ? s.exam === "any" : k ? active.includes(k) : !s.exam}">${k === "any" ? t("확인된 전형", "選考情報あり") : k ? examLabel(k) : t("전체", "すべて")}</button>`,
@@ -360,10 +384,10 @@ function scoreActions(u) {
   ${past ? `<button data-history="${u.id}">${t("과거 합격자 최저점", "過去の最低点")} ${icon("right", 13)}</button>` : ""}</div>`;
 }
 function scoreSummary(rows) {
-  if (!plan.profile) return "";
+  if (!plan.profile) return examFilters();
   const counts = { pass: 0, short: 0, check: 0 };
   for (const [, , result] of rows) counts[result.status]++;
-  return `<div class="grade-conditions">
+  return `${examFilters()}<div class="grade-conditions">
    <div><b>${s.year}${t("학년도", "年度")}</b> · ${Object.entries(plan.profile)
      .filter(([k]) => !["science", "math"].includes(k))
      .map(
@@ -396,6 +420,7 @@ function scoreResults(schools) {
         c.kind !== "eligibility" ||
         survey(c) ||
         cutYear(c) !== s.year ||
+        !examMatches(c) ||
         !admissionMatches(u, c)
       )
         continue;
@@ -410,12 +435,10 @@ function scoreResults(schools) {
 let lastAdmissionText, admissionTerms;
 function admissionMatches(u, c) {
   if (!s.q.trim()) return true;
-  // Parse once per query, not once per row. Retain space-separated keywords
-  // even when the school prefix and faculty have been entered together.
+  // Parse once per query using the same school boundaries as program search.
   if (lastAdmissionText !== s.q) {
     lastAdmissionText = s.q;
     admissionTerms = unitQuery(s.q);
-    if (/\s/.test(s.q)) admissionTerms.push(tokens(s.q));
   }
   return admissionTerms.some((words) =>
     words.every(

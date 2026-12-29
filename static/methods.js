@@ -328,12 +328,6 @@ function matchingAdmissions(key, groups = admissionGroups(key)) {
     query = unitQuery(s.q),
     out = [];
   const scoreProfile = forecastScores.get(s);
-  const tokensBySpace = tokens(s.q).filter(Boolean);
-  if (
-    tokensBySpace.length >= 2 &&
-    query.every((q) => q.join(" ") !== tokensBySpace.join(" "))
-  )
-    query.push(tokensBySpace);
   for (const { u, rows } of groups) {
     if (
       (s.pref && u.pref !== s.pref) ||

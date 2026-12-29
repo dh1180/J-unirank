@@ -69,15 +69,20 @@ const majorSynonyms = [
 ];
 const related = new Map();
 const schoolTerms = new Map();
+let longestSchoolTerm = 0;
 function indexSchoolTerms(u, aliases) {
+  const extra = aliases.replace("Science Tokyo", "ScienceTokyo").split(" ");
   for (const term of [
     u.ko,
     u.ja,
+    u.en || "",
     u.ko.replace(/대학$/, "대"),
-    ...aliases.replace("Science Tokyo", "ScienceTokyo").split(" "),
+    ...extra,
+    ...extra.filter((name) => name.endsWith("대")).map((name) => name + "학"),
   ]) {
     const key = clean(term);
     if (!key) continue;
+    longestSchoolTerm = Math.max(longestSchoolTerm, key.length);
     if (!schoolTerms.has(key)) schoolTerms.set(key, new Set());
     schoolTerms.get(key).add(u.id);
   }
@@ -87,6 +92,7 @@ function indexUnits(u) {
     p.index = i;
     const ja = p.majorJa || p.facultyJa;
     const ko = p.majorKo || p.facultyKo;
+    p._synonym = related.get(clean(ko));
     const jaNames = [ja, ja + "科", ja + "学科"];
     if (/工$/.test(ja)) jaNames.push(ja + "学");
     p._major = clean([ko, ko + "과", ko + "학과", ...jaNames].join("|"));
@@ -105,12 +111,23 @@ function unitQuery(text) {
   const words = tokens(text).filter(Boolean);
   if (!joined) return [[]];
   if (schoolTerms.has(joined) || related.has(joined)) return [[joined]];
-  // Split a university prefix only at a known school name or alias.
-  for (let i = Math.min(45, joined.length - 1); i >= 2; i--) {
+  // Keep a known school name together even if it contains a subject such as
+  // "Medicine". Only the words after it may be separate program/track filters.
+  for (let i = Math.min(longestSchoolTerm, joined.length - 1); i >= 2; i--) {
     const left = joined.slice(0, i);
     if (schoolTerms.has(left)) {
       const rest = joined.slice(i);
-      if (words[0] === left && words.length > 2) return [[left, rest], words];
+      let skip = i;
+      const suffix = [];
+      for (const word of words) {
+        if (skip < word.length) suffix.push(word.slice(skip));
+        skip = Math.max(0, skip - word.length);
+      }
+      if (suffix.length > 1 && !related.has(rest))
+        return [
+          [left, rest],
+          [left, ...suffix],
+        ];
       return [[left, rest]];
     }
   }
@@ -124,7 +141,8 @@ function schoolMatches(u, word) {
 function subjectMatches(p, word) {
   if (schoolTerms.has(word)) return false;
   const synonym = related.get(word);
-  if (synonym) return synonym.test(p.majorJa || p.facultyJa);
+  if (synonym)
+    return p._synonym === synonym || synonym.test(p.majorJa || p.facultyJa);
   return (
     p._major.includes(word) ||
     p._faculty.includes(word) ||

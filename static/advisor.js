@@ -57,8 +57,9 @@ const examples = () => [
 
 // Keep international admission requirements separate from domestic selection.
 // The latter is looked up locally, with only a dataset key sent to the server.
+const generalSelection = /일반(선발|전형|입시)|一般(選抜|入試|选拔)|generalselection/;
 const internationalQuestion =
-  /유학|외국인|출원|지원자격|본고사|면접|留学|外国人|出願|出愿|面接|面试|eju|jlpt|toefl|ielts|international|interview|eligibility/;
+  /유학|외국인|출원|지원자격|본고사|면접|필기|留学|外国人|出願|出愿|面接|面试|筆記|笔试|writtenexam|eju|jlpt|toefl|ielts|international|interview|eligibility/;
 const minimumQuestion =
   /최저점|최저합격|최저득점|最低点|最低分|minimumscore|커트라인|최저컷|합격컷/;
 const commonTestQuestion =
@@ -73,8 +74,7 @@ function adviceSeries(question) {
   if (internationalQuestion.test(q)) return "";
   const year = Number(q.match(/20\d\d/)?.[0]);
   const min = minimumQuestion.test(q);
-  const general =
-    /일반(선발|전형|입시)|一般(選抜|入試|选拔)|generalselection/.test(q);
+  const general = generalSelection.test(q);
   const results =
     /평균점|최고점|平均点|最高点|경쟁[률율]|倍率|ratio|competition|竞争比|지원자|지원인원|응시자|합격자수|합격자몇|합격인원|몇명합격|입시결과|志願|受験者|合格者数|入試結果|报名人数|录取人数|applicants?|examinees?|admitted|admissionresults/.test(
       q,
@@ -107,15 +107,48 @@ function grams(raw) {
 // matching the common "학부" suffix or the university alone is not evidence.
 // Some guidelines list multiple faculties as "상학·경제·법·사회학부".
 function programMention(text, ...labels) {
-  return labels.some((label) =>
-    (label || "").split(/[·・、/\s]+/).some((part) => {
+  for (const label of labels) {
+    for (const part of (label || "").split(/[·・、/\s]+/)) {
       const stem = clean(part).replace(/학[부과]?$|学[部科]?$/, "");
-      return stem && ["학부", "학과", "学部", "学科"].some((suffix) =>
-        text.includes(stem + suffix),
-      );
-    }),
-  );
+      if (!stem) continue;
+      for (const suffix of ["학부", "학과", "学部", "学科"])
+        if (text.includes(stem + suffix)) return stem + suffix;
+    }
+  }
+  return "";
 }
+const adviceFollowUp =
+  /^(그럼|거기|그대학|여기|또|그중|では|そこの|whatabout|and|那)/;
+
+// Match only conditions actually confirmed for a route. Negations need to
+// be resolved before the shorter positive terms, including Korean particles.
+function adviceExams(text) {
+  const tags = [];
+  if (
+    /본고사[가를는]?(?:없|면제)|個別試験(?:が|は)?(?:なし|ない|不要)|noentranceexam|免校考/.test(
+      text,
+    )
+  )
+    tags.push("none");
+  if (
+    /면접[이을은]?(?:없|면제)|面接(?:が|は)?(?:なし|ない|不要)|(?:without|no)(?:an?)?interview|(?:无需|无|免)面试/.test(
+      text,
+    )
+  )
+    tags.push("noInterview");
+  else if (/면접|面接|interview|面试/.test(text)) tags.push("interview");
+  if (
+    /필기(?:시험|고사)?[가이를을는은]?(?:없|면제)|筆記(?:試験)?(?:が|は)?(?:なし|ない|不要)|(?:without|no)a?written(?:test|exam)|(?:无需|无|免)笔试/.test(
+      text,
+    )
+  )
+    tags.push("noWritten");
+  else if (/필기|筆記|written(?:test|exam)|笔试/.test(text))
+    tags.push("written");
+  if (/소논문|小論文|essay|小论文/.test(text)) tags.push("essay");
+  return tags;
+}
+
 function advisorSearch(question, previous = [], series = "") {
   const text = clean(question);
   const namesFound = new Map();
@@ -132,11 +165,6 @@ function advisorSearch(question, previous = [], series = "") {
   const strings = [];
   for (const [term, ids] of schoolTerms) {
     if (term.length >= 2 && normal.includes(term)) strings.push([term, ids]);
-  }
-  for (const u of db) {
-    const english = clean(u.en || "");
-    if (english.length >= 4 && normal.includes(english))
-      strings.push([english, [u.id]]);
   }
   const accepted = [];
   for (const [token, ids] of strings.sort(
@@ -158,20 +186,11 @@ function advisorSearch(question, previous = [], series = "") {
           .replace(specialQuestions.sougou, "")
       : residual,
   );
-  const exam =
-    /면접없는|면접없이|면접없|面接なし|withoutan?interview|withoutinterview|无需面试/.test(
-      text,
-    )
-      ? "noInterview"
-      : /본고사없는|본고사없|個別試験なし|noentranceexam|免校考/.test(text)
-        ? "none"
-        : /면접|面接|interview|面试/.test(text)
-          ? "interview"
-          : /소논문|小論文|essay|小论文/.test(text)
-            ? "essay"
-            : "";
+  const exams = adviceExams(text);
   const admission =
-    !!exam || internationalQuestion.test(text) ||
+    minimumQuestion.test(text) ||
+    exams.length > 0 ||
+    internationalQuestion.test(text) ||
     /유학생|전형|출원|지원자격|조건|본고사|합격|최저점|eju|jlpt|toefl|ielts|留学|出願|入試|最低点|admission|eligibility|requirements?|出愿|招生|考试/.test(
       text,
     );
@@ -188,11 +207,12 @@ function advisorSearch(question, previous = [], series = "") {
     remaining = remaining.replaceAll(w, "|");
   }
   const year = Number(text.match(/20[12]\d/)?.[0] || 0);
-  const kindWanted = /합격|최저점|合格|最低点|minimumadmitted/.test(residual)
-    ? "admitted_min"
-    : /조건|출원|지원자격|出願|eligibility|requirement|出愿/.test(residual)
-      ? "eligibility"
-      : "";
+  const kindWanted =
+    minimumQuestion.test(residual) || /합격|合格|minimumadmitted/.test(residual)
+      ? "admitted_min"
+      : /조건|출원|지원자격|出願|eligibility|requirement|出愿/.test(residual)
+        ? "eligibility"
+        : "";
   const region = prefJa.find(
     (v, i) => residual.includes(v) || residual.includes(prefKo[i]),
   );
@@ -200,10 +220,7 @@ function advisorSearch(question, previous = [], series = "") {
     (v) => residual.includes(v) || residual.includes(type(v).toLowerCase()),
   );
   const followUp =
-    !namesFound.size &&
-    !region &&
-    !category &&
-    /^(그럼|거기|그대학|여기|또|그중|では|そこの|whatabout|and|那)/.test(text);
+    !namesFound.size && !region && !category && adviceFollowUp.test(text);
   let schools = namesFound.size
     ? [...namesFound.values()]
     : followUp
@@ -213,6 +230,41 @@ function advisorSearch(question, previous = [], series = "") {
     (u) => (!region || region === u.pref) && (!category || u.type === category),
   );
   const hasAnchor = namesFound.size || region || category || followUp;
+  // A follow-up about an EJU minimum must not pick up domestic exam scores.
+  if (
+    followUp &&
+    series === "results" &&
+    previous.some((item) => item.c) &&
+    !generalSelection.test(text)
+  ) {
+    if (!minimumQuestion.test(text)) return [];
+    series = "";
+  }
+  // Carry the program across forecast, historical and program datasets.
+  // A new explicitly named program or a university-wide comparison overrides it.
+  const context = new Map(),
+    faculties = new Map();
+  const explicitlyNamed = (p) =>
+    [p.majorKo, p.majorJa, p.facultyKo, p.facultyJa].some(
+      (term) => term?.length > 1 && residual.includes(clean(term)),
+    );
+  if (
+    followUp &&
+    !subjects.length &&
+    !namedProgram &&
+    (!schoolOnly || series) &&
+    !schools.some((u) => u.units.some(explicitlyNamed))
+  ) {
+    for (const { u, p, record, askedFaculty } of previous) {
+      if (askedFaculty) {
+        if (!faculties.has(u)) faculties.set(u, new Set());
+        faculties.get(u).add(askedFaculty);
+      }
+      if (!p && !record) continue;
+      if (!context.has(u)) context.set(u, new Set());
+      context.get(u).add(p ? unitRecordKey(p) : recordGroup(record));
+    }
+  }
   if (
     !hasAnchor &&
     !series &&
@@ -249,6 +301,7 @@ function advisorSearch(question, previous = [], series = "") {
       if (!map.has(u.id) || !permitted.has(u.id)) continue;
       const found = [];
       for (const record of rows) {
+        if (context.has(u) && !context.get(u).has(recordGroup(record))) continue;
         const { row, unit, faculty, major, track, search } = record;
         if (
           namedProgram && !subjects.length &&
@@ -320,15 +373,13 @@ function advisorSearch(question, previous = [], series = "") {
   }
   for (const u of schools) {
     if (admission) {
+      const program = namedProgram
+        ? residual
+        : [...(faculties.get(u) || [])].join("|");
       for (const [index, c] of u.cuts.entries()) {
         if ((year && c.year !== year) || (kindWanted && c.kind !== kindWanted))
           continue;
-        if (
-          exam &&
-          !c.exams?.includes(exam) &&
-          !(exam === "noInterview" && c.exams?.includes("none"))
-        )
-          continue;
+        if (!exams.every((key) => matchesExamTag(c, key))) continue;
         const facultyMatch = Math.max(
           similarity(c.facultyKo),
           similarity(c.facultyJa),
@@ -336,10 +387,15 @@ function advisorSearch(question, previous = [], series = "") {
         const subjectMatch = subjects.some((w) =>
           related.get(w).test(c.facultyJa),
         );
-        if (namedProgram && !programMention(residual, c.facultyKo, c.facultyJa))
-          continue;
-        if (!namedProgram && subjects.length && !subjectMatch &&
-          !subjects.some((w) => clean(c.facultyKo).includes(w)))
+        const askedFaculty =
+          program && programMention(program, c.facultyKo, c.facultyJa);
+        if (program && !askedFaculty) continue;
+        if (
+          !namedProgram &&
+          subjects.length &&
+          !subjectMatch &&
+          !subjects.some((w) => clean(c.facultyKo).includes(w))
+        )
           continue;
         const summaryMatch = Math.max(
           similarity(c.summaryKo),
@@ -347,7 +403,7 @@ function advisorSearch(question, previous = [], series = "") {
         );
         if (
           !hasAnchor &&
-          !exam &&
+          !exams.length &&
           !subjectMatch &&
           !facultyMatch &&
           !summaryMatch &&
@@ -360,12 +416,30 @@ function advisorSearch(question, previous = [], series = "") {
           summaryMatch +
           0.1 * (c.year - 2025) +
           Number(!survey(c)) * 0.3;
-        candidates.push({ u, c, weight, ref: { school: u.id, cut: index } });
+        candidates.push({
+          u,
+          c,
+          askedFaculty,
+          weight,
+          ref: { school: u.id, cut: index },
+        });
       }
     } else {
       if (year && year !== 2027) continue;
+      if (context.has(u)) {
+        for (const p of u.units)
+          if (context.get(u).has(unitRecordKey(p)))
+            candidates.push({
+              u,
+              p,
+              weight: 1,
+              ref: { school: u.id, unit: p.index },
+            });
+        continue;
+      }
       if (
-        !subjects.length && !namedProgram &&
+        !subjects.length &&
+        !namedProgram &&
         (schoolOnly ||
           (hasAnchor && !residual.match(/학과|학부|学科|学部|专业|department/)))
       ) {
@@ -374,10 +448,14 @@ function advisorSearch(question, previous = [], series = "") {
       }
       const exactUnits = u.units.filter((p) =>
         namedProgram
-          ? programMention(residual, p.majorKo, p.majorJa, p.facultyKo, p.facultyJa)
-          : [p.majorKo, p.majorJa, p.facultyKo, p.facultyJa].some(
-              (term) => term?.length > 1 && residual.includes(clean(term)),
-            ),
+          ? programMention(
+              residual,
+              p.majorKo,
+              p.majorJa,
+              p.facultyKo,
+              p.facultyJa,
+            )
+          : explicitlyNamed(p),
       );
       if (namedProgram && !exactUnits.length && !subjects.length) continue;
       for (const p of exactUnits.length ? exactUnits : u.units) {
@@ -629,14 +707,18 @@ function advisorPage() {
 }
 async function askAdvisor(question, generate = false) {
   if (!question) return;
-  const previous = advisor.turns.at(-1)?.matches;
+  const previous = advisor.turns.at(-1);
+  const waitFor = adviceFollowUp.test(clean(question)) && previous?.lookup;
   const series = adviceSeries(question);
-  const matches = series ? [] : advisorSearch(question, previous);
+  const matches =
+    series || waitFor ? [] : advisorSearch(question, previous?.matches);
   const turn = {
     question,
     matches,
     unsupported: series === "unsupported",
-    pending: series ? series !== "unsupported" : generate && matches.length > 0,
+    pending: series
+      ? series !== "unsupported"
+      : !!waitFor || (generate && matches.length > 0),
   };
   advisor.turns.push(turn);
   if (advisor.turns.length > 6) advisor.turns.shift();
@@ -646,11 +728,20 @@ async function askAdvisor(question, generate = false) {
     ?.scrollIntoView({ block: "start" });
   if (!turn.pending) return;
   try {
-    if (series) {
-      await loadAdmissionData(series);
+    if (series || waitFor) {
+      // Only dependent questions wait. The next lookup needs the actual
+      // matches, not the empty array shown while a dataset is downloading.
+      turn.lookup = Promise.all([
+        waitFor,
+        series && loadAdmissionData(series),
+      ]).then(() => {
+        if (advisor.turns.includes(turn))
+          turn.matches = advisorSearch(question, previous?.matches, series);
+      });
+      await turn.lookup;
       if (!advisor.turns.includes(turn)) return;
-      turn.matches = advisorSearch(question, previous, series);
-    } else {
+    }
+    if (!series && generate && turn.matches.length) {
       const res = await fetch("/api/advisor", {
         method: "POST",
         headers: {
@@ -660,16 +751,17 @@ async function askAdvisor(question, generate = false) {
         },
         body: JSON.stringify({
           question,
-          sources: matches.map((row) => row.ref),
+          sources: turn.matches.map((row) => row.ref),
         }),
       });
       if (!res.ok) throw Error("provider");
       turn.generated = (await res.json()).answer;
     }
   } catch {
-    if (series) turn.unavailable = true;
+    if (series || !turn.matches.length) turn.unavailable = true;
     else turn.failed = true;
   }
+  delete turn.lookup;
   turn.pending = false;
   if (s.tab === "ai" && advisor.turns.includes(turn)) {
     // Update only this result. Replacing the composer interrupts IME input,

@@ -18,12 +18,17 @@ def verify_advisor(page, base):
     with page.expect_request("**/api/results"):
         ask.press("Enter")
     ask.fill("그럼 경쟁률은?")
+    ask.press("Enter")
+    expect(get(".turn").last).to_contain_text("불러오는 중")
+    ask.fill("그럼 편차치는?")
     pending[0].continue_()
-    source = get(".advice-source")
+    source = get(".turn").first.locator(".advice-source")
     expect(source).to_have_count(1)
     expect(source).to_contain_text("346.09 / 550")
+    expect(get(".turn").last.locator(".advice-source")).to_have_count(1)
+    expect(get(".turn").last).to_contain_text("이과3류")
     expect(ask).to_be_focused()
-    expect(ask).to_have_value("그럼 경쟁률은?")
+    expect(ask).to_have_value("그럼 편차치는?")
     ask.press("Enter")
     expect(get(".turn").last.locator(".advice-source")).to_have_count(1)
     expect(get(".turn").last).to_contain_text("이과3류")
@@ -43,6 +48,28 @@ def verify_advisor(page, base):
     expect(search("교토대 경제학부 유학생 출원 자격")).to_contain_text("일치하는 자료가 없어요")
     expect(search("교토대 치의학과 경쟁률")).to_contain_text("일치하는 자료가 없어요")
     expect(search("도쿄대 이과3류 편차치").locator(".advice-source")).to_have_count(1)
+    for question in ("그럼 경쟁률은?", "그럼 공통테스트는?", "그럼 편차치는?"):
+        result = search(question).locator(".advice-source")
+        expect(result).to_have_count(1)
+        expect(result).to_contain_text("이과3류")
+    expect(search("그럼 문과2류 경쟁률은?")).to_contain_text("문과2류")
+    expect(search("교토대 공학부 출원 조건")).to_contain_text("공학부")
+    expect(search("그럼 최저점은?")).to_contain_text("일치하는 자료가 없어요")
+    expect(search("히토쓰바시대 경제학부 유학생 출원 조건")).to_contain_text("경제")
+    minima = search("그럼 최저점은?").locator(".advice-source")
+    expect(minima.first).to_be_visible()
+    assert all("경제학부" in row for row in minima.all_inner_texts())
+    assert page.evaluate("""() => [
+        ["면접이 없는 유학 전형", ["noInterview"]],
+        ["필기 시험은 없고 면접 있는 유학생 전형", ["noWritten", "interview"]],
+        ["面接がない留学生入試", ["noInterview"]],
+        ["Admissions without an interview", ["noInterview"]],
+        ["无需面试的留学生招生", ["noInterview"]],
+    ].every(([q, wanted]) => {
+        const rows = advisorSearch(q, [], adviceSeries(q));
+        return rows.length && rows.every(({c}) => c &&
+            wanted.every((key) => matchesExamTag(c, key)));
+    })""")
     econ = search("Kyoto University Economics scores")
     expect(econ).to_contain_text("경제")
     expect(econ).not_to_contain_text("정보학")
@@ -67,6 +94,58 @@ def verify_advisor(page, base):
           return true;
         } finally {lang = original;}
     }""")
+
+
+def verify_opt_in(page):
+    # Simulate an enabled service and two users. Never contact an AI provider.
+    get = page.locator
+    requests = []
+    page.route("**/api/advisor", lambda route: requests.append(route))
+    page.evaluate("""() => {
+        advisor.enabled = account.available = true;
+        setAccount(null);
+        results();
+    }""")
+    expect(get("#ai-question")).to_have_count(0)
+    get("[data-advice-local]").click()
+    get("[data-prompt='0']").click()
+    expect(get(".advice-source").first).to_be_visible()
+    assert not requests
+    page.evaluate("""() => {
+        setAccount({user: {id: 101}, state: {scores: {jp: "303"}}});
+        results();
+    }""")
+    expect(get(".turn")).to_have_count(0)
+    ask = get("#ai-question")
+    opt_in = get("[name=generate]")
+    get("[data-prompt='0']").click()
+    ask.press("Enter")
+    expect(get(".advice-source").first).to_be_visible()
+    assert not requests
+    question = "도쿄대 이과3류 편차치"
+    ask.fill(question)
+    opt_in.check()
+    with page.expect_request("**/api/advisor"):
+        ask.press("Enter")
+    request = requests[0].request
+    assert request.headers["x-j-user"] == "101"
+    assert request.post_data_json == {
+        "question": question,
+        "sources": page.evaluate("advisor.turns.at(-1).matches.map(row => row.ref)"),
+    }
+    requests[0].fulfill(status=502, json={})
+    expect(get(".turn").last).to_contain_text("AI 답변을 가져오지 못해")
+    expect(get(".turn").last.locator(".advice-source")).to_have_count(1)
+    expect(opt_in).not_to_be_checked()
+    ask.fill(question)
+    opt_in.check()
+    with page.expect_request("**/api/advisor"):
+        ask.press("Enter")
+    page.evaluate("() => { setAccount({user: {id: 102}}); results(); }")
+    requests[1].fulfill(json={"answer": "이전 계정의 응답 [1]"})
+    expect(get(".turn")).to_have_count(0)
+    expect(get(".advisor")).not_to_contain_text("이전 계정의 응답")
+    page.unroute("**/api/advisor")
 
 
 def verify_planner(page, base):
@@ -128,6 +207,27 @@ def verify_planner(page, base):
     page.goto(base + "admissions/")
     get("#query").fill("京都大学工学部")
     expect(get(".cutline").first).to_contain_text("공학부")
+    get("#query").fill("")
+    get("[data-exam=interview]").click()
+    get("[data-exam=noWritten]").click()
+    get(".quick-compare summary").click()
+    get("[data-preset='300']").click()
+    get("#quick-score [type=submit]").click()
+    expect(get("[data-exam=interview]")).to_have_attribute("aria-pressed", "true")
+    expect(get("[data-exam=noWritten]")).to_have_attribute("aria-pressed", "true")
+    expect(get(".grade-match").first).to_be_visible()
+    assert page.evaluate("""() => {
+        const actual = scoreResults(db);
+        const expected = db.flatMap(u => u.cuts.filter(c =>
+            c.kind === "eligibility" && !survey(c) && cutYear(c) === s.year &&
+            c.exams?.includes("interview") && c.exams.includes("noWritten")));
+        return actual.length === expected.length && actual.every(([,c]) => expected.includes(c));
+    }""")
+    get("[data-filter=year]").select_option("2026")
+    expect(get(".grade-match")).to_have_count(0)
+    get('[data-exam=""]').click()
+    expect(get(".grade-match").first).to_be_visible()
+    expect(get("[name=jp]")).to_have_value("300")
 
 
 if __name__ == "__main__":
@@ -140,6 +240,7 @@ if __name__ == "__main__":
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         verify_advisor(page, target)
+        verify_opt_in(page)
         verify_planner(page, target)
         assert not errors, errors
         browser.close()

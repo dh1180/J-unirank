@@ -25,6 +25,8 @@ def check_admissions(page, base):
     expect(get(".ad-metrics").first).to_contain_text("596.32")
     expect(get(".ad-metrics").first).to_contain_text("639.63")
     expect(get(".ad-projection").first.locator("b")).to_have_text(["67.5", "65.0"])
+    get(".uni-tabs [aria-current=page]").click()
+    assert requests.count("/" + path) == 1
     assert not set(requests) & {"/api/results", "/api/special", "/api/methods"}
     assert f"/api/universities/{KYOTO}/entries" in requests
     # Recommendation results do not inherit the regular exam's forecast.
@@ -96,6 +98,19 @@ def check_admissions(page, base):
     get("#query").fill("아사히카와의과대 의대")
     expect(get(".admission-row")).to_have_count(3)
     expect(get(".ad-major .major-link")).to_have_text(["의학"] * 3)
+
+    # A school containing English stop words or a subject name stays one token.
+    get("#query").fill("The University of Tokyo")
+    expect(get(".admission-row")).to_have_count(17)
+    expect(get(".ad-campus strong")).to_have_text(["도쿄대학"] * 17)
+    get("#query").fill("The Jikei University School of Medicine 간호학")
+    expect(get(".ad-major .major-link")).to_have_text(["간호학"] * 2)
+    get("#query").fill("Kyoto University 건축학 전기")
+    expect(get(".ad-major .major-link")).to_have_text("건축학")
+    get("#query").fill("동경대학교 이과3류")
+    expect(get(".ad-metrics")).to_contain_text("346.09")
+    get("#query").fill("교토산업대학 경영학과")
+    expect(get(".ad-major .major-link").first).to_have_text("경영")
 
     # Combined filters survive mobile navigation and apply to the same data.
     page.set_viewport_size({"width": 320, "height": 740})
