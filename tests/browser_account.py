@@ -41,7 +41,20 @@ def account_flow(page, url):
     assert schools.count() == majors.count() == 0
     get("[data-user-action=merge]").click()
     schools.wait_for()
+    assert page.evaluate("account.pending")
+    page.route(
+        "**/api/account/state",
+        lambda route: route.fulfill(status=503, json={"detail": "storage_unavailable"}),
+        times=1,
+    )
     get(".acct-check").click()
+    get("#acct-sync-error").wait_for()
+    get("[data-user-action=retry]").click()
+    get("#acct-sync-error").wait_for(state="hidden")
+    assert page.evaluate("account.pending")
+    get("#acct-majors .acct-section button").click()
+    get(".majorline [data-bookmark]").first.wait_for()
+    get(".acct-home").click()
     majors.click()
     get(".university h1").wait_for()
     get("[data-act=close]").click()
@@ -81,6 +94,21 @@ def account_flow(page, url):
             ), (tab, width)
 
     page.evaluate("go('mypage')")
+    page.set_viewport_size({"width": 320, "height": 900})
+    get(".acct-settings > summary").click()
+    get(".acct-password summary").click()
+    password = get("[data-account-form=password]")
+    password.locator("[name=currentPassword]").fill("example-password")
+    password.locator("[name=password]").fill("updated-password")
+    password.locator("[name=passwordConfirm]").fill("mismatch-password")
+    password.locator("[type=submit]").click()
+    password.locator("[role=alert]").wait_for()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    password.locator("[name=passwordConfirm]").fill("updated-password")
+    password.locator("[type=submit]").click()
+    password.wait_for(state="hidden")
+    assert not password.locator("[name=currentPassword]").input_value()
+    page.set_viewport_size({"width": 1440, "height": 920})
     get("[data-user-action=logout]").click()
     get(".acct-login").wait_for()
     assert not page.evaluate("plan.profile")
@@ -88,13 +116,14 @@ def account_flow(page, url):
     assert schools.count() == majors.count() == 1
     get(".acct-login").click()
     credentials()
+    get(".acct-card [name=password]").fill("updated-password")
     get(".acct-card [type=submit]").click()
     get(".acct-settings").wait_for()
     assert schools.count() == 0 and majors.count() == 1
     assert page.evaluate("plan.profile.jp") == 352
     get(".acct-settings > summary").click()
-    get(".acct-settings details summary").click()
-    get(".acct-settings input[name=password]").fill("example-password")
+    get(".acct-settings summary.acct-delete").click()
+    get("[data-account-form=delete] input[name=password]").fill("updated-password")
     get(".acct-settings [name=confirm]").check()
     get("[data-account-form=delete] [type=submit]").click()
     get(".acct-login").wait_for()

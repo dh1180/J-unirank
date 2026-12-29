@@ -18,7 +18,7 @@ const scoreKeys = {
   toeic: ["TOEIC L&R", "TOEIC L&R", 990],
   ielts: ["IELTS Academic", "IELTS Academic", 9, 0.5],
   jpt: ["JPT", "JPT", 990],
-  jlpt: ["JLPT", "JLPT", 5],
+  jlpt: ["JLPT", "JLPT", 5, 1, 1],
   jlptN1: ["JLPT N1", "JLPT N1", 180, 1, 100],
   jlptN2: ["JLPT N2", "JLPT N2", 180, 1, 90],
 };
@@ -39,7 +39,7 @@ function normalizeScores(data) {
     values[key] = v;
   }
   if (values.math != null)
-    values[data.course === "2" ? "math2" : "math1"] = values.math;
+    values[String(data.course) === "2" ? "math2" : "math1"] = values.math;
   const selected = scienceKeys.filter((k) => values[k] != null);
   if (selected.length > 2 || (selected.length && values.general != null))
     throw Error("subjects");
@@ -115,21 +115,45 @@ const examLabels = {
 const examLabel = (k) => t(...examLabels[k]);
 const selectedExams = () =>
   s.exam ? s.exam.split(",").filter((k) => Object.hasOwn(examLabels, k)) : [];
+function matchesExamTag(c, key) {
+  if (key === "any") return !!c.exams?.length;
+  // A missing exam list is not evidence of an exemption.
+  return (
+    c.exams?.includes(key) ||
+    (["noInterview", "noWritten"].includes(key) && c.exams?.includes("none"))
+  );
+}
 function examMatches(c) {
   if (!s.exam) return true;
-  if (s.exam === "any") return !!c.exams?.length;
-  // Only a confirmed document-only/no-test route implies these absences.
-  return selectedExams().every(
-    (k) =>
-      c.exams?.includes(k) ||
-      (["noInterview", "noWritten"].includes(k) && c.exams?.includes("none")),
-  );
+  if (s.exam === "any") return matchesExamTag(c, "any");
+  return selectedExams().every((key) => matchesExamTag(c, key));
 }
 function examFilters() {
   const active = selectedExams();
+  let options = ["any", ...Object.keys(examLabels)];
+  if (s.tab === "score") {
+    // Scores and tests must be documented for the very same route and year.
+    // Keep selected filters removable even after switching to a different year.
+    const known = db.flatMap((u) =>
+      u.cuts.filter(
+        (c) =>
+          c.kind === "eligibility" &&
+          !survey(c) &&
+          cutYear(c) === s.year &&
+          c.exams?.length,
+      ),
+    );
+    options = options.filter(
+      (key) =>
+        s.exam === key ||
+        active.includes(key) ||
+        known.some((c) => matchesExamTag(c, key)),
+    );
+    if (!options.length) return "";
+  }
   return `<section class="exam-pick"><div><strong>${t("본고사", "大学独自の選考")}</strong>
     <span>${t("같은 전형에서 선택한 조건을 모두 확인한 경우만 표시해요.", "同じ選抜で選択条件がすべて確認できたものを表示。")}</span></div>
-    <div class="plan-chips">${["", "any", ...Object.keys(examLabels)]
+    <div class="plan-chips">${["", ...options]
       .map(
         (k) =>
           `<button data-exam="${k}" aria-pressed="${k === "any" ? s.exam === "any" : k ? active.includes(k) : !s.exam}">${k === "any" ? t("확인된 전형", "選考情報あり") : k ? examLabel(k) : t("전체", "すべて")}</button>`,
@@ -315,8 +339,13 @@ function testExplanation(test) {
   const terms = keys.map(subjectName).join(" + ");
   if (state === "other")
     return terms + t(" 과목·척도 확인", " 科目・尺度を確認");
-  if (state === "missing")
-    return missing.map(subjectName).join(" + ") + t(" 미입력", " 未入力");
+  if (state === "missing") {
+    const input = missing.map(subjectName).join(" + ") + t(" 미입력", " 未入力");
+    if (!min) return input;
+    const threshold = keys[0] === "jlpt" ? "N" + (6 - min) : min;
+    const target = accountText("기준", "基準", "Required", "要求");
+    return input + " (" + (keys.length > 1 ? terms + " " : "") + target + " " + threshold + ")";
+  }
   if (keys[0] === "jlpt" && min > 0)
     return "JLPT N" + (6 - sum) + " / " + t("기준 N", "基準 N") + (6 - min);
   if (min === 0) return terms + t(" 입력 완료", " 入力済み");
@@ -328,7 +357,7 @@ function testExplanation(test) {
     min +
     (state === "short"
       ? t(" (" + (min - sum) + "점 부족)", " (" + (min - sum) + "点不足)")
-      : "")
+      : sum > min ? " (+" + (sum - min) + ")" : "")
   );
 }
 function positionBar({ keys, min, sum, state }) {
@@ -355,16 +384,16 @@ function scoreActions(u) {
   ${past ? `<button data-history="${u.id}">${t("과거 합격자 최저점", "過去の最低点")} ${icon("right", 13)}</button>` : ""}</div>`;
 }
 function scoreSummary(rows) {
-  if (!plan.profile) return "";
+  if (!plan.profile) return examFilters();
   const counts = { pass: 0, short: 0, check: 0 };
   for (const [, , result] of rows) counts[result.status]++;
-  return `<div class="grade-conditions">
+  return `${examFilters()}<div class="grade-conditions">
    <div><b>${s.year}${t("학년도", "年度")}</b> · ${Object.entries(plan.profile)
-     .filter(([k]) => !["science", "math1", "math2"].includes(k))
+     .filter(([k]) => !["science", "math"].includes(k))
      .map(
        ([k, v]) => h(subjectName(k)) + " " + (k === "jlpt" ? "N" + (6 - v) : v),
      )
-     .join(" · ")}</div>
+     .join(" · ")}<br>${accountText("내 점수 / 출원 기준", "入力得点 / 出願基準", "Your score / required score", "个人成绩 / 报名要求")}</div>
    <button data-act="edit-score">${accountText("조건 변경", "条件を変更", "Edit scores", "更改条件")} ↑</button></div>
    <div class="plan-chips statuses score-status" aria-live="polite">${[
      "",
@@ -391,6 +420,7 @@ function scoreResults(schools) {
         c.kind !== "eligibility" ||
         survey(c) ||
         cutYear(c) !== s.year ||
+        !examMatches(c) ||
         !admissionMatches(u, c)
       )
         continue;
@@ -402,17 +432,39 @@ function scoreResults(schools) {
     rows.sort((a, b) => order[a[2].status] - order[b[2].status]);
   return rows;
 }
+let lastAdmissionText, admissionTerms;
 function admissionMatches(u, c) {
   if (!s.q.trim()) return true;
-  const text = c._text;
-  return tokens(s.q).every(
-    (w) =>
-      schoolMatches(u, w) ||
-      text.includes(w) ||
-      related.get(w)?.test(c.facultyJa),
+  // Parse once per query using the same school boundaries as program search.
+  if (lastAdmissionText !== s.q) {
+    lastAdmissionText = s.q;
+    admissionTerms = unitQuery(s.q);
+  }
+  return admissionTerms.some((words) =>
+    words.every(
+      (w) => schoolMatches(u, w) || c._text.includes(w) ||
+        related.get(w)?.test(c.facultyJa),
+    ),
   );
 }
 function planAction(d) {
+  if (d.act === "reset" && s.tab === "score") {
+    scoreOptions.min = 1;
+    scoreOptions.schools = "";
+    return false; // Let the shared reset clear URL filters. Keep the score.
+  }
+  if (d.schoolPass) {
+    const school = map.get(d.schoolPass);
+    if (!school) return false;
+    scoreOptions.schools = school.ja;
+    plan.expanded = true;
+    s.page = 1;
+    s.status = "pass";
+    update();
+    render();
+    $("#results").scrollIntoView({ block: "start" });
+    return true;
+  }
   if (d.scoreJp) {
     const form = $("#score-form");
     form.elements.jp.value = d.scoreJp;
@@ -503,8 +555,11 @@ document.addEventListener("input", (ev) => {
     scoreOptions.schools = ev.target.form.querySelector(
       "[data-score-schools]",
     ).value;
+    const keepSummary = $(".compare-universities")?.open;
     s.page = 1;
     results();
+    const summary = $(".compare-universities");
+    if (keepSummary && summary) summary.open = true;
     update();
     return;
   }
@@ -554,7 +609,11 @@ function scoreUniversities(rows) {
   return `<details class="compare-universities"><summary><span>${L("대학별 출원 조건 요약", "大学別出願条件", "Requirements by university", "各大学报考条件")} <b>${count(schools.length)}${L("개 대학", "校", " schools", "所大学")}</b></span>
    <span>${L("점수 충족 전형 보기", "基準を満たす方式", "View matching programs", "查看满足分数的招生方式")} ${icon("down", 16)}</span></summary>
    <p>${L("검색 조건에 맞는 모든 전형을 대학별로 집계합니다. 점수 충족은 합격을 보장하지 않습니다.", "検索条件に一致する全方式を大学別に集計します。合格を保証するものではありません。", "All programs in this search are counted. Meeting score thresholds does not guarantee admission.", "按大学统计符合查询条件的所有招生方式。符合分数要求不保证录取。")}</p>
-   <ol>${schools.map(({ u, total, pass, short, check }) => `<li>${base(u)}<span>${verdict("check")} ${check} · ${verdict("short")} ${short}</span><strong>${verdict("pass")} ${pass} / ${total}</strong></li>`).join("")}</ol>
+   <ol>${schools.map(({ u, total, pass, short, check }) => {
+     const tally = `${verdict("pass")} ${pass} / ${total}`;
+     return `<li>${base(u)}<span>${verdict("check")} ${check} · ${verdict("short")} ${short}</span>
+     <strong>${pass ? `<button data-school-pass="${u.id}" aria-label="${name(u)} ${tally}">${tally} ${icon("right", 13)}</button>` : tally}</strong></li>`;
+   }).join("")}</ol>
    ${schools.length ? "" : `<p>${L("상세 조건에서 최소 표본을 낮춰 보세요.", "最小件数を下げてください。", "Try a smaller minimum sample.", "请降低最小样本数。")}</p>`}
   </details>`;
 }

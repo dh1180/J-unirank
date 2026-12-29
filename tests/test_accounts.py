@@ -95,6 +95,63 @@ class Accounts(unittest.TestCase):
             conn.execute("UPDATE sessions SET expires=0")
         self.assertIsNone(self.client.get("/api/account").json()["user"])
 
+    def test_password_change_rotates_cookie_and_revokes_other_sessions(self):
+        endpoint = "/api/account/password"
+        old = self.credentials["password"]
+        data = {
+            "currentPassword": old,
+            "password": "changed password",
+            "passwordConfirm": "changed password",
+        }
+        self.assertEqual(self.client.post(endpoint, json=data).status_code, 401)
+        user = self.register().json()["user"]
+        original = self.client.cookies["__Host-ju_session"]
+        other = self.browser()
+        other.post("/api/account/login", json=self.credentials).raise_for_status()
+        for mistake in (
+            {"currentPassword": "invalid"},
+            {"passwordConfirm": "invalid"},
+            {"password": old, "passwordConfirm": old},
+            {"password": "short", "passwordConfirm": "short"},
+        ):
+            self.assertEqual(
+                self.client.post(endpoint, json=data | mistake).status_code, 400
+            )
+        self.assertEqual(other.get("/api/account").json()["user"], user)
+        change = self.client.post(endpoint, json=data)
+        self.assertEqual(change.status_code, 200)
+        self.assertNotIn(data["password"], change.text)
+        self.assertNotEqual(self.client.cookies["__Host-ju_session"], original)
+        self.assertEqual(self.client.get("/api/account").json()["user"], user)
+        self.assertIsNone(other.get("/api/account").json()["user"])
+        self.assertEqual(
+            other.post("/api/account/login", json=self.credentials).status_code, 401
+        )
+        new = self.credentials | {"password": data["password"]}
+        self.assertEqual(other.post("/api/account/login", json=new).json()["user"], user)
+
+    def test_bookmarks_merge_changes_from_stale_tabs(self):
+        self.register()
+        url = "/api/account/state"
+        a, b, c = sorted(accounts._schools)[:3]
+        x, y, z = list(accounts._units)[:3]
+        original = {"fav": [a], "majors": [x]}
+        self.client.patch(url, json=original).raise_for_status()
+        other = self.browser()
+        user = other.post("/api/account/login", json=self.credentials).json()["user"]
+        other.headers["X-J-User"] = str(user["id"])
+        first = {"fav": [b], "majors": [y], "base": original}
+        self.client.patch(url, json=first).raise_for_status()
+        delayed = {"fav": [a, c], "majors": [x, z], "base": original}
+        for _ in range(2):  # A retry after a dropped response is idempotent.
+            merged = other.patch(url, json=delayed).json()["state"]
+            self.assertEqual(merged["fav"], [b, c])
+            self.assertEqual(merged["majors"], [y, z])
+        self.assertEqual(self.client.get("/api/account").json()["state"], merged)
+        for invalid in (None, [], {"scores": {}}, {"comp": []}, {"fav": ["missing"]}):
+            response = other.patch(url, json={"fav": [], "base": invalid})
+            self.assertEqual(response.status_code, 400)
+
     def test_state_saved_across_sessions_and_deleted(self):
         self.register()
         major = next(iter(accounts._units))
@@ -154,6 +211,28 @@ class Accounts(unittest.TestCase):
             self.assertEqual(
                 conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0], 0
             )
+
+    def test_recent_visits_merge_and_stale_tabs_cannot_restore_cleared_history(self):
+        self.register().raise_for_status()
+        a, b, c, d, *rest = sorted(accounts._schools)
+
+        def visit(original, latest):
+            data = {"history": latest, "base": {"history": original}}
+            result = self.client.patch("/api/account/state", json=data)
+            result.raise_for_status()
+            return result.json()["state"]["history"]
+
+        self.assertEqual(visit([], [a]), [a])
+        self.assertEqual(visit([], [b]), [b, a])
+        self.assertEqual(visit([a], [c, a]), [c, b, a])
+        self.assertEqual(visit([b, a], [a, b]), [a, c, b])
+        self.assertEqual(visit([a, c, b], []), [])
+        self.assertEqual(visit([b, a], [d, b, a]), [d])
+        self.assertEqual(visit([b, a], [d, b, a]), [d])
+        old = rest[:100]
+        self.assertEqual(visit([d], old), old)
+        self.assertEqual(visit(old, [b] + old[:99]), [b] + old[:99])
+        self.assertEqual(visit(old, [a] + old[:99]), [a, b] + old[:98])
 
     def test_reject_cross_origin_stale_account_and_oversize(self):
         for header in (

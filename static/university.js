@@ -43,6 +43,8 @@ function normalizeUniversity() {
       q: "",
     };
   }
+  // A university page cannot display or clear directory-wide filters.
+  s.group = s.pref = s.type = "";
   if (!Object.hasOwn(panels, s.panel)) s.panel = "overview";
 }
 
@@ -65,6 +67,7 @@ function schoolHref(u, panel = "overview", extra = {}) {
     "phase",
     "sort",
     "threshold",
+    "band",
     "metrics",
     "q",
     "page",
@@ -147,7 +150,7 @@ function universityHero(u, unitTitle = "") {
     return `<a ${attrs(key)} ${current ? 'aria-current="page"' : ""} aria-label="${label}"><span class="uni-full">${label}</span><span class="uni-compact">${L(...compactPanels[key])}</span>${countBadge}</a>`;
   };
   const last = unitTitle
-    ? `<a href="${h(location.href)}" aria-current="page"><span><span class="uni-full">${h(unitTitle)} · </span>${L("전형별 입결", "方式別入試結果", "Major results", "批次录取结果")}</span></a>`
+    ? `<a aria-current="page"><span><span class="uni-full">${h(unitTitle)} · </span>${L("전형별 입결", "方式別入試結果", "Major results", "批次录取结果")}</span></a>`
     : ["methods", "major", "cuts"].map(tab).join("");
   return `<nav class="uni-crumb" aria-label="${L("현재 위치", "現在位置", "Breadcrumb", "当前位置")}">
     <button ${unitTitle ? `data-open="${u.id}" data-admission-panel="past"` : 'data-act="close"'}>${unitTitle || history.state?.fromList ? L("돌아가기", "戻る", "Back", "返回") : L("대학 찾기", "大学検索", "Find universities", "查找大学")}</button><span>/</span>${crumbs}</nav>
@@ -157,7 +160,7 @@ function universityHero(u, unitTitle = "") {
         <div class="uni-name">
           <h1 tabindex="-1">${unitTitle ? h(unitTitle) : school}</h1>
           <div class="uni-meta">${icon("pin", 15)}${unitTitle ? overview + " · " : ""}${pref(u.pref)} · <span class="tag t${types.indexOf(u.type)}">${type(u.type)}</span>${!unitTitle && sub(u) !== school ? " · " + sub(u) : ""}</div>
-          <div class="uni-affiliations">${u.profile?.operator ? `<a href="${h(pageHref("foundations", { q: u.profile.operator }))}">${h(u.profile.operator)} →</a>` : ""}${membership(u)}</div>
+          <div class="uni-affiliations">${u.profile?.operator ? `<a href="${h(pageHref("foundations", { q: u.profile.operator }))}" data-nav="foundations" data-query="${h(u.profile.operator)}">${h(u.profile.operator)} →</a>` : ""}${membership(u)}</div>
         </div>
         <div class="uni-actions">${schoolLinks(u)}${actions(u)}</div>
       </div>
@@ -424,7 +427,8 @@ function uniOverview(u, entries) {
   const jump = (phase, n) =>
     `<a data-panel="past" data-phase="${phase}" href="${h(schoolHref(u, "past", { phase }))}"><span>${phaseNames[phase]}</span><b>${count(n)}<small>${suffix}</small></b></a>`;
   const ranges = [];
-  function range(label, numbers, format, suffix, max, panel, phase = "") {
+  function range(label, numbers, format, suffix, max, panel, filters) {
+    const { phase = "", threshold = "", band = "" } = filters;
     const vals = numbers.filter(Number.isFinite);
     if (!vals.length) return;
     const lo = Math.min(...vals),
@@ -434,7 +438,7 @@ function uniOverview(u, entries) {
       max &&
       `<div class="uni-meter" aria-hidden="true"><i style="left:${Math.min(96, (lo * 100) / max)}%;width:${Math.max(4, ((hi - lo) * 100) / max)}%"></i></div>`;
     ranges.push(`<li><div><span>${phase ? phaseNames[phase] : "2027"}</span><h4>${label}</h4><p>${L("공개 결과", "掲載数", "Records", "公开记录")} ${count(vals.length)}${L("건", "件", "", "条")}</p>${meter || ""}</div>
-      <strong>${value}<small>${suffix}</small></strong><a data-panel="${panel}" data-phase="${phase}" href="${h(schoolHref(u, panel, { phase }))}">${panelLabel(panel)} →</a></li>`);
+      <strong>${value}<small>${suffix}</small></strong><a data-panel="${panel}" data-phase="${phase}" data-threshold="${threshold}" data-band="${band}" href="${h(schoolHref(u, panel, filters))}">${panelLabel(panel)} →</a></li>`);
   }
   range(
     L("경쟁률", "倍率", "Competition ratio", "竞争比"),
@@ -443,7 +447,7 @@ function uniOverview(u, entries) {
     L(" : 1", "倍", " : 1", "倍"),
     null,
     "past",
-    "ippan",
+    { phase: "ippan", threshold: "ratio" },
   );
   // Display raw cutoff ranges only when all records use the same scoring scale.
   const scores = general
@@ -457,7 +461,7 @@ function uniOverview(u, entries) {
       " / " + scores[0][1],
       scores[0][1],
       "past",
-      "ippan",
+      { phase: "ippan", threshold: "minimum" },
     );
   range(
     L("예상 편차치", "予想偏差値", "Forecast hensachi", "预测偏差值"),
@@ -466,6 +470,7 @@ function uniOverview(u, entries) {
     "",
     100,
     "methods",
+    { band: "scored" },
   );
   range(
     L(
@@ -479,6 +484,7 @@ function uniOverview(u, entries) {
     "%",
     100,
     "methods",
+    { threshold: "0" },
   );
   const summary = `<section class="uni-card">
     ${uniHeading("ADMISSION SNAPSHOT", L("공개 입결 요약", "入試結果の概要", "Admissions overview", "录取概况"), panelLabel("past"))}
@@ -567,10 +573,8 @@ document.addEventListener("click", (event) => {
   select.dispatchEvent(new Event("change", { bubbles: true }));
 });
 
-function renderUniversity(u, container) {
+function updateUniversityCount(entries) {
   const L = accountText;
-  const entries = cachedEntries(u);
-  const panel = s.panel;
   const resultTab = $(".uni-tabs [data-panel=past]");
   const total = schoolResultCount(entries);
   if (total && resultTab && !resultTab.querySelector(".uni-tab-count")) {
@@ -579,6 +583,12 @@ function renderUniversity(u, container) {
       `<b class="uni-tab-count">${count(total)}${L("건", "件", "", "条")}</b>`,
     );
   }
+}
+function renderUniversity(u, container) {
+  const L = accountText;
+  const entries = cachedEntries(u);
+  const panel = s.panel;
+  updateUniversityCount(entries);
   const title = `<h2>${panelLabel(panel)}</h2>`;
   if (panel === "major") {
     container.innerHTML = `<section class="uni-card">${title}${unitPanel(u)}</section>`;

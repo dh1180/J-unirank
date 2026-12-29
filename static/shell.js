@@ -63,11 +63,28 @@ const activeTab = () =>
 function navLinks(items, active = activeTab(), primary = false) {
   return items
     .map((tab) => {
+      const shortTabs = {
+        directory: "Schools",
+        saved: "Saved",
+        compare: "Compare",
+      };
       const caption =
-        primary && tab === "rank" ? t("대학 순위", "大学順位") : label(tab);
+        lang === "en" && items[0] === "directory" && shortTabs[tab]
+          ? shortTabs[tab]
+          : primary && tab === "rank"
+            ? t("대학 순위", "大学順位")
+            : label(tab);
       const count =
-        tab === "compare" ? comp.size : tab === "saved" ? fav.size : 0;
-      return `<a href="${h(pageHref(tab))}" data-nav="${tab}" ${active === tab ? 'aria-current="page" class="on"' : ""}>${caption}${count ? ` <b>${count}</b>` : ""}</a>`;
+        tab === "compare"
+          ? (s.tab === "compare" ? comparisonIds() : comp).size
+          : tab === "saved"
+            ? fav.size
+            : 0;
+      const selection =
+        tab === "compare" && s.tab === "compare"
+          ? { ids: [...comparisonIds()].join(",") }
+          : {};
+      return `<a href="${h(pageHref(tab, selection))}" data-nav="${tab}" ${active === tab ? 'aria-current="page" class="on"' : ""}>${caption}${count ? ` <b>${count}</b>` : ""}</a>`;
     })
     .join("");
 }
@@ -109,12 +126,8 @@ function mobileDock() {
       )
       .join("")}</div>`;
 }
-function header() {
-  const main = navLinks(primaryTabs, activeTab(), true);
-  return `<button class="skip-nav" data-act="skip">${accountText("본문 바로가기", "本文へ", "Skip to content", "跳至正文")}</button><header class="site-head"><div class="frame topbar">${logo()}
-   <nav class="primary">${main}</nav>
-   <div class="tools">
-    <label class="locale">${icon("globe", 17)}<select class="language" aria-label="Language">
+function headerTools() {
+  return `<label class="locale">${icon("globe", 17)}<select class="language" aria-label="Language">
       ${Object.entries({ ko: "KO", en: "EN", ja: "JA", zh: "中文" })
         .map(
           ([key, v]) =>
@@ -123,10 +136,75 @@ function header() {
         .join("")}
     </select>${icon("down", 13)}</label>
     ${accountHeader()}
-    <button data-act="menu" aria-controls="menu-panel" aria-expanded="false" aria-label="${t("메뉴", "メニュー")}"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
-   </div>
-   <div id="menu-panel" hidden>${main}${navLinks(["eju", "groups", "saved", "compare", "preference", "indicators", "foundations", "history", "mypage"], s.tab)}</div>
- </div>${mobileDock()}</header>`;
+    <button data-act="menu" aria-controls="menu-panel" aria-expanded="false" aria-label="${t("메뉴", "メニュー")}"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>`;
+}
+
+// Keep the header outside the replaceable page content. The brand and its
+// decoded SVGs stay connected even when the controls change language.
+function renderShell() {
+  const app = $("#app");
+  if (!$(".site-head")) {
+    app.insertAdjacentHTML(
+      "beforebegin",
+      `
+      <button class="skip-nav" data-act="skip"></button>
+      <header class="site-head"><div class="frame topbar">
+        ${logo()}<nav class="primary"></nav><div class="tools"></div>
+        <div id="menu-panel" hidden></div>
+      </div></header>`,
+    );
+  }
+  const head = $(".site-head");
+  const localized = head.lang === lang;
+  dismissMenu();
+  if (!localized) {
+    head.lang = lang;
+    $(".skip-nav").textContent = accountText(
+      "본문 바로가기",
+      "本文へ",
+      "Skip to content",
+      "跳至正文",
+    );
+    $(".topbar .brand").setAttribute("href", pageHref("major"));
+    $(".topbar .primary").innerHTML = navLinks(primaryTabs, activeTab(), true);
+    $(".mobile-tabs")?.remove();
+    head.insertAdjacentHTML("beforeend", mobileDock());
+    $(".back-to-top")?.remove();
+    $(".site-footer")?.remove();
+    app.insertAdjacentHTML("afterend", footer());
+  }
+  const tools = $(".topbar .tools");
+  const showLogin = !accountUser();
+  if (!localized || Boolean(tools.querySelector(".acct-login")) !== showLogin) {
+    tools.innerHTML = headerTools();
+  }
+  const current = activeTab();
+  for (const link of document.querySelectorAll(
+    ".topbar .primary a, .mobile-tabs a, .footer-links a",
+  )) {
+    const active =
+      link.dataset.nav === (link.closest(".footer-links") ? s.tab : current);
+    link.classList.toggle("on", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  $("#menu-panel").innerHTML =
+    navLinks(primaryTabs, current, true) +
+    navLinks(
+      [
+        "eju",
+        "groups",
+        "saved",
+        "compare",
+        "preference",
+        "indicators",
+        "foundations",
+        "history",
+        "mypage",
+      ],
+      s.tab,
+    );
+  app.innerHTML = pageShell();
 }
 function searchBox() {
   const hint =
@@ -212,10 +290,10 @@ function footer() {
 function pageShell() {
   const rail =
     !accountTabs.includes(s.tab) && !["ai", "workspace"].includes(s.tab);
-  return `${header()}<div class="frame layout route-${s.tab} ${isUniversity() || s.tab === "unit" ? "university" : ""} ${rail ? "with-rail" : "solo"} ${isHome() ? "landing" : ""}"><main id="main" tabindex="-1" class="${isUniversity() ? "" : ["directory", "compare", "saved"].includes(s.tab) ? "ju-directory" : s.tab === "score" ? "comparison-page" : ""}">
+  return `<div class="frame layout route-${s.tab} ${isUniversity() || s.tab === "unit" ? "university" : ""} ${rail ? "with-rail" : "solo"} ${isHome() ? "landing" : ""}"><main id="main" tabindex="-1" class="${isUniversity() ? "" : ["directory", "compare", "saved"].includes(s.tab) ? "ju-directory" : s.tab === "score" ? "comparison-page" : ""}">
  ${isUniversity() ? universityHero(map.get(s.id)) : sectionHeading()}${s.tab === "score" ? scoreForm() : ""}<div id="results"></div>
  </main>${rail ? quickLinks() : ""}</div>
- ${comp.size && !["compare", "workspace"].includes(s.tab) && !accountTabs.includes(s.tab) && !voteTabs.includes(s.tab) && s.tab !== "ai" ? `<button class="compare-bar" data-nav="compare">${icon("compare")}${label("compare")} (${comp.size}/3) ${icon("right", 15)}</button>` : ""}${footer()}`;
+ ${comp.size && !["compare", "workspace"].includes(s.tab) && !accountTabs.includes(s.tab) && !voteTabs.includes(s.tab) && s.tab !== "ai" ? `<button class="compare-bar" data-nav="compare">${icon("compare")}${label("compare")} (${comp.size}/3) ${icon("right", 15)}</button>` : ""}`;
 }
 function metricControl() {
   return `<div class="metric-control"><label><input type="checkbox" data-metrics ${s.metrics !== "all" && s.band !== "bf" ? "checked" : ""}>${t("편차치가 있는 결과만 보기", "偏差値のある結果のみ")}</label>${!s.q ? quickSubjects() : ""}</div>`;
@@ -253,8 +331,12 @@ function shellAction(d, el) {
     const menu = $("#menu-panel");
     menu.hidden = !menu.hidden;
     el.setAttribute("aria-expanded", !menu.hidden);
-  } else if (d.act === "copy-school") {
-    const address = new URL(universityUrl(), location.href).href;
+  } else if (d.act === "copy-school" || d.act === "copy-compare") {
+    const target =
+      d.act === "copy-compare"
+        ? pageHref("compare", { ids: [...comparisonIds()].join(",") })
+        : universityUrl();
+    const address = new URL(target, location.href).href;
     const done = () => (el.textContent = t("복사 완료", "コピーしました"));
     const show = () => window.prompt(t("링크 복사", "リンクをコピー"), address);
     if (navigator.clipboard)
@@ -297,7 +379,18 @@ document.addEventListener("submit", (e) => {
   if (e.target.id !== "quick-score") return;
   e.preventDefault();
   plan.draft.jp = e.target.elements.jp.value;
-  go("score", s.tab === "eju" ? s.q : "", true);
+  const fromEju = s.tab === "eju";
+  go(
+    "score",
+    fromEju ? s.q : "",
+    true,
+    fromEju
+      ? {
+          exam: s.exam,
+          year: scoreYears.includes(s.year) ? s.year : "2027",
+        }
+      : {},
+  );
   runPlan($("#score-form"));
 });
 function dismissMenu() {
@@ -313,6 +406,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && $("#menu-panel") && !$("#menu-panel").hidden) {
     e.preventDefault();
     dismissMenu();
+    $('[data-act="menu"]').focus();
   }
 });
 

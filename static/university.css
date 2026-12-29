@@ -886,3 +886,26 @@ a.school:hover,
     padding: 0 12px;
   }
 }
+
+.unit-match-count {
+  padding-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.unit-match-count b {
+  color: var(--deep);
+}
+@media (max-width: 760px) {
+  .uni-filters:has([data-filter="band"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 500px) {
+  .uni-filters:not(:has([data-filter="band"])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .uni-filters:not(:has([data-filter="band"])) .sel:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

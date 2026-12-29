@@ -136,7 +136,8 @@ footer .wrap,
 }
 .brand-name {
   height: 1em;
-  width: auto;
+  /* Reserve the logotype viewBox before SVG decoding. */
+  width: calc(1em * 8899 / 2048);
 }
 nav {
   gap: 36px;

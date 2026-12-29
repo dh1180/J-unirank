@@ -58,10 +58,10 @@ const majorSynonyms = [
     ["Medicine", "医学", "의대", "의학과", "의예과", "医学科", "의학"],
     /^医$|^医学$/,
   ],
-  [["약대", "약학과", "薬学科"], /^薬$|^薬学$|^薬\(/],
-  [["치대", "치의학과", "치의예과", "歯学科"], /^歯$|^歯学$/],
-  [["수의대", "수의학과", "수의예과", "獣医学科"], /^獣医$|^獣医学$/],
-  [["법학과", "법학", "법대", "法学科"], /^法$|法律|法学/],
+  [["약대", "약학", "약학과", "薬学科"], /^薬$|^薬学$|^薬\(/],
+  [["치대", "치의학", "치의학과", "치의예과", "歯学科"], /^歯$|^歯学$/],
+  [["수의대", "수의학", "수의학과", "수의예과", "獣医学科"], /^獣医$|^獣医学$/],
+  [["법학과", "법학", "법대", "法学科"], /^法$|法律|(?:^|[^療])法学/],
   [["Management", "经营学", "경영", "경영학과", "경영학", "経営学科"], /経営/],
   [["Economics", "经济学", "경제", "경제학과", "경제학", "経済学科"], /経済/],
   [["건축학과", "건축학", "建築学科"], /建築/],
@@ -69,15 +69,20 @@ const majorSynonyms = [
 ];
 const related = new Map();
 const schoolTerms = new Map();
+let longestSchoolTerm = 0;
 function indexSchoolTerms(u, aliases) {
+  const extra = aliases.replace("Science Tokyo", "ScienceTokyo").split(" ");
   for (const term of [
     u.ko,
     u.ja,
+    u.en || "",
     u.ko.replace(/대학$/, "대"),
-    ...aliases.replace("Science Tokyo", "ScienceTokyo").split(" "),
+    ...extra,
+    ...extra.filter((name) => name.endsWith("대")).map((name) => name + "학"),
   ]) {
     const key = clean(term);
     if (!key) continue;
+    longestSchoolTerm = Math.max(longestSchoolTerm, key.length);
     if (!schoolTerms.has(key)) schoolTerms.set(key, new Set());
     schoolTerms.get(key).add(u.id);
   }
@@ -87,6 +92,7 @@ function indexUnits(u) {
     p.index = i;
     const ja = p.majorJa || p.facultyJa;
     const ko = p.majorKo || p.facultyKo;
+    p._synonym = related.get(clean(ko));
     const jaNames = [ja, ja + "科", ja + "学科"];
     if (/工$/.test(ja)) jaNames.push(ja + "学");
     p._major = clean([ko, ko + "과", ko + "학과", ...jaNames].join("|"));
@@ -105,12 +111,23 @@ function unitQuery(text) {
   const words = tokens(text).filter(Boolean);
   if (!joined) return [[]];
   if (schoolTerms.has(joined) || related.has(joined)) return [[joined]];
-  // Split a university prefix only at a known school name or alias.
-  for (let i = Math.min(45, joined.length - 1); i >= 2; i--) {
+  // Keep a known school name together even if it contains a subject such as
+  // "Medicine". Only the words after it may be separate program/track filters.
+  for (let i = Math.min(longestSchoolTerm, joined.length - 1); i >= 2; i--) {
     const left = joined.slice(0, i);
     if (schoolTerms.has(left)) {
       const rest = joined.slice(i);
-      if (words[0] === left && words.length > 2) return [[left, rest], words];
+      let skip = i;
+      const suffix = [];
+      for (const word of words) {
+        if (skip < word.length) suffix.push(word.slice(skip));
+        skip = Math.max(0, skip - word.length);
+      }
+      if (suffix.length > 1 && !related.has(rest))
+        return [
+          [left, rest],
+          [left, ...suffix],
+        ];
       return [[left, rest]];
     }
   }
@@ -124,7 +141,8 @@ function schoolMatches(u, word) {
 function subjectMatches(p, word) {
   if (schoolTerms.has(word)) return false;
   const synonym = related.get(word);
-  if (synonym) return synonym.test(p.majorJa || p.facultyJa);
+  if (synonym)
+    return p._synonym === synonym || synonym.test(p.majorJa || p.facultyJa);
   return (
     p._major.includes(word) ||
     p._faculty.includes(word) ||
@@ -144,6 +162,9 @@ function scoreMatches(value) {
   const [lo, hi] = s.band.split("-").map(Number);
   return value >= lo && value < hi;
 }
+function sortName(u) {
+  return lang === "en" && u.en ? u.en : lang === "ko" ? u.ko : u.ja;
+}
 function unitsFor(schools) {
   const matches = [],
     query = unitQuery(s.q);
@@ -157,11 +178,10 @@ function unitsFor(schools) {
       return Number(a.score == null) - Number(b.score == null);
     return (s.sort === "asc" ? 1 : -1) * (a.score - b.score);
   };
-  const locale = lang === "ko" ? "ko" : "ja";
-  const collator = new Intl.Collator(locale);
+  const collator = new Intl.Collator(lang);
   return matches.sort((a, b) => {
     if (s.sort === "name")
-      return collator.compare(name(a[0]), name(b[0])) || byScore(a, b);
+      return collator.compare(sortName(a[0]), sortName(b[0])) || byScore(a, b);
     return byScore(a, b);
   });
 }
@@ -173,7 +193,15 @@ function deviationBand() {
     ["50-55", "50 – 52.5"],
     ["45-50", "45 – 47.5"],
     ["0-45", t("45 미만", "45未満")],
-    ["scored", t("BF 제외", "BFを除く")],
+    [
+      "scored",
+      accountText(
+        "편차치 공개",
+        "偏差値あり",
+        "With deviation scores",
+        "已公开偏差值",
+      ),
+    ],
     ["bf", t("BF만", "BFのみ")],
   ]);
 }
@@ -294,12 +322,19 @@ function quickSubjects() {
     "</div>"
   );
 }
-function unitSummary(matches) {
-  const total = matches.size;
-  const number = Array.from(matches.values()).reduce(
-    (n, items) => n + items.length,
-    0,
-  );
+function unitSummary(schools) {
+  // The linked majors page initially shows only programs with a numeric score.
+  const query = unitQuery(s.q);
+  let total = 0,
+    number = 0;
+  for (const u of schools) {
+    const found = u.units.filter(
+      (p) => p.score != null && unitMatches(u, p, query),
+    );
+    if (found.length) total++;
+    number += found.length;
+  }
+  if (!number) return "";
   return (
     '<button class="unit-link" data-act="majors">' +
     icon("book", 17) +
@@ -342,14 +377,12 @@ function unitHint(u, items) {
     "</div>"
   );
 }
-// On the program list, link only to exact source names. A name may
-// correspond to several rounds; the unit page lists those together.
+// Use the same university-scoped grouping as the linked record page.
 function unitRecordLinks(u, p, data) {
   if (!data) return "";
   const L = accountText;
-  const key = JSON.stringify([p.facultyJa, p.majorJa]);
-  const first = (series) =>
-    data[series]?.table[1].findIndex((row) => programKey(row, series) === key);
+  const key = unitRecordKey(p);
+  const first = (series) => firstProgramRows(u, data[series], series)?.get(key);
   const past = first("results") >= 0 ? "results" : "special";
   const links = [
     [
@@ -379,11 +412,13 @@ function unitList(u, q = "") {
   const data = cachedEntries(u);
   const query = unitQuery(q),
     selected = u.units.find((p) => String(p.index) === s.unit);
-  const filtered = u.units.filter((p) =>
-    query.some((words) => words.every((word) => subjectMatches(p, word))),
-  );
+  const filtered = u.units.filter((p) => unitMatches(u, p, query));
+  const summary = q.trim()
+    ? `<p class="unit-match-count" role="status">${accountText("검색 결과", "検索結果", "Matches", "搜索结果")} <b>${filtered.length}</b> / ${u.units.length}</p>`
+    : "";
   if (!filtered.length)
     return (
+      summary +
       '<p class="note">' +
       t("일치하는 학과가 없어요.", "該当する学科がありません。") +
       "</p>"
@@ -392,37 +427,55 @@ function unitList(u, q = "") {
     filtered.splice(filtered.indexOf(selected), 1);
     filtered.unshift(selected);
   }
-  return filtered
-    .map(
-      (p) =>
-        '<div class="unit-item' +
-        (p === selected ? " selected" : "") +
-        '"><div><small>' +
-        unitFaculty(p) +
-        "</small><strong>" +
-        unitName(p) +
-        "</strong><small>" +
-        unitOriginal(p) +
-        "</small>" +
-        unitRecordLinks(u, p, data) +
-        '</div><div class="m-score"><b>' +
-        num(p.score) +
-        "</b>" +
-        unitSource(u, p) +
-        "</div>" +
-        majorFavorite(u, p) +
-        "</div>",
-    )
-    .join("");
+  return (
+    summary +
+    filtered
+      .map(
+        (p) =>
+          '<div class="unit-item' +
+          (p === selected ? " selected" : "") +
+          '"><div><small>' +
+          unitFaculty(p) +
+          "</small><strong>" +
+          unitName(p) +
+          "</strong><small>" +
+          unitOriginal(p) +
+          "</small>" +
+          unitRecordLinks(u, p, data) +
+          '</div><div class="m-score"><b>' +
+          num(p.score) +
+          "</b>" +
+          unitSource(u, p) +
+          "</div>" +
+          majorFavorite(u, p) +
+          "</div>",
+      )
+      .join("")
+  );
 }
 function unitPanel(u) {
+  const current = () => s.id === u.id && s.panel === "major" && $("#unit-list");
   if (!cachedEntries(u))
     requestEntries(u)
       .then(() => {
-        if (s.id === u.id && s.panel === "major" && $("#unit-list"))
+        if (current()) {
+          updateUniversityCount(cachedEntries(u));
           $("#unit-list").innerHTML = unitList(u, s.q);
+        }
       })
-      .catch(() => {}); // Academic scores remain available if linked records fail.
+      .catch(() => {
+        if (!current()) return;
+        const retry = accountText(
+          "전형별 자료 다시 불러오기",
+          "入試データを再取得",
+          "Retry admission links",
+          "重新加载录取资料",
+        );
+        $("#unit-list").insertAdjacentHTML(
+          "beforebegin",
+          `<button class="ad-active-score" data-act="reload-methods">${icon("reset", 14)}${retry}</button>`,
+        );
+      });
   const title = t("학과·학부 검색", "学科・学部を検索");
   return (
     '<div class="unit-tools"><label>' +

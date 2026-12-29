@@ -10,7 +10,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from accounts import NO_STORE, payload, rate_limit, require_user
+from accounts import NO_STORE, _check_user, payload, rate_limit
 
 router = APIRouter(tags=["advisor"])
 _slots = threading.BoundedSemaphore(3)
@@ -96,7 +96,22 @@ def _generate(question, records):
             for part in item["content"]
             if part.get("type") == "output_text" and isinstance(part.get("text"), str)
         ]
-        return "\n".join(parts).strip()
+        answer = "\n".join(parts).strip()
+        # Only links from our catalog may be shown. Fail closed if the model
+        # omitted its citations or referenced rows outside this request.
+        citations = re.findall(r"\[([^\[\]]+)\]", answer)
+        references = {str(record["reference"]) for record in records}
+        if (
+            not citations
+            or re.search(r"https?://|www\.", answer, re.IGNORECASE)
+            or any(
+                ref.strip() not in references
+                for group in citations
+                for ref in group.split(",")
+            )
+        ):
+            return None
+        return answer
     except (
         OSError,
         HTTPError,
@@ -118,7 +133,7 @@ def advise(
 ):
     if not configured():
         raise HTTPException(503, "AI 답변이 설정되지 않았어요.")
-    require_user(request)
+    _check_user(request)
     question = data.get("question")
     refs = data.get("sources")
     if (

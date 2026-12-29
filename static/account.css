@@ -560,6 +560,9 @@
   color: var(--muted);
   font-size: 14px;
 }
+.acct-settings form .acct-error { color: #bd2137; }
+.acct-password summary { color: var(--ink); }
+.acct-password #acct-new-help { margin: -8px 0 0; line-height: 1.6; }
 .acct-scores {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));

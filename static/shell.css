@@ -13,6 +13,9 @@
   --stroke: #dfe6ef;
   --muted: #596980;
 }
+html {
+  scrollbar-gutter: stable;
+}
 body {
   background: #f7f8fa;
   line-height: 1.45;
@@ -992,7 +995,7 @@ footer {
   }
   .site-head .primary :is(a,button) {
     font-size: 12px;
-    padding-inline: 6px;
+    padding-inline: 5px;
   }
   .site-head .primary .on {
     background: var(--soft);

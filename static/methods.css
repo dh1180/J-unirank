@@ -1018,3 +1018,25 @@
     text-wrap: balance;
   }
 }
+
+.ad-applied {
+  display: flex;
+  margin-top: 8px;
+  order: 3;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ad-applied:empty,
+#more-filters:not([hidden]) + .ad-applied {
+  display: none;
+}
+.ad-applied button {
+  padding: 7px 11px;
+  background: var(--soft);
+  color: var(--deep);
+  font-size: 13px;
+  font-weight: 600;
+  gap: 5px;
+  border-radius: 8px;
+}

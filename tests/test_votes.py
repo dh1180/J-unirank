@@ -138,6 +138,33 @@ class VoteTests(unittest.TestCase):
             self.client.post(endpoint, json=pending).json()["voteCount"], 1
         )
 
+    def test_password_change_invalidates_another_devices_pending_vote(self):
+        credentials = {"username": "voter", "password": "example-password"}
+        registration = credentials | {"passwordConfirm": credentials["password"]}
+        member = self.client.post("/api/account/register", json=registration).json()
+        user = str(member["user"]["id"])
+        self.client.headers["X-J-User"] = user
+        pending = self.draw()
+        other = self.new_client()
+        other.post("/api/account/login", json=credentials).raise_for_status()
+        other.headers["X-J-User"] = user
+        change = {
+            "currentPassword": credentials["password"],
+            "password": "updated-password",
+            "passwordConfirm": "updated-password",
+        }
+        other.post("/api/account/password", json=change).raise_for_status()
+        for response in (
+            self.client.post("/api/vs/vote", json=pending),
+            self.client.get("/api/vs/results"),
+            self.client.get("/api/vs/next"),
+            self.client.post("/api/vs/result"),
+        ):
+            self.assertEqual(response.status_code, 409)
+            self.assertEqual(response.json()["detail"], "account_changed")
+        self.assertEqual(other.get("/api/vs/results").json()["history"]["total"], 0)
+        self.assertEqual(other.get("/api/vs/next").json()["voteCount"], 0)
+
     def test_member_profile_cascade_leaves_only_aggregate_scores(self):
         registration = {
             "username": "match-user",

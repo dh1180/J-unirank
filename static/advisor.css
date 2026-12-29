@@ -1,6 +1,9 @@
 /* Japanese admissions sources, sign-in and the local search fallback. */
 .advisor { margin: 30px auto; color: #182943; letter-spacing: -.02em; }
-.advisor-feed { isolation: isolate; }
+.advisor-feed { isolation: isolate; overflow-wrap: anywhere; }
+.advice-source button[data-record] { width: 100%; }
+.advice-source button[data-record] svg { margin-left: auto; flex-shrink: 0; }
+.advice-source button[data-record]:hover { color: var(--deep); }
 .advisor .advice-head > button { padding: 6px 0; }
 .advisor .question-grid > button { min-width: 0; }
 .advisor .question-grid button:hover { color: inherit; }

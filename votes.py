@@ -13,9 +13,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from accounts import (
+    _lookup,
     check_origin,
     database,
-    get_user,
     payload,
     rate_limit,
     secure_cookie,
@@ -152,8 +152,10 @@ def initialize(rows):
         )
 
 
-def owner(request, response=None):
-    user = get_user(request)
+def owner(db, request, response=None):
+    # Resolve the session in the same snapshot as the vote or its history.
+    # Logout, deletion and password changes may revoke it while waiting for a lock.
+    user = _lookup(db, request)
     expected = request.headers.get("x-j-user")
     if expected is not None and expected != str(user["id"] if user else 0):
         raise HTTPException(409, "account_changed")
@@ -187,10 +189,10 @@ def next_pair(
     check_origin(request)
     rate_limit(request, "vs-next", 120, 60)
     response.headers["Cache-Control"] = "private, no-store"
-    key, user_id = owner(request, response)
-    now = int(time.time())
     with database() as db:
         db.execute("BEGIN IMMEDIATE")
+        key, user_id = owner(db, request, response)
+        now = int(time.time())
         db.execute("DELETE FROM vote_challenges WHERE expires<=?", (now,))
         db.execute("DELETE FROM vote_results WHERE expires<=?", (now,))
         db.execute("DELETE FROM vote_profiles WHERE expires<=?", (now,))
@@ -276,11 +278,11 @@ def vote(request: Request, data: Annotated[dict, Depends(payload)]):
         body = Choice.model_validate(data)
     except ValidationError:
         raise HTTPException(422, "invalid") from None
-    key, user_id = owner(request)
-    now = int(time.time())
     with database() as db:
         # Read, consume token, update BOTH boards and record history atomically.
         db.execute("BEGIN IMMEDIATE")
+        key, user_id = owner(db, request)
+        now = int(time.time())
         pair = db.execute(
             """SELECT a,b FROM vote_challenges WHERE token=? AND owner=? AND expires>?""",
             (body.challenge, key, now),
@@ -337,10 +339,10 @@ def ranking(response: Response):
 def create_result(request: Request):
     check_origin(request)
     rate_limit(request, "vs-result", 20, 60)
-    key, user_id = owner(request)
-    now = int(time.time())
     with database() as db:
         db.execute("BEGIN IMMEDIATE")
+        key, user_id = owner(db, request)
+        now = int(time.time())
         profile = db.execute(
             "SELECT count FROM vote_profiles WHERE owner=? AND (expires IS NULL OR expires>?)",
             (key, now),
@@ -408,9 +410,9 @@ def history(
     page: Annotated[int, Query(ge=0, le=100000)] = 0,
 ):
     response.headers["Cache-Control"] = "private, no-store"
-    key, user_id = owner(request)
     with database() as db:
         db.execute("BEGIN")
+        key, user_id = owner(db, request)
         active = db.execute(
             "SELECT count FROM vote_profiles WHERE owner=? AND (expires IS NULL OR expires>?)",
             (key, int(time.time())),
