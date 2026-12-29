@@ -30,6 +30,13 @@ def check_pages(page, base):
     expect(get(".university h1")).to_have_text("도쿄대학")
     expect(get("dialog[open]")).to_have_count(0)
     expect(get(".uni-total b")).to_contain_text("17")
+    # Operator links keep the current document and prefill the precise name.
+    get(".uni-affiliations [data-nav=foundations]").click()
+    expect(get("#query")).to_have_value("国立大学法人東京大学")
+    expect(get(".operators .school strong")).to_have_text("도쿄대학")
+    assert "/universities/foundations/" not in requests
+    page.go_back()
+    expect(page).to_have_url(base + TOKYO)
     get(".uni-jumps [data-phase=suisen]").click()
     expect(get("[data-filter=phase]")).to_have_value("suisen")
     expect(get(".admission-row")).to_have_count(11)

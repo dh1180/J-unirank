@@ -14,7 +14,8 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from rocksdict import Options, Rdict, WriteBatch
-from starlette.datastructures import Headers
+from starlette.datastructures import Headers, MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 import accounts
 import advisor
@@ -231,19 +232,34 @@ def community_enabled():
     )
 
 
-@app.middleware("http")
-async def community_guard(request, call_next):
-    if request.url.path.startswith(("/api/account", "/api/vs", "/api/advisor")):
+class CommunityGuard:
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send):
+        # A cancelled static file transfer may finish without response headers.
+        # Pass it straight through instead of waiting for a response object.
+        if scope["type"] != "http" or not scope["path"].startswith(
+            ("/api/account", "/api/vs", "/api/advisor")
+        ):
+            return await self.app(scope, receive, send)
         if not community_enabled():
-            return JSONResponse(
+            unavailable = JSONResponse(
                 {"detail": "storage_unavailable"},
                 status_code=503,
                 headers={"Cache-Control": "no-store"},
             )
-        response = await call_next(request)
-        response.headers["Cache-Control"] = "private, no-store"
-        return response
-    return await call_next(request)
+            return await unavailable(scope, receive, send)
+
+        async def send_private(message: Message):
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message)["Cache-Control"] = "private, no-store"
+            await send(message)
+
+        await self.app(scope, receive, send_private)
+
+
+app.add_middleware(CommunityGuard)
 
 
 @app.get("/api/health")

@@ -1,5 +1,6 @@
 """Catalog, shared storage and guardrails on the production ASGI app."""
 
+import asyncio
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -35,8 +36,30 @@ class Integration(TestCase):
             with TestClient(app.app) as client:
                 self.assertFalse(client.get("/api/health").json()["community"])
                 for path in ("account", "vs/ranking", "advisor"):
-                    self.assertEqual(client.get("/api/" + path).status_code, 503)
+                    response = client.get("/api/" + path)
+                    self.assertEqual(response.status_code, 503)
+                    self.assertEqual(response.json()["detail"], "storage_unavailable")
+                    self.assertEqual(response.headers["cache-control"], "no-store")
                 self.assertFalse(self.path.exists())
+
+    def test_cancelled_logo_transfer_does_not_raise_or_return_500(self):
+        # The browser may navigate away before the server opens the SVG.
+        async def receive():
+            return {"type": "http.disconnect"}
+
+        async def send(message):
+            if message["type"] == "http.response.start":
+                self.assertEqual(message["status"], 200)
+
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0", "spec_version": "2.3"},
+            "method": "GET",
+            "path": "/mark.svg",
+            "query_string": b"",
+            "headers": [(b"accept-encoding", b"gzip")],
+        }
+        asyncio.run(app.app(scope, receive, send))
 
     def test_restart_preserves_user_and_votes(self):
         headers = {"X-J-Unirank": "1"}
@@ -108,8 +131,11 @@ class Integration(TestCase):
             self.assertEqual(len(tags), 4)
             for path in ("account", "vs/ranking"):
                 response = client.get("/api/" + path)
-                self.assertIn("no-store", response.headers["cache-control"])
+                self.assertEqual(response.headers["cache-control"], "private, no-store")
                 self.assertNotIn("ETag", response.headers)
+            denied = client.get("/api/account/admin")
+            self.assertEqual(denied.status_code, 401)
+            self.assertEqual(denied.headers["cache-control"], "private, no-store")
 
             # Validate every school and archived table against its complete source.
             entries = {k: json.loads(v) for k, v in app.app.state.entries.items()}

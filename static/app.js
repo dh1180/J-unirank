@@ -64,6 +64,7 @@ let db = [],
   map,
   lang = language(
     parse().get("lang") ||
+      history.state?.lang ||
       read("lang", navigator.language.startsWith("ja") ? "ja" : "ko"),
   );
 const t = (ko, ja) =>
@@ -192,7 +193,11 @@ function state() {
     sort: get("sort") === "avg" ? "" : get("sort"),
     band: get("band"),
     unit: get("unit"),
-    page: Math.max(1, parseInt(get("page")) || 1),
+    // The voting API uses a zero-based page, unlike the catalog.
+    page:
+      get("tab") === "history"
+        ? get("page")
+        : Math.max(1, parseInt(get("page")) || 1),
     id: get("id"),
     panel: get("panel"),
     detailKind: get("detailKind"),
@@ -204,7 +209,7 @@ function update(push = false) {
   history[push ? "pushState" : "replaceState"](
     school
       ? { fromList: push || !!history.state?.fromList }
-      : { ownComparison: s.tab === "compare" && !s.ids },
+      : { lang, ownComparison: s.tab === "compare" && !s.ids },
     "",
     school ? universityUrl() : pageHref(s.tab, s),
   );
@@ -815,7 +820,7 @@ function render() {
     (isUniversity() && universityTitle(map.get(s.id))) ||
     (!location.hash && route().title) ||
     "J-unirank · " + (map.has(s.id) ? name(map.get(s.id)) : label(s.tab));
-  $("#app").innerHTML = pageShell();
+  renderShell();
   syncForm();
   results();
   if (s.id === "help") showHelp();
@@ -842,6 +847,7 @@ function go(tab, query = "", keep = false, extra = {}) {
   };
   update(true);
   render();
+  $("#main").focus({ preventScroll: true });
   scrollTo(0, 0);
 }
 function close() {
@@ -929,7 +935,7 @@ document.addEventListener("click", (ev) => {
   if (d.nav)
     return go(
       d.nav,
-      "",
+      d.query || "",
       false,
       d.nav === "major" ? { view: "past" } : d.next ? { next: d.next } : {},
     );
@@ -1155,7 +1161,7 @@ document.addEventListener("change", (e) => {
 window.addEventListener("popstate", () => {
   s = state();
   normalizeUniversity();
-  lang = language(parse().get("lang") || lang);
+  lang = language(parse().get("lang") || history.state?.lang || lang);
   if (s.tab === "compare" && history.state?.ownComparison) update();
   render();
 });
@@ -1223,6 +1229,10 @@ async function init() {
   await initAccount();
   admissionInfo = await options;
   advisor.enabled = admissionInfo.ai === true;
+  // The first visit to / or a standalone file may use a saved language.
+  // Remember that entry independently of later changes to localStorage.
+  if (!parse().get("lang"))
+    history.replaceState({ ...history.state, lang }, "");
   s = state();
   normalizeUniversity();
   render();

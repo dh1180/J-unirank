@@ -150,7 +150,7 @@ function universityHero(u, unitTitle = "") {
     return `<a ${attrs(key)} ${current ? 'aria-current="page"' : ""} aria-label="${label}"><span class="uni-full">${label}</span><span class="uni-compact">${L(...compactPanels[key])}</span>${countBadge}</a>`;
   };
   const last = unitTitle
-    ? `<a href="${h(location.href)}" aria-current="page"><span><span class="uni-full">${h(unitTitle)} · </span>${L("전형별 입결", "方式別入試結果", "Major results", "批次录取结果")}</span></a>`
+    ? `<a aria-current="page"><span><span class="uni-full">${h(unitTitle)} · </span>${L("전형별 입결", "方式別入試結果", "Major results", "批次录取结果")}</span></a>`
     : ["methods", "major", "cuts"].map(tab).join("");
   return `<nav class="uni-crumb" aria-label="${L("현재 위치", "現在位置", "Breadcrumb", "当前位置")}">
     <button ${unitTitle ? `data-open="${u.id}" data-admission-panel="past"` : 'data-act="close"'}>${unitTitle || history.state?.fromList ? L("돌아가기", "戻る", "Back", "返回") : L("대학 찾기", "大学検索", "Find universities", "查找大学")}</button><span>/</span>${crumbs}</nav>
@@ -160,7 +160,7 @@ function universityHero(u, unitTitle = "") {
         <div class="uni-name">
           <h1 tabindex="-1">${unitTitle ? h(unitTitle) : school}</h1>
           <div class="uni-meta">${icon("pin", 15)}${unitTitle ? overview + " · " : ""}${pref(u.pref)} · <span class="tag t${types.indexOf(u.type)}">${type(u.type)}</span>${!unitTitle && sub(u) !== school ? " · " + sub(u) : ""}</div>
-          <div class="uni-affiliations">${u.profile?.operator ? `<a href="${h(pageHref("foundations", { q: u.profile.operator }))}">${h(u.profile.operator)} →</a>` : ""}${membership(u)}</div>
+          <div class="uni-affiliations">${u.profile?.operator ? `<a href="${h(pageHref("foundations", { q: u.profile.operator }))}" data-nav="foundations" data-query="${h(u.profile.operator)}">${h(u.profile.operator)} →</a>` : ""}${membership(u)}</div>
         </div>
         <div class="uni-actions">${schoolLinks(u)}${actions(u)}</div>
       </div>
