@@ -89,6 +89,7 @@ def main():
             for name in (
                 "browser",
                 "browser_pages",
+                "browser_brand",
                 "browser_comparison",
                 "browser_planner",
                 "browser_university",
@@ -96,6 +97,7 @@ def main():
             ):
                 run(f"tests/{name}.py", base)
             if options.full:
+                run("tests/browser_catalog.py", base)
                 run("tests/browser_layouts.py", base)
                 check_sitemap(base)
         run("tests/browser_account.py")
@@ -103,6 +105,7 @@ def main():
         html = Path(folder) / "J-unirank.html"
         run("export.py", str(html))
         run("tests/browser.py", html.as_uri())
+        run("tests/browser_brand.py", html.as_uri())
     print("All checks passed")
 
 

@@ -200,7 +200,7 @@ python -m playwright install chromium
 python scripts/verify.py --full
 ```
 
-`verify.py`는 임시 데이터베이스와 로컬 서버를 사용해 단위·통합 검사, 브라우저 시나리오, 독립 HTML 검사를 실행합니다. `--full`을 붙이면 네 언어로 29개 경로를 다섯 가지 폭에서 검사하고 사이트맵의 각 경로를 로컬에서 열어 HTTP 상태와 대표 URL을 확인합니다. 직접 설치한 Chromium은 `CHROME_BIN` 환경 변수에 실행 파일 경로를 지정합니다. 실서비스의 계정, AI 키, 소셜 로그인 설정은 사용하지 않습니다.
+`verify.py`는 임시 데이터베이스와 로컬 서버를 사용해 단위·통합 검사, 브라우저 시나리오, 독립 HTML 검사를 실행합니다. PC와 모바일에서 메뉴, 대학 상세, 학교법인, 뒤로·앞으로 가기, 언어 전환 중 상단 로고가 교체되거나 위치가 달라지는지도 검사합니다. `--full`을 붙이면 전체 카탈로그의 대학별 평균·순위, 학과 검색, 전형별 점수 표시와 링크를 검사합니다. 네 언어로 29개 경로를 아홉 가지 폭에서 검사하고 사이트맵의 각 경로를 로컬에서 열어 HTTP 상태와 대표 URL을 확인합니다. 직접 설치한 Chromium은 `CHROME_BIN` 환경 변수에 실행 파일 경로를 지정합니다. 실서비스의 계정, AI 키, 소셜 로그인 설정은 사용하지 않습니다.
 
 특정 검사만 실행하려면 다음 명령을 사용합니다.
 
@@ -210,8 +210,10 @@ python -m unittest discover -s tests -v
 python tests/browser.py
 python tests/browser_university.py http://127.0.0.1:8000/
 python tests/browser_pages.py http://127.0.0.1:8000/
+python tests/browser_brand.py http://127.0.0.1:8000/
 python tests/browser_comparison.py http://127.0.0.1:8000/
 python tests/browser_planner.py http://127.0.0.1:8000/
+python tests/browser_catalog.py http://127.0.0.1:8000/
 python tests/browser_layouts.py http://127.0.0.1:8000/
 python tests/browser_admission_match.py http://127.0.0.1:8000/
 # 아래 테스트는 각각 임시 DB와 서버를 만듭니다.
