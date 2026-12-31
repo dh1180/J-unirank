@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta, timezone
 from hashlib import scrypt, sha256
 from http.client import HTTPException as HTTPError
 from http.client import HTTPSConnection
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlencode, urlsplit
@@ -21,6 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 
 from ranking import ROOT, read
+from seo import public_origin
 
 router = APIRouter(prefix="/api/account", tags=["account"])
 SESSION_AGE = 14 * 86400
@@ -85,8 +87,24 @@ _limits = OrderedDict()
 _limit_lock = threading.Lock()
 
 
+def _rate_address(request):
+    # Opt in only when cloudflared is the sole way to reach the app.
+    if (
+        os.getenv("JU_CLOUDFLARE_TUNNEL") == "1"
+        and (origin := public_origin())
+        and request.headers.getlist("host") == [origin.removeprefix("https://")]
+    ):
+        addresses = request.headers.getlist("cf-connecting-ip")
+        if len(addresses) == 1 and "%" not in addresses[0]:
+            try:
+                return str(ip_address(addresses[0]))
+            except ValueError:
+                pass
+    return request.client.host if request.client else ""
+
+
 def rate_limit(request, scope, limit, seconds):
-    key = (scope, request.client.host if request.client else "")
+    key = (scope, _rate_address(request))
     with _limit_lock:
         now = time.monotonic()
         events = _limits.setdefault(key, deque())
@@ -648,7 +666,7 @@ _providers = {
 
 
 def _oauth_config(request, provider):
-    base = os.getenv("JU_PUBLIC_URL", "").rstrip("/")
+    base = public_origin()
     if provider not in _providers or base != f"https://{request.url.netloc}":
         return None
     client = os.getenv(f"JU_{provider.upper()}_CLIENT_ID")

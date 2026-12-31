@@ -1,10 +1,11 @@
 """Localized HTML entry points for the same catalog and application shell."""
 
 import json
+import os
 import re
 from functools import lru_cache
 from html import escape
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import (
@@ -16,7 +17,19 @@ from fastapi.responses import (
 
 from ranking import ROOT
 
-ORIGIN = "https://j-unirank.kro.kr"
+
+def public_origin():
+    """Use only the operator's HTTPS origin in links and OAuth callbacks."""
+    value = os.getenv("JU_PUBLIC_URL", "").strip().rstrip("/").lower()
+    if value and (
+        not re.fullmatch(r"https://[a-z0-9.-]+(?::[0-9]+)?", value)
+        or urlsplit(value).port == 0
+    ):
+        raise ValueError("JU_PUBLIC_URL must be an HTTPS origin without a path")
+    return value.removesuffix(":443")
+
+
+ORIGIN = public_origin() or "https://j-unirank.kro.kr"
 LANGS = {"ko": "ko", "ja": "ja", "en": "en", "zh": "zh-Hans"}
 LOCALES = {"ko": "ko_KR", "ja": "ja_JP", "en": "en_US", "zh": "zh_CN"}
 ROUTES = {
@@ -124,8 +137,9 @@ def _mean(school):
 
 
 def _head(lang, tail, title, summary, school):
-    canonical = ORIGIN + _path(lang, tail)
-    urls = {code: ORIGIN + _path(key, tail) for key, code in LANGS.items()}
+    origin = public_origin() or ORIGIN
+    canonical = origin + _path(lang, tail)
+    urls = {code: origin + _path(key, tail) for key, code in LANGS.items()}
     urls["x-default"] = urls["ko"]
     head = [
         '<base href="/">',
@@ -145,7 +159,7 @@ def _head(lang, tail, title, summary, school):
         "title": title,
         "description": summary,
         "url": canonical,
-        "image": ORIGIN + "/icon-512.png",
+        "image": origin + "/icon-512.png",
     }
     head.extend(
         f'<meta property="og:{k}" content="{escape(v)}">' for k, v in tags.items()
@@ -542,12 +556,12 @@ for _lang in LANGS:
 def robots():
     return PlainTextResponse(
         "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /docs\nDisallow: /openapi.json\n"
-        f"Sitemap: {ORIGIN}/sitemap.xml\n"
+        f"Sitemap: {public_origin() or ORIGIN}/sitemap.xml\n"
     )
 
 
 @lru_cache(maxsize=1)
-def _sitemap(schools):
+def _sitemap(origin, schools):
     tails = list(ROUTES)
     tails.extend(
         path
@@ -562,7 +576,7 @@ def _sitemap(schools):
             tails.append(f"universities/{key}/admissions/")
     # The HTML head carries the reciprocal hreflang links for every URL.
     links = "".join(
-        f"<url><loc>{ORIGIN}{_path(lang, tail)}</loc></url>"
+        f"<url><loc>{origin}{_path(lang, tail)}</loc></url>"
         for tail in tails
         for lang in LANGS
     )
@@ -577,7 +591,10 @@ def _sitemap(schools):
 @router.api_route("/sitemap.xml", methods=["GET", "HEAD"])
 def sitemap(request: Request):
     schools = request.app.state.schools
-    body = _sitemap(tuple((key, bool(row["cuts"])) for key, row in schools.items()))
+    body = _sitemap(
+        public_origin() or ORIGIN,
+        tuple((key, bool(row["cuts"])) for key, row in schools.items()),
+    )
     return Response(
         body,
         media_type="application/xml",

@@ -1,0 +1,42 @@
+# Standalone Compose file for the existing cloudflared Docker network.
+# Do not publish host ports. Only the tunnel should accept Internet traffic.
+services:
+  j-unirank-web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    user: web
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,nosuid,nodev,noexec
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    env_file:
+      - .env.pi
+    environment:
+      JU_PUBLIC_URL: https://j-unirank.com
+      JU_CLOUDFLARE_TUNNEL: "1"
+      PORT: "8000"
+      DB_PATH: /db
+      JU_DB_PATH: /db/community.sqlite3
+    volumes:
+      - state:/db
+    networks: [tunnel]
+    healthcheck:
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 6
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  state:
+networks:
+  tunnel:
+    external: true
+    name: ${JU_TUNNEL_NETWORK:-econorank_default}

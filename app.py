@@ -8,10 +8,11 @@ from contextlib import asynccontextmanager
 from hashlib import sha256
 from pathlib import Path
 from time import perf_counter_ns
+from urllib.parse import quote_from_bytes
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from rocksdict import Options, Rdict, WriteBatch
 from starlette.datastructures import Headers, MutableHeaders
@@ -260,6 +261,37 @@ class CommunityGuard:
 
 
 app.add_middleware(CommunityGuard)
+
+
+class PublicOrigin:
+    """Keep the browser's HTTPS origin when the tunnel speaks HTTP locally."""
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send):
+        if scope["type"] == "http" and (origin := seo.public_origin()):
+            public_host = origin.removeprefix("https://")
+            hosts = Headers(scope=scope).getlist("host")
+            host = hosts[0].lower().removesuffix(":443") if len(hosts) == 1 else ""
+            if not public_host.startswith("www.") and host == "www." + public_host:
+                # Keep encoded path separators and repeated query parameters intact.
+                path = scope.get("raw_path") or scope["path"].encode()
+                query = scope.get("query_string", b"")
+                safe = ":/%=@[]!$&'()*+,;"
+                url = origin + quote_from_bytes(path, safe=safe)
+                if query:
+                    url += "?" + quote_from_bytes(query, safe=safe + "?")
+                return await RedirectResponse(url, status_code=308)(
+                    scope, receive, send
+                )
+            if host == public_host:
+                scope = {**scope, "scheme": "https"}
+                MutableHeaders(scope=scope)["host"] = public_host
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(PublicOrigin)
 
 
 @app.get("/api/health")
