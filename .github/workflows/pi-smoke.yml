@@ -1,0 +1,36 @@
+name: Raspberry Pi ARM64 smoke test
+on:
+  push:
+    branches: [deploy/pi]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    env:
+      JU_TUNNEL_NETWORK: ju-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and check the web service in an isolated Docker network
+        run: |
+          docker network create "$JU_TUNNEL_NETWORK"
+          bash scripts/deploy-pi.sh
+      - name: Verify persistent storage after a container replacement
+        run: |
+          compose=(docker compose -p j-unirank-pi -f compose.pi.yaml)
+          "${compose[@]}" up -d --no-build --force-recreate --wait --wait-timeout 210 j-unirank-web
+          "${compose[@]}" exec -T j-unirank-web python - <<'PY'
+          import json
+          from urllib.request import urlopen
+          with urlopen("http://127.0.0.1:8000/api/health", timeout=10) as response:
+              status = json.load(response)
+          assert status["reused"] and status["community"], status
+          PY
+      - name: Show application diagnostics on failure
+        if: failure()
+        run: docker compose -p j-unirank-pi -f compose.pi.yaml logs --tail 80 j-unirank-web
