@@ -229,6 +229,10 @@ class SearchPagesTest(unittest.TestCase):
             self.assertIn(
                 "https://www.googletagmanager.com/ns.html?id=GTM-K63DTHNH", html
             )
+            self.assertIn(
+                "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3862816878614020",
+                html,
+            )
         verify = self.client.get("/naverff0b585565d5d3f24df9657d403b7125.html")
         self.assertEqual(verify.status_code, 200)
         self.assertEqual(
