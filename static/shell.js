@@ -359,7 +359,8 @@ function shellAction(d, el) {
 window.addEventListener(
   "scroll",
   () => {
-    const button = $(".back-to-top");
+    // Scroll restoration can run before app.js defines the $ helper.
+    const button = document.querySelector(".back-to-top");
     if (button && button.hidden !== window.scrollY <= 420)
       button.hidden = window.scrollY <= 420;
   },
