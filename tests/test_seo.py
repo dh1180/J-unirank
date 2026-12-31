@@ -233,9 +233,137 @@ class SearchPagesTest(unittest.TestCase):
                 "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3862816878614020",
                 html,
             )
+            self.assertIn(
+                '<meta name="google-adsense-account" content="ca-pub-3862816878614020">',
+                html,
+            )
+            self.assertIn('<link rel="manifest" href="/manifest.webmanifest">', html)
         verify = self.client.get("/naverff0b585565d5d3f24df9657d403b7125.html")
         self.assertEqual(verify.status_code, 200)
         self.assertEqual(
             verify.text.strip(),
             "naver-site-verification: naverff0b585565d5d3f24df9657d403b7125.html",
         )
+
+    def test_k_unirank_parity_seo_metadata_schemas_and_ssr(self):
+        # 1. All public Korean entry pages have distinct <= 80-char descriptions
+        entry_paths = [
+            "/",
+            "/universities/",
+            "/admissions/ranking/",
+            "/admissions/",
+            "/admissions/compare/",
+            "/universities/groups/",
+            "/universities/foundations/",
+            "/ranking/",
+            "/vs/",
+            "/terms/",
+            "/privacy/",
+            "/universities/indicators/employment-rate/",
+            "/universities/indicators/average-tuition/",
+            "/universities/indicators/students-per-faculty/",
+            "/universities/indicators/graduate-rate/",
+            "/universities/indicators/capacity/",
+            "/universities/indicators/units/",
+            "/universities/indicators/faculties/",
+            "/universities/indicators/admissions/",
+            "/universities/indicators/exams/",
+            "/universities/indicators/spread/",
+            "/universities/indicators/campuses/",
+        ]
+        seen_descriptions = set()
+        seen_titles = set()
+        for path in entry_paths:
+            with self.subTest(entry=path):
+                html = self.client.get(path).text
+                title = unescape(re.search(r"<title>(.+?)</title>", html)[1])
+                desc = unescape(
+                    re.search(r'<meta name="description" content="([^"]+)">', html)[1]
+                )
+                og_desc = unescape(
+                    re.search(r'<meta property="og:description" content="([^"]+)">', html)[1]
+                )
+                tw_desc = unescape(
+                    re.search(r'<meta name="twitter:description" content="([^"]+)">', html)[1]
+                )
+                self.assertLessEqual(len(desc), 80, f"{path}: {desc}")
+                self.assertEqual(og_desc, desc)
+                self.assertEqual(tw_desc, desc)
+                self.assertNotIn(desc, seen_descriptions, f"duplicate desc: {path}")
+                self.assertNotIn(title, seen_titles, f"duplicate title: {path}")
+                seen_descriptions.add(desc)
+                seen_titles.add(title)
+                self.assertIn(
+                    '<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">',
+                    html,
+                )
+                self.assertIn('property="og:image:width" content="1200"', html)
+                self.assertIn('property="og:image:height" content="630"', html)
+                self.assertIn('name="twitter:card" content="summary_large_image"', html)
+                self.assertIn('property="og:locale:alternate" content="ja_JP"', html)
+
+        # 2. Filtered query strings get noindex,follow while clean canonical stays indexed
+        filtered = self.client.get("/universities/?pref=東京都").text
+        self.assertIn('<meta name="robots" content="noindex,follow">', filtered)
+
+        # 3. Structured data schemas across key page archetypes
+        def schemas(path):
+            html = self.client.get(path).text
+            return [
+                json.loads(match)
+                for match in re.findall(r'application/ld\+json">(.+?)</script>', html)
+            ]
+
+        home_schemas = schemas("/")
+        home_types = {s["@type"] for s in home_schemas}
+        self.assertTrue({"WebSite", "Organization", "FAQPage", "ItemList"} <= home_types)
+        website = next(s for s in home_schemas if s["@type"] == "WebSite")
+        self.assertEqual(website["potentialAction"]["@type"], "SearchAction")
+        home_html = self.client.get("/").text
+        self.assertIn('class="catalog-faq"', home_html)
+
+        uni_schemas = schemas(f"/universities/{self.example['id']}/")
+        self.assertTrue({"WebPage", "Organization", "BreadcrumbList"} <= {s["@type"] for s in uni_schemas})
+
+        adm_schemas = schemas(f"/admissions/university/{self.example['id']}/")
+        self.assertTrue({"WebPage", "Organization", "Dataset", "BreadcrumbList"} <= {s["@type"] for s in adm_schemas})
+
+        vs_schemas = schemas("/vs/")
+        self.assertTrue({"WebPage", "Organization", "WebApplication", "BreadcrumbList"} <= {s["@type"] for s in vs_schemas})
+
+        # 4. Rich SSR fallback bodies exist on _page() public routes (no thin 1-line shells)
+        self.assertIn("<table>", self.client.get("/admissions/university/8302c97c77/").text)
+        self.assertIn("旧帝大", self.client.get("/universities/groups/").text)
+        self.assertIn("<table>", self.client.get("/universities/indicators/employment-rate/").text)
+        self.assertIn("<table>", self.client.get("/universities/foundations/").text)
+        self.assertIn("<table>", self.client.get("/admissions/unit/89f1b5f4f8-results-9/").text)
+
+        # 5. Discovery files: llms.txt, ads.txt, manifest, robots, OG PNG, sitemap xhtml:link
+        llms = self.client.get("/llms.txt")
+        self.assertEqual(llms.status_code, 200)
+        self.assertIn("https://j-unirank.com/sitemap.xml", llms.text)
+
+        ads = self.client.get("/ads.txt")
+        self.assertEqual(ads.status_code, 200)
+        self.assertIn("pub-3862816878614020", ads.text)
+
+        manifest = self.client.get("/manifest.webmanifest")
+        self.assertEqual(manifest.status_code, 200)
+        self.assertEqual(manifest.json()["short_name"], "J-unirank")
+
+        og = self.client.get("/og-j-unirank.png")
+        self.assertEqual(og.status_code, 200)
+        self.assertEqual(og.content[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(int.from_bytes(og.content[16:20], "big"), 1200)
+        self.assertEqual(int.from_bytes(og.content[20:24], "big"), 630)
+
+        robots = self.client.get("/robots.txt").text
+        for expected in ("User-agent: Yeti", "User-agent: Googlebot", "Disallow: /mypage/", "Disallow: /admin/"):
+            self.assertIn(expected, robots)
+
+        sm = self.client.get("/sitemap.xml")
+        self.assertLess(len(sm.content), 10 * 1024 * 1024)
+        self.assertIn(b'xmlns:xhtml="http://www.w3.org/1999/xhtml"', sm.content)
+        self.assertIn(b'hreflang="x-default"', sm.content)
+        self.assertIn(b"<lastmod>", sm.content)
+        self.assertIn(b"<priority>", sm.content)

@@ -812,6 +812,24 @@ function showHelp() {
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }
+let lastTrackedView = "";
+function syncSeoHead() {
+  if (location.protocol === "file:") return;
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.href = location.origin + location.pathname;
+  const view = location.pathname + location.search;
+  if (view !== lastTrackedView) {
+    lastTrackedView = view;
+    if (Array.isArray(window.dataLayer)) {
+      window.dataLayer.push({
+        event: "virtual_page_view",
+        page_path: view,
+        page_title: document.title,
+        page_lang: lang,
+      });
+    }
+  }
+}
 function render() {
   document.documentElement.lang = lang;
   if (dlg.open) dlg.close();
@@ -820,6 +838,7 @@ function render() {
     (isUniversity() && universityTitle(map.get(s.id))) ||
     (!location.hash && route().title) ||
     "J-unirank · " + (map.has(s.id) ? name(map.get(s.id)) : label(s.tab));
+  syncSeoHead();
   renderShell();
   syncForm();
   results();

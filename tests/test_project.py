@@ -304,6 +304,11 @@ class ApiTests(unittest.TestCase):
                 "/favicon.ico",
                 "/icon-512.png",
                 "/apple-touch-icon.png",
+                "/og-j-unirank.png",
+                "/llms.txt",
+                "/ads.txt",
+                "/manifest.webmanifest",
+                "/naverff0b585565d5d3f24df9657d403b7125.html",
             ]:
                 self.assertEqual(client.get(path).status_code, 200)
             schools = client.get("/api/catalog").json()

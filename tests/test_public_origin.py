@@ -42,12 +42,16 @@ class PublicOriginTest(unittest.TestCase):
         html = self.client.get(path, headers={"Host": "preview.invalid"}).text
         self.assertIn(f'<link rel="canonical" href="{ORIGIN}{path}">', html)
         self.assertIn(f'<meta property="og:url" content="{ORIGIN}{path}">', html)
-        self.assertIn(f'content="{ORIGIN}/icon-512.png"', html)
+        self.assertIn(f'content="{ORIGIN}/og-j-unirank.png?v=1"', html)
+        self.assertIn(f'"{ORIGIN}/icon-512.png"', html)
+        self.assertIn('name="twitter:card" content="summary_large_image"', html)
         self.assertNotIn("preview.invalid", html)
         self.assertIn(ORIGIN + "/sitemap.xml", self.client.get("/robots.txt").text)
         site = self.client.get("/sitemap.xml").text
         self.assertIn(f"<loc>{ORIGIN}{path}</loc>", site)
         self.assertNotIn("j-unirank.kro.kr", site + html)
+        filtered = self.client.get(path + "?q=%E6%9D%B1%E4%BA%AC").text
+        self.assertIn('<meta name="robots" content="noindex,follow">', filtered)
 
     def test_www_redirect_preserves_encoded_path_and_query(self):
         path = "/ja/universities/%2F/?q=%E6%9D%B1%E4%BA%AC&q=a+b%2Fc"

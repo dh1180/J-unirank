@@ -1,0 +1,27 @@
+{
+  "name": "J-unirank · 일본 대학 입시결과·편차치·유학생 전형",
+  "short_name": "J-unirank",
+  "description": "일본 774개 대학 2026 입시결과, 2027 예상 편차치·공통테스트, EJU 유학생 전형과 공시 지표를 비교하는 입시 데이터 플랫폼",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#d83540",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/icon-512.png?v=5",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/mark.svg?v=5",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png?v=5",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

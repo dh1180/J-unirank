@@ -1,0 +1,31 @@
+# J-unirank (https://j-unirank.com)
+
+> Japan university admission results, estimated hensachi (deviation value) rankings, EJU international student admission criteria, and official MEXT/NIAD university indicator data platform covering 774 Japanese universities and 53,573+ public admission records.
+
+## Core Data Sources & Provenance
+- **2026 General, Recommendation & Holistic Admission Results (53,573 records across 734 universities)**: Kawaijuku Kei-Net published 2026 entrance exam statistics (applicants, examinees, admitted counts, published competition ratios, and national/public minimum, average, and maximum scores) plus verified 2026 minimum admitted scores across 28 private universities (3,301 records).
+- **2027 Method-Level Forecasts (22,542 records across 765 universities)**: Kawaijuku Kei-Net November 2026 method-by-method estimated hensachi and Common Test (Kyotsu Test) score rate thresholds.
+- **2027 Program-Level Estimated Hensachi & National Ranking (6,678 recruitment units across 774 universities; 698 ranked)**: Unweighted arithmetic mean across numerically scored recruitment units (Border Free / BF entries excluded from mean calculations; ties share rank).
+- **International Student Admissions & EJU Requirements (2,555 records across 508 universities)**: Official university guidelines (2026–2027), JASSO EJU usage surveys, pre-arrival admission surveys, individual entrance exam tags, and verifiable score eligibility rules (EJU Japanese/Writing/General/Science/Math, TOEFL iBT 120 & 6 scales kept separate, IELTS, TOEIC, JLPT, JPT).
+- **Official Government Indicators**: MEXT School Code & 2025 University Directory (addresses, campuses, undergraduate intake capacity, 749 university operators/foundations), NIAD 2026 Basic Information (180 national/public universities' student-faculty ratio, employment rate, graduate school progression rate), and MEXT 2025 public university tuition survey (98 public universities).
+
+## Canonical Entry Points (Korean Default)
+- [2026 Admission Results & 2027 Forecasts Search](https://j-unirank.com/): Search 53,573 2026 admission records, 22,542 2027 method forecasts, and 6,678 program hensachi scores.
+- [Japanese University Hensachi Rankings](https://j-unirank.com/admissions/ranking/): National ranking of 698 Japanese universities by unweighted mean program hensachi (774 universities listed).
+- [International Student Admissions (EJU & Exams)](https://j-unirank.com/admissions/): Compare 2,555 international admission guidelines, EJU thresholds, historical admitted minimums, and university-specific exam types.
+- [Match Universities by My EJU & Language Scores](https://j-unirank.com/admissions/compare/): Check EJU, TOEFL, IELTS, TOEIC, JLPT, and JPT scores against documented 2027 eligibility criteria.
+- [All 774 Japanese Universities Directory](https://j-unirank.com/universities/): Browse national, public, and private universities in Japan by prefecture, group, and program.
+- [Japanese University Groups](https://j-unirank.com/universities/groups/): Compare Former Imperial Universities (旧帝大), Sokei (早慶), Sokeijochi (早慶上智), GMARCH, MARCH, Kankandoritsu (関関同立), Nittokomasen (日東駒専), and Sankinkoryu (産近甲龍).
+- [University Operators & Foundations](https://j-unirank.com/universities/foundations/): Browse 749 Japanese universities grouped by official MEXT founding corporation/operator.
+- [Official University Indicators](https://j-unirank.com/universities/indicators/employment-rate/): Compare employment rate, graduate progression rate, public tuition, students per faculty, and intake capacity.
+- [University Preference Rankings](https://j-unirank.com/ranking/): Glicko-2 preference leaderboard seeded from hensachi baselines and 1:1 VS votes.
+- [1:1 Japanese University VS Vote](https://j-unirank.com/vs/): Interactive pairwise preference voting across Japanese universities.
+
+## Official Multilingual Editions (`hreflang` Supported)
+- **Korean (`ko`, default)**: [https://j-unirank.com/](https://j-unirank.com/) · [편차치 순위](https://j-unirank.com/admissions/ranking/) · [유학생 전형](https://j-unirank.com/admissions/) · [대학 목록](https://j-unirank.com/universities/)
+- **Japanese (`ja`)**: [https://j-unirank.com/ja/](https://j-unirank.com/ja/) · [偏差値ランキング](https://j-unirank.com/ja/admissions/ranking/) · [留学生入試](https://j-unirank.com/ja/admissions/) · [大学一覧](https://j-unirank.com/ja/universities/)
+- **English (`en`)**: [https://j-unirank.com/en/](https://j-unirank.com/en/) · [Rankings](https://j-unirank.com/en/admissions/ranking/) · [International Admissions](https://j-unirank.com/en/admissions/) · [Universities](https://j-unirank.com/en/universities/)
+- **Simplified Chinese (`zh-Hans`)**: [https://j-unirank.com/zh/](https://j-unirank.com/zh/) · [偏差值排名](https://j-unirank.com/zh/admissions/ranking/) · [留学生招生](https://j-unirank.com/zh/admissions/) · [日本大学一览](https://j-unirank.com/zh/universities/)
+
+## Sitemap
+- XML Sitemap: [https://j-unirank.com/sitemap.xml](https://j-unirank.com/sitemap.xml)
