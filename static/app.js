@@ -1258,6 +1258,8 @@ async function init() {
 }
 init().catch((e) => {
   console.error(e);
+  // Preserve SSR fallback HTML if API requests are blocked (e.g. strict crawlers or offline).
+  if ($("#app .catalog-fallback")) return;
   $("#app").innerHTML =
     '<p class="loading">데이터를 불러오지 못했어요. / 読み込みに失敗しました。 <button onclick="location.reload()">↻</button></p>';
 });

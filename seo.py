@@ -1287,6 +1287,60 @@ def _indicator_rows(schools, indicator):
     return ranked
 
 
+_PHASE_LABELS = {
+    "前期": ("전기", "前期", "Early", "前期"),
+    "前": ("전기", "前期", "Early", "前期"),
+    "後期": ("후기", "後期", "Late", "后期"),
+    "後": ("후기", "後期", "Late", "后期"),
+    "中期": ("중기", "中期", "Middle", "中期"),
+    "中": ("중기", "中期", "Middle", "中期"),
+    "別日程": ("별도일정", "別日程", "Separate", "其他日程"),
+    "別": ("별도일정", "別日程", "Separate", "其他日程"),
+    "一般": ("일반선발", "一般選抜", "General", "一般选拔"),
+    "一般２": ("일반 2기", "一般２", "General II", "一般二期"),
+    "共通テ": ("공통테스트", "共通テスト", "Common Test", "共通考试"),
+    "共通テ２": ("공통테스트 2기", "共通テ２", "Common Test II", "共通二期"),
+    "suisen": ("학교추천형", "学校推薦型", "Recommendation", "学校推荐型"),
+    "sougou": ("종합형", "総合型", "Holistic", "综合型"),
+}
+
+
+def _short_ko_school(school):
+    ko = school.get("ko") or school["ja"]
+    return re.sub(r"대학$", "대", ko) if len(ko) >= 4 else ko
+
+
+def _localized_unit_name(school, series, row, lang, faculty_labels=None):
+    lang_idx = tuple(LANGS).index(lang)
+    fac_ja = str(row[0] or "").strip()
+    unit_ja = str(row[1] or "").strip()
+    phase_raw = str(row[2] or "").strip()
+    phase = _PHASE_LABELS.get(phase_raw, (phase_raw,) * 4)[lang_idx]
+    if lang == "ko":
+        fac_map = dict(school.get("faculties") or ())
+        fac_ko = fac_map.get(fac_ja) or (faculty_labels or {}).get(fac_ja) or ""
+        major_ko = str(row[9 if series == "methods" else 8] or "").strip()
+        track_ko = str(row[10 if series == "methods" else 9] or "").strip()
+        parts = []
+        if fac_ko and (not major_ko or (fac_ko.rstrip("학부과") not in major_ko and major_ko.rstrip("학부과") not in fac_ko)):
+            parts.append(fac_ko)
+        if major_ko:
+            parts.append(major_ko)
+        elif not parts:
+            parts.append(unit_ja or fac_ja)
+        if track_ko and track_ko not in " ".join(parts):
+            parts.append(track_ko)
+        if phase and phase not in " ".join(parts):
+            parts.append(phase)
+        return " ".join(parts).strip() or " · ".join(
+            str(x) for x in (fac_ja, unit_ja, phase_raw) if x
+        )
+    parts = [p for p in (fac_ja, unit_ja) if p]
+    if phase and phase not in " ".join(parts):
+        parts.append(phase)
+    return " ".join(parts).strip()
+
+
 def _university_admissions_body(school, lang, labels, raw_entries):
     school_id = school["id"]
     nav = [
@@ -1300,10 +1354,12 @@ def _university_admissions_body(school, lang, labels, raw_entries):
     data = json.loads(raw_entries) if raw_entries else {}
     past_rows = []
     for series in ("results", "special"):
-        table = (data.get(series) or {}).get("table")
+        section_data = data.get(series) or {}
+        table = section_data.get("table")
+        fac_labels = section_data.get("faculties") or {}
         if table:
             for idx, r in enumerate(table[1]):
-                past_rows.append((series, idx, r))
+                past_rows.append((series, idx, r, fac_labels))
     if past_rows:
         parts.append(
             f"<h2>{escape(labels['results_tab'])} ({len(past_rows):,})</h2>"
@@ -1311,8 +1367,8 @@ def _university_admissions_body(school, lang, labels, raw_entries):
             f"<th>{escape(labels['applied'])}</th><th>{escape(labels['admitted'])}</th>"
             f"<th>{escape(labels['ratio'])}</th></tr></thead><tbody>"
         )
-        for series, idx, r in past_rows[:60]:
-            unit_name = " · ".join(str(x) for x in (r[0], r[1], r[2]) if x)
+        for series, idx, r, fac_labels in past_rows:
+            unit_name = _localized_unit_name(school, series, r, lang, fac_labels)
             href = _path(lang, f"admissions/unit/{school_id}-{series}-{idx}/")
             applied = f"{r[3]:,}" if isinstance(r[3], (int, float)) else "–"
             admitted = f"{r[5]:,}" if isinstance(r[5], (int, float)) else "–"
@@ -1322,15 +1378,17 @@ def _university_admissions_body(school, lang, labels, raw_entries):
                 f"<td>{applied}</td><td>{admitted}</td><td>{ratio}</td></tr>"
             )
         parts.append("</tbody></table>")
-    methods = (data.get("methods") or {}).get("table")
+    methods_data = data.get("methods") or {}
+    methods = methods_data.get("table")
+    method_facs = methods_data.get("faculties") or {}
     if methods and methods[1]:
         parts.append(
             f"<h2>{escape(labels['methods_tab'])} ({len(methods[1]):,})</h2>"
             f"<table><thead><tr><th>{escape(labels['unit'])}</th>"
             f"<th>{escape(labels['score'])}</th><th>{escape(labels['common_rate'])}</th></tr></thead><tbody>"
         )
-        for idx, r in enumerate(methods[1][:60]):
-            unit_name = " · ".join(str(x) for x in (r[0], r[1], r[2]) if x)
+        for idx, r in enumerate(methods[1]):
+            unit_name = _localized_unit_name(school, "methods", r, lang, method_facs)
             href = _path(lang, f"admissions/unit/{school_id}-methods-{idx}/")
             dev = str(r[4]) if r[4] is not None else "–"
             ct = f"{r[6][2]}%" if isinstance(r[6], list) and len(r[6]) >= 3 and r[6][2] is not None else "–"
@@ -1419,34 +1477,92 @@ def _page(request, lang, section):
                 raise HTTPException(404)
             key, series, idx = match.groups()
             entries = request.app.state.entries.get(key)
-            rows = (
-                json.loads(entries).get(series, {}).get("table", [None, []])[1]
-                if entries
-                else []
-            )
+            parsed_entries = json.loads(entries) if entries else {}
+            series_data = parsed_entries.get(series) or {}
+            rows = series_data.get("table", [None, []])[1]
             if int(idx) >= len(rows):
                 raise HTTPException(404)
             row = rows[int(idx)]
-            unit_label = " · ".join(str(x) for x in (row[0], row[1], row[2]) if x)
+            fac_labels = series_data.get("faculties") or {}
             query.update(record=params["record"])
             is_active = key in schools
             school = schools.get(key) or request.app.state.archive.get(key)
             if not school:
                 raise HTTPException(404)
             school_label = _name(school, lang)
-            heading = f"{school_label} · {unit_label} · {titles[lang_idx]}"
+            unit_label = _localized_unit_name(school, series, row, lang, fac_labels)
+            orig_ja = " ".join(str(x) for x in (row[0], row[1], row[2]) if x)
             body, metric_pairs = _unit_detail_body(
                 school, lang, labels, series, row, is_active
             )
             metric_snippet = ", ".join(f"{k} {v}" for k, v in metric_pairs[:3])
             edition = "2027" if series == "methods" else "2026"
+            if lang == "ko":
+                short_school = _short_ko_school(school)
+                if series == "methods":
+                    dev = row[4]
+                    ct = (
+                        row[6][2]
+                        if isinstance(row[6], list) and len(row[6]) >= 3
+                        else None
+                    )
+                    highlight = (
+                        f" 편차치 {dev}"
+                        if dev is not None
+                        else f" 공통테스트 {ct}%"
+                        if ct is not None
+                        else ""
+                    )
+                    heading = f"{short_school} {unit_label}{highlight} · 2027 예상 입결"
+                else:
+                    has_min = isinstance(row[7], list) and row[7] and row[7][0] is not None
+                    suffix = "2026 입결·합격 최저점" if has_min else "2026 입시결과·경쟁률"
+                    heading = f"{short_school} {unit_label} · {suffix}"
+            elif lang == "ja":
+                if series == "methods":
+                    dev = row[4]
+                    highlight = f" 予想偏差値{dev}" if dev is not None else ""
+                    heading = f"{school['ja']} {unit_label}{highlight}・2027入試予想"
+                else:
+                    has_min = isinstance(row[7], list) and row[7] and row[7][0] is not None
+                    suffix = "2026入試結果・合格最低点" if has_min else "2026入試結果・倍率"
+                    heading = f"{school['ja']} {unit_label} {suffix}"
+            elif lang == "en":
+                if series == "methods":
+                    dev = row[4]
+                    highlight = f" Hensachi {dev}" if dev is not None else ""
+                    heading = f"{school_label} {unit_label}{highlight} · 2027 Forecast"
+                else:
+                    heading = f"{school_label} {unit_label} · 2026 Admission Results"
+            else:
+                if series == "methods":
+                    dev = row[4]
+                    highlight = f" 预测偏差值{dev}" if dev is not None else ""
+                    heading = f"{school['ja']} {unit_label}{highlight} · 2027招生预测"
+                else:
+                    heading = f"{school['ja']} {unit_label} · 2026录取结果"
             summary = {
-                "ko": f"{school_label} {unit_label} {edition}학년도 공개 입결{': ' + metric_snippet if metric_snippet else ''} 정보를 확인하세요.",
+                "ko": f"{school_label} {unit_label} {edition}학년도 입결{': ' + metric_snippet if metric_snippet else ''} 정보를 확인하세요.",
                 "ja": f"{school['ja']} {unit_label}の{edition}年度公式データ{'（' + metric_snippet + '）' if metric_snippet else ''}を確認できます。",
                 "en": f"{edition} admission data for {school_label} {unit_label}{': ' + metric_snippet if metric_snippet else ''}.",
                 "zh": f"查看{school['ja']} {unit_label} {edition}年度公开招生数据{'：' + metric_snippet if metric_snippet else ''}。",
             }[lang]
-            keywords = [school_label, school["ja"], unit_label, f"{edition} 입결" if lang == "ko" else edition]
+            keywords = list(
+                dict.fromkeys(
+                    filter(
+                        None,
+                        (
+                            _short_ko_school(school) if lang == "ko" else school_label,
+                            school_label,
+                            school["ja"],
+                            unit_label,
+                            orig_ja,
+                            f"{_short_ko_school(school)} {unit_label} 입결" if lang == "ko" else None,
+                            f"{edition} 입결" if lang == "ko" else edition,
+                        ),
+                    )
+                )
+            )
             crumbs = [(labels["home_nav"], "")]
             if is_active:
                 crumbs.append((school_label, f"universities/{key}/"))
@@ -1788,6 +1904,19 @@ for _lang in LANGS:
         )
 
 
+_ROBOTS_ALLOW_API = (
+    "/api/catalog",
+    "/api/health",
+    "/api/results",
+    "/api/special",
+    "/api/methods",
+    "/api/coverage",
+    "/api/rankings",
+    "/api/universities/",
+    "/api/logos/",
+    "/api/thumbs/",
+)
+
 _ROBOTS_DISALLOW = (
     "/api/",
     "/docs",
@@ -1809,13 +1938,17 @@ def robots():
     for prefix in ("ja", "en", "zh"):
         for tail in ("admin/", "mypage/", "login/", "register/", "result/", "favorites/", "ai/"):
             disallow.append(f"/{prefix}/{tail}")
+    allow_api = "\n".join(f"Allow: {path}" for path in _ROBOTS_ALLOW_API)
     rules = "\n".join(f"Disallow: {path}" for path in disallow)
     agents = "\n".join(
         f"User-agent: {ua}"
         for ua in ("*", "Yeti", "Googlebot", "Bingbot", "Baiduspider")
     )
     return PlainTextResponse(
-        f"{agents}\nAllow: /\n{rules}\nSitemap: {origin}/sitemap.xml\n"
+        f"{agents}\nAllow: /\n{allow_api}\n{rules}\n"
+        f"Sitemap: {origin}/sitemap.xml\n"
+        f"Sitemap: {origin}/sitemap-units.xml\n",
+        headers={"Cache-Control": "public, max-age=300"},
     )
 
 
@@ -1900,6 +2033,68 @@ def sitemap(request: Request):
         tuple((key, bool(row["cuts"])) for key, row in schools.items()),
         _data_lastmod(),
     )
+    return Response(
+        body,
+        media_type="application/xml",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@lru_cache(maxsize=2)
+def _sitemap_units(origin, unit_records, lastmod):
+    chunks = [
+        f"<url><loc>{origin}/admissions/unit/{record}/</loc>"
+        f"<lastmod>{lastmod}</lastmod>"
+        f"<changefreq>monthly</changefreq>"
+        f"<priority>0.6</priority></url>"
+        for record in unit_records
+    ]
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + "".join(chunks)
+        + "</urlset>"
+    )
+
+
+@router.api_route("/sitemap-units.xml", methods=["GET", "HEAD"])
+def sitemap_units(request: Request):
+    """High-value recruitment unit sitemap (published 2026 scores + major 2027 forecasts)."""
+    records = getattr(request.app.state, "sitemap_unit_records", None)
+    if records is None:
+        schools = request.app.state.schools
+        entries = request.app.state.entries
+        found = []
+        for sid, raw in entries.items():
+            data = json.loads(raw)
+            res_table = (data.get("results") or {}).get("table")
+            if res_table:
+                for idx, r in enumerate(res_table[1]):
+                    if r[7] is not None:
+                        found.append(f"{sid}-results-{idx}")
+            school = schools.get(sid)
+            if not school:
+                continue
+            is_major = (
+                school.get("type") in ("国立", "公立")
+                or bool(school.get("groups"))
+                or (school.get("avg") or 0) >= 55
+            )
+            if is_major:
+                met_table = (data.get("methods") or {}).get("table")
+                if met_table:
+                    for idx, r in enumerate(met_table[1]):
+                        has_dev = isinstance(r[4], (int, float))
+                        has_ct = (
+                            isinstance(r[6], list)
+                            and len(r[6]) >= 3
+                            and r[6][2] is not None
+                        )
+                        if has_dev or has_ct:
+                            found.append(f"{sid}-methods-{idx}")
+        records = tuple(found)
+        request.app.state.sitemap_unit_records = records
+    body = _sitemap_units(public_origin() or ORIGIN, records, _data_lastmod())
     return Response(
         body,
         media_type="application/xml",

@@ -358,12 +358,62 @@ class SearchPagesTest(unittest.TestCase):
         self.assertEqual(int.from_bytes(og.content[20:24], "big"), 630)
 
         robots = self.client.get("/robots.txt").text
-        for expected in ("User-agent: Yeti", "User-agent: Googlebot", "Disallow: /mypage/", "Disallow: /admin/"):
+        for expected in (
+            "User-agent: Yeti",
+            "User-agent: Googlebot",
+            "Allow: /api/catalog",
+            "Allow: /api/universities/",
+            "Disallow: /api/",
+            "Disallow: /mypage/",
+            "Disallow: /admin/",
+            f"Sitemap: {ORIGIN}/sitemap-units.xml",
+        ):
             self.assertIn(expected, robots)
 
+        # 6. Public read APIs carry X-Robots-Tag: noindex, nofollow
+        for api_path in ("/api/health", "/api/catalog", "/api/universities/8302c97c77/entries"):
+            res = self.client.get(api_path)
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.headers.get("x-robots-tag"), "noindex, nofollow")
+
+        # 7. Korean search-intent unit titles & descriptions + full SSR links (no 60-row cap)
+        utokyo_res = self.client.get("/admissions/unit/8302c97c77-results-0/").text
+        self.assertIn("<title>도쿄대 문과1류 전기 · 2026 입결·합격 최저점 | J-unirank</title>", utokyo_res)
+        utokyo_met = self.client.get("/admissions/unit/8302c97c77-methods-0/").text
+        self.assertIn("<title>도쿄대 문과1류 전기 편차치 67.5 · 2027 예상 입결 | J-unirank</title>", utokyo_met)
+        kyoto_arch = self.client.get("/admissions/unit/89f1b5f4f8-results-9/").text
+        self.assertIn("<title>교토대 공학부 건축학 전기 · 2026 입결·합격 최저점 | J-unirank</title>", kyoto_arch)
+        kyoto_desc = unescape(
+            re.search(r'<meta name="description" content="([^"]+)">', kyoto_arch)[1]
+        )
+        self.assertLessEqual(len(kyoto_desc), 80)
+
+        # Large university SSR page links ALL admission units without 60-row truncation
+        kyoto_adm = self.client.get("/admissions/university/89f1b5f4f8/").text
+        kyoto_entries = self.client.get("/api/universities/89f1b5f4f8/entries").json()
+        total_kyoto = sum(
+            len(kyoto_entries[s]["table"][1])
+            for s in ("results", "special", "methods")
+            if s in kyoto_entries
+        )
+        unit_links = re.findall(r'href="/admissions/unit/89f1b5f4f8-[a-z]+-\d+/"', kyoto_adm)
+        self.assertEqual(len(unit_links), total_kyoto)
+
+        # 8. High-value recruitment units sitemap
         sm = self.client.get("/sitemap.xml")
         self.assertLess(len(sm.content), 10 * 1024 * 1024)
         self.assertIn(b'xmlns:xhtml="http://www.w3.org/1999/xhtml"', sm.content)
         self.assertIn(b'hreflang="x-default"', sm.content)
         self.assertIn(b"<lastmod>", sm.content)
         self.assertIn(b"<priority>", sm.content)
+
+        sm_units = self.client.get("/sitemap-units.xml")
+        self.assertEqual(sm_units.status_code, 200)
+        self.assertLess(len(sm_units.content), 10 * 1024 * 1024)
+        unit_locs = [
+            node.text
+            for node in ElementTree.fromstring(sm_units.content).iterfind(".//{*}loc")
+        ]
+        self.assertGreater(len(unit_locs), 10000)
+        self.assertIn(f"{ORIGIN}/admissions/unit/8302c97c77-results-0/", unit_locs)
+        self.assertIn(f"{ORIGIN}/admissions/unit/8302c97c77-methods-0/", unit_locs)

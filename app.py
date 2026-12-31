@@ -240,25 +240,32 @@ class CommunityGuard:
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
         # A cancelled static file transfer may finish without response headers.
-        # Pass it straight through instead of waiting for a response object.
-        if scope["type"] != "http" or not scope["path"].startswith(
-            ("/api/account", "/api/vs", "/api/advisor")
-        ):
+        # Pass non-API traffic straight through instead of wrapping send.
+        if scope["type"] != "http" or not scope["path"].startswith("/api/"):
             return await self.app(scope, receive, send)
-        if not community_enabled():
+        community_path = scope["path"].startswith(
+            ("/api/account", "/api/vs", "/api/advisor")
+        )
+        if community_path and not community_enabled():
             unavailable = JSONResponse(
                 {"detail": "storage_unavailable"},
                 status_code=503,
-                headers={"Cache-Control": "no-store"},
+                headers={
+                    "Cache-Control": "no-store",
+                    "X-Robots-Tag": "noindex, nofollow",
+                },
             )
             return await unavailable(scope, receive, send)
 
-        async def send_private(message: Message):
+        async def send_api(message: Message):
             if message["type"] == "http.response.start":
-                MutableHeaders(scope=message)["Cache-Control"] = "private, no-store"
+                headers = MutableHeaders(scope=message)
+                headers["X-Robots-Tag"] = "noindex, nofollow"
+                if community_path:
+                    headers["Cache-Control"] = "private, no-store"
             await send(message)
 
-        await self.app(scope, receive, send_private)
+        await self.app(scope, receive, send_api)
 
 
 app.add_middleware(CommunityGuard)

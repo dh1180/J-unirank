@@ -27,5 +27,6 @@
 - **English (`en`)**: [https://j-unirank.com/en/](https://j-unirank.com/en/) · [Rankings](https://j-unirank.com/en/admissions/ranking/) · [International Admissions](https://j-unirank.com/en/admissions/) · [Universities](https://j-unirank.com/en/universities/)
 - **Simplified Chinese (`zh-Hans`)**: [https://j-unirank.com/zh/](https://j-unirank.com/zh/) · [偏差值排名](https://j-unirank.com/zh/admissions/ranking/) · [留学生招生](https://j-unirank.com/zh/admissions/) · [日本大学一览](https://j-unirank.com/zh/universities/)
 
-## Sitemap
-- XML Sitemap: [https://j-unirank.com/sitemap.xml](https://j-unirank.com/sitemap.xml)
+## Sitemaps
+- Core Multilingual XML Sitemap: [https://j-unirank.com/sitemap.xml](https://j-unirank.com/sitemap.xml)
+- Scored Recruitment Units XML Sitemap: [https://j-unirank.com/sitemap-units.xml](https://j-unirank.com/sitemap-units.xml)
