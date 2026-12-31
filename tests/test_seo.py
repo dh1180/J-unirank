@@ -218,3 +218,20 @@ class SearchPagesTest(unittest.TestCase):
         self.assertEqual(self.client.get("/en/universities/missing/").status_code, 404)
         self.assertEqual(self.client.get("/es/").status_code, 404)
         self.assertEqual(self.client.head("/zh/").status_code, 200)
+
+    def test_gtm_and_naver_site_verification(self):
+        for path in ("/", "/ja/universities/", "/admissions/ranking/"):
+            html = self.client.get(path).text
+            self.assertIn(
+                "https://www.googletagmanager.com/gtm.js?id=GTM-K63DTHNH", html
+            )
+            self.assertIn("event: 'gtm.js'", html)
+            self.assertIn(
+                "https://www.googletagmanager.com/ns.html?id=GTM-K63DTHNH", html
+            )
+        verify = self.client.get("/naverff0b585565d5d3f24df9657d403b7125.html")
+        self.assertEqual(verify.status_code, 200)
+        self.assertEqual(
+            verify.text.strip(),
+            "naver-site-verification: naverff0b585565d5d3f24df9657d403b7125.html",
+        )
