@@ -116,7 +116,7 @@ class AdmissionMethodsTest(unittest.TestCase):
                     self.assertEqual(present, sorted(present))
                     count += int(minimum is not None)
         self.assertEqual(count, 2157)
-        self.assertEqual((len(private), sum(private.values())), (28, 3301))
+        self.assertEqual((len(private), sum(private.values())), (72, 5855))
         self.assertIn("history2469", rows)
         self.assertNotIn("history2469", self.units)
 
@@ -132,6 +132,34 @@ class AdmissionMethodsTest(unittest.TestCase):
         self.assertEqual(komazawa[7], [199, 300, 220.7, None])
         self.assertIn("komazawa-u.ac.jp/", komazawa[10]["url"])
 
+    def test_published_scores_are_bound_to_the_exact_selection(self):
+        rows = self.data["results"]
+
+        def score(school, faculty, route, stage):
+            (row,) = [r for r in rows[school][1] if r[:3] == [faculty, route, stage]]
+            return row[7]
+
+        # The two Chiba Tech Common Test types use different weights.
+        self.assertEqual(
+            score("d5d2676499", "工", "機械工前期タイプⅠ", "共通テ"),
+            [415, 600, None, None],
+        )
+        self.assertEqual(
+            score("d5d2676499", "工", "機械工前期タイプⅡ", "共通テ"),
+            [527, 800, None, None],
+        )
+        self.assertIsNone(score("d5d2676499", "工", "機械工Ａ日程", "一般"))
+        # Read the admitted mean, not the applicant mean.
+        self.assertEqual(
+            score("74157d85c1", "人文", "日本文化Ⅰ期Ａ方式", "共通テ"),
+            [400.7, 600, 451.2, None],
+        )
+        self.assertIsNone(score("8c953fc1dc", "体育", "体育一般", "一般"))
+        self.assertEqual(
+            score("8c953fc1dc", "体育", "体育文理併学部統一前期", "一般"),
+            [116, 200, None, None],
+        )
+
     def test_reject_wrong_or_duplicate_score_links(self):
         row = ["法", "法律", "一般", 103, 99, 20, 5.0, None, "", ""]
         dataset = {"year": 2026, "schools": {"a": ["private/0001", [row]]}}
@@ -144,6 +172,10 @@ class AdmissionMethodsTest(unittest.TestCase):
         supplement = {"year": 2026, "documents": [doc]}
         with self.assertRaises(ValueError):
             join_scores(dataset, "a", dict(supplement, year=2025))
+        for host in ("kindai.jp", "www.hgu.jp", "img-kokugakuin.com"):
+            with self.subTest(host=host), self.assertRaises(ValueError):
+                other = dict(doc, url=f"https://{host}/2026.pdf")
+                join_scores(dataset, "a", dict(supplement, documents=[other]))
         for i in range(6):
             with self.subTest(i=i), self.assertRaises(ValueError):
                 copy = doc["rows"][0].copy()

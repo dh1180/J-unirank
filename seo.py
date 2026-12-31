@@ -499,7 +499,7 @@ _HOME_FAQ = {
     "ko": [
         (
             "J-unirank의 일본 대학 입시결과와 편차치 데이터 출처는 어디인가요?",
-            "2026학년도 입시결과(53,573건)와 2027학년도 예상 편차치·공통테스트 기준점은 가와이주쿠 Kei-Net과 사립대 28개교 공식 발표를, 유학생 전형은 각 대학 모집요강과 JASSO 조사를, 학교·공시 지표는 문부과학성(MEXT)과 NIAD 대학기본정보를 기준으로 집계합니다.",
+            "2026학년도 입시결과(53,573건)와 2027학년도 예상 편차치·공통테스트 기준점은 가와이주쿠 Kei-Net과 사립대 72개교 공식 발표를, 유학생 전형은 각 대학 모집요강과 JASSO 조사를, 학교·공시 지표는 문부과학성(MEXT)과 NIAD 대학기본정보를 기준으로 집계합니다.",
         ),
         (
             "일본 대학 전국 편차치 순위는 어떻게 산정되나요?",
@@ -517,7 +517,7 @@ _HOME_FAQ = {
     "ja": [
         (
             "J-unirankの入試結果と予想偏差値のデータ出典はどこですか？",
-            "2026年度入試結果（53,573件）および2027年度予想偏差値・共通テスト得点率は河合塾Kei-Netと私立28大学の公式公表値を、外国人留学生入試は各大学募集要項とJASSO調査を、大学基本指標は文部科学省およびNIAD大学基本情報を基準に集計しています。",
+            "2026年度入試結果（53,573件）および2027年度予想偏差値・共通テスト得点率は河合塾Kei-Netと私立72大学の公式公表値を、外国人留学生入試は各大学募集要項とJASSO調査を、大学基本指標は文部科学省およびNIAD大学基本情報を基準に集計しています。",
         ),
         (
             "全国大学偏差値ランキングはどのように算出されますか？",
@@ -535,7 +535,7 @@ _HOME_FAQ = {
     "en": [
         (
             "Where do J-unirank's Japanese university admission and hensachi data come from?",
-            "2026 admission outcomes (53,573 records) and 2027 estimated hensachi/Common Test benchmarks come from Kawaijuku Kei-Net and official university disclosures across 28 private universities; international tracks come from university guidelines and JASSO surveys; institutional indicators come from MEXT and NIAD.",
+            "2026 admission outcomes (53,573 records) and 2027 estimated hensachi/Common Test benchmarks come from Kawaijuku Kei-Net and official university disclosures across 72 private universities; international tracks come from university guidelines and JASSO surveys; institutional indicators come from MEXT and NIAD.",
         ),
         (
             "How is the Japanese university national hensachi ranking calculated?",
@@ -553,7 +553,7 @@ _HOME_FAQ = {
     "zh": [
         (
             "J-unirank 的日本大学录取结果和偏差值数据来源是什么？",
-            "2026年录取结果（53,573条）与2027年预测偏差值、共通考试得分率源自河合塾 Kei-Net 与28所私立大学官方公布数据；留学生招生来自各大学募集要项与 JASSO 调查；官方指标来自文部科学省（MEXT）及 NIAD 大学基本信息。",
+            "2026年录取结果（53,573条）与2027年预测偏差值、共通考试得分率源自河合塾 Kei-Net 与72所私立大学官方公布数据；留学生招生来自各大学募集要项与 JASSO 调查；官方指标来自文部科学省（MEXT）及 NIAD 大学基本信息。",
         ),
         (
             "日本大学全国偏差值排名如何计算？",

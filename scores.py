@@ -7,6 +7,14 @@ from urllib.parse import urlsplit
 from ranking import DATA, encode
 
 
+# Additional official hosts are scoped to the university publishing the scores.
+SCORE_HOSTS = {
+    "65961edf3b": "kindai.jp",
+    "74157d85c1": "www.hgu.jp",
+    "80377a1866": "img-kokugakuin.com",
+}
+
+
 def valid_points(points):
     if not isinstance(points, list) or len(points) != 4:
         return False
@@ -34,7 +42,11 @@ def join_scores(dataset, school, supplement):
         url = urlsplit(ref["url"])
         if (
             url.scheme != "https"
-            or not (url.hostname or "").endswith((".ac.jp", ".waseda.jp"))
+            or not url.hostname
+            or not (
+                url.hostname.endswith((".ac.jp", ".waseda.jp"))
+                or url.hostname == SCORE_HOSTS.get(school)
+            )
             or not ref["source"]
             or ref["basis"] not in ("standardized", "converted", "raw", "unspecified")
         ):

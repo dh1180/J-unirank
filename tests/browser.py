@@ -25,10 +25,10 @@ with sync_playwright() as ctx:
     assert "430.13" in get(".ad-metrics").first.inner_text()
     get("[data-act=method-filters]").click()
     for mode, expected in [
-        ("scores", "22,252"),
-        ("minimum", "5,458"),
-        ("average", "2,191"),
-        ("maximum", "2,087"),
+        ("scores", "24,698"),
+        ("minimum", "8,012"),
+        ("average", "2,322"),
+        ("maximum", "2,565"),
     ]:
         p.select_option("[data-filter=threshold]", mode)
         assert expected in get(".ad-result strong").inner_text()
