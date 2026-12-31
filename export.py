@@ -7,6 +7,7 @@ from base64 import b64encode
 from pathlib import Path
 
 from ranking import ROOT, encode, prepare
+from scores import admission_bytes
 
 static = ROOT / "static"
 
@@ -53,7 +54,7 @@ html = html.replace(
     + ";window.admissionData="
     + safe(
         {
-            key: json.loads((ROOT / "data" / f"{key}.json").read_bytes())
+            key: json.loads(admission_bytes(key))
             for key in ("methods", "results", "special")
         }
     )

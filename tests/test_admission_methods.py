@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app import app
 from ranking import read
+from scores import join_scores, valid_points
 
 
 class AdmissionMethodsTest(unittest.TestCase):
@@ -92,14 +93,22 @@ class AdmissionMethodsTest(unittest.TestCase):
         )
         self.assertEqual(self.info["generalResults"], 29946)
         count = 0
+        private = Counter()
         for file, items in rows.values():
             self.assertRegex(file, r"^(national|private)/[0-9]{4}$")
             self.assertEqual(len({tuple(row[:3]) for row in items}), len(items))
             for r in items:
-                self.assertEqual(len(r), 10)
+                self.assertEqual(
+                    len(r), 11 if r[7] and file.startswith("private/") else 10
+                )
                 self.assertTrue(any(n is not None for n in r[3:7]))
                 if r[7]:
-                    self.assertTrue(file.startswith("national/"))
+                    if file.startswith("private/"):
+                        self.assertTrue(valid_points(r[7]))
+                        self.assertTrue(r[10]["url"].startswith("https://"))
+                        self.assertRegex(r[10]["source"], r"2026|令和8年度")
+                        private[file] += 1
+                        continue
                     minimum, full, average, maximum = r[7]
                     present = [
                         v for v in (minimum, average, maximum, full) if v is not None
@@ -107,8 +116,53 @@ class AdmissionMethodsTest(unittest.TestCase):
                     self.assertEqual(present, sorted(present))
                     count += int(minimum is not None)
         self.assertEqual(count, 2157)
+        self.assertEqual((len(private), sum(private.values())), (28, 3301))
         self.assertIn("history2469", rows)
         self.assertNotIn("history2469", self.units)
+
+    def test_private_scores_match_published_methods(self):
+        rows = self.data["results"]
+        ryukoku = rows["4a22316c22"][1][0]
+        self.assertEqual(
+            ryukoku[:6], ["文", "真宗前スタンダード", "一般", 451, 445, 116]
+        )
+        self.assertEqual(ryukoku[7], [156, 300, None, None])
+        self.assertEqual(ryukoku[10]["basis"], "converted")
+        komazawa = rows["ef09785ff8"][1][0]
+        self.assertEqual(komazawa[7], [199, 300, 220.7, None])
+        self.assertIn("komazawa-u.ac.jp/", komazawa[10]["url"])
+
+    def test_reject_wrong_or_duplicate_score_links(self):
+        row = ["法", "法律", "一般", 103, 99, 20, 5.0, None, "", ""]
+        dataset = {"year": 2026, "schools": {"a": ["private/0001", [row]]}}
+        doc = {
+            "url": "https://example.ac.jp/2026.pdf",
+            "source": "2026",
+            "basis": "raw",
+            "rows": [[*row[:6], [60, 100, 70, 90]]],
+        }
+        supplement = {"year": 2026, "documents": [doc]}
+        with self.assertRaises(ValueError):
+            join_scores(dataset, "a", dict(supplement, year=2025))
+        for i in range(6):
+            with self.subTest(i=i), self.assertRaises(ValueError):
+                copy = doc["rows"][0].copy()
+                copy[i] = None
+                join_scores(
+                    dataset, "a", dict(supplement, documents=[dict(doc, rows=[copy])])
+                )
+        join_scores(dataset, "a", supplement)
+        with self.assertRaises(ValueError):
+            join_scores(dataset, "a", supplement)
+        for points in (
+            [1, 0, None, None],
+            [0, None, 9, 10],
+            [1, 10, 11, None],
+            [20, 100, 15, 99],
+            [10, 100, 50, 30],
+            [True, 100, None, None],
+        ):
+            self.assertFalse(valid_points(points))
 
     def test_special_selections_preserve_stages(self):
         schools = self.data["special"]

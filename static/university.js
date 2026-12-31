@@ -258,11 +258,15 @@ function universityGuides(u, entries) {
       base + "result/ippan/" + general[0] + ".html",
       L("일반선발 결과", "一般選抜結果", "General results", "普通选拔结果"),
     );
-    if (general[1].some((r) => r[7]))
+    if (general[1].some((r) => r[7] && !r[10]))
       add(
         base + "score/2026/" + general[0] + ".html",
         L("합격자 점수", "合格者得点", "Scores", "录取分数"),
       );
+    for (const row of general[1]) {
+      const ref = row[10];
+      if (ref?.url) add(ref.url.split("#")[0], ref.source.split(" p.")[0]);
+    }
   }
   if (special)
     for (const phase of ["suisen", "sougou"]) {
@@ -453,7 +457,8 @@ function uniOverview(u, entries) {
   const scores = general
     .map((r) => r[7])
     .filter((r) => r?.[0] != null && r[1] > 0);
-  if (scores.length && scores.every((r) => r[1] === scores[0][1]))
+  const bases = new Set(general.filter((r) => r[7]).map((r) => r[10]?.basis));
+  if (scores.length && bases.size === 1 && scores.every((r) => r[1] === scores[0][1]))
     range(
       L("합격자 최저점", "合格最低点", "Minimum admitted score", "录取最低分"),
       scores.map((r) => r[0]),

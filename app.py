@@ -23,6 +23,7 @@ import advisor
 import seo
 import votes
 from ranking import ROOT, encode, ordered, prepare, rank_order
+from scores import admission_bytes
 
 
 def accepts_gzip(value):
@@ -167,7 +168,7 @@ async def lifespan(app):
             ("results", "generalResults"),
             ("special", "specialResults"),
         ):
-            raw = (ROOT / "data" / f"{source}.json").read_bytes()
+            raw = admission_bytes(source)
             app.state.datasets[source] = PublicDataset(raw)
             dataset = json.loads(raw)
             records = dataset["schools"]

@@ -67,6 +67,15 @@ def check_admissions(page, base):
     get("[data-record-scored]").uncheck()
     expect(get(".admission-row")).to_have_count(2)
 
+    # A private result links to its own source and never promotes counts to scores.
+    page.goto(base + "admissions/unit/ef09785ff8-results-0/")
+    first = get(".admission-row").first
+    expect(first.locator(".ad-score-line")).to_contain_text("199 / 300")
+    expect(first.locator(".ad-score-line")).to_contain_text("원점수")
+    expect(first.locator(".ad-more-scores section")).to_contain_text("220.7 / 300")
+    expect(first.locator('.ad-sources a[href*="komazawa-u.ac.jp/"]')).to_have_count(1)
+    expect(first.locator('.ad-sources a[href*="past/score/"]')).to_have_count(0)
+
     # An institution publishing only a mean still has a real numeric score.
     page.goto(base + "admissions/unit/ba5960d212-results-0/")
     score = get(".ad-past .ad-metrics").first

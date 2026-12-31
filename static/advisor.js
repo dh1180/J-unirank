@@ -592,9 +592,11 @@ function admissionAnswer(record, past, wantMinimum) {
       add(
         minimum,
         r[7]?.[0] != null
-          ? r[7].slice(0, 2).join(" / ")
+          ? r[7].slice(0, 2).filter((n) => n != null).join(" / ")
           : L("자료 없음", "資料なし", "Unavailable", "无数据"),
       );
+      const basis = scoreBasis(r[10]?.basis);
+      if (basis) add(L("점수 기준", "得点区分", "Scoring", "计分方式"), basis);
       if (r[7]?.[2] != null)
         add(L("평균점", "平均点", "Mean", "平均分"), r[7][2]);
       if (r[7]?.[3] != null)
@@ -602,7 +604,7 @@ function admissionAnswer(record, past, wantMinimum) {
       if (r[7])
         refs.push(
           link(
-            base + "past/score/2026/" + file + ".html",
+            r[10]?.url || base + "past/score/2026/" + file + ".html",
             L("합격자 점수", "合格者得点", "Scores", "录取分数"),
           ),
         );

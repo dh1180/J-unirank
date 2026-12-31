@@ -80,6 +80,11 @@ CHECKS = r"""() => {
             check(label && admissionWordMatches(item, clean(label)), id, "displayed name");
             check(html.includes('data-record="' + id + '"'), id, "record link");
             if (past) {
+                if (item.series === "results" && item.row[10]) {
+                    check(html.includes(item.row[10].url.replaceAll("&", "&amp;")), id, "official score source");
+                    check(!html.includes("/past/score/2026/private/"), id, "invalid score source");
+                    check(html.includes('class="ad-score-value"'), id, "missing actual points");
+                }
                 check(html.includes('class="ad-no-score"') !== hasAdmissionScore(item),
                       id, "score availability");
             } else {

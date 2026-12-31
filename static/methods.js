@@ -226,12 +226,12 @@ function linkedScores(item, { unit, method }) {
       tx("전형별", "方式別", "Method", "按方式"),
       method.row[4],
     );
-  const title = tx(
-    "2027 예상 편차치",
-    "2027 予想偏差値",
-    "2027 forecast deviation",
-    "2027 预测偏差值",
-  );
+  const title = `<time>2027</time> ${tx(
+    "예상 편차치",
+    "予想偏差値",
+    "Forecast",
+    "预测偏差值",
+  )}`;
   return {
     scores: scores.length
       ? `<div class="ad-projection"><span>${title}</span>${scores.join("")}</div>`
@@ -353,7 +353,7 @@ function matchingAdmissions(key, groups = admissionGroups(key)) {
             !Number.isFinite(projectionFor(x).unit?.score)) ||
           (s.threshold === "method" &&
             !Number.isFinite(projectionFor(x).method?.row[4])) ||
-          (s.threshold === "quota" && r[10] == null) ||
+          (s.threshold === "quota" && (!special || r[10] == null)) ||
           (s.threshold === "minimum" && r[7]?.[0] == null) ||
           (s.threshold === "average" && r[7]?.[2] == null) ||
           (s.threshold === "maximum" && r[7]?.[3] == null) ||
@@ -644,6 +644,37 @@ function admissionHeading(past) {
       : tx("예상 입결 지표", "予想ボーダー", "Forecasts", "预测指标"),
   ];
 }
+function scoreBasis(basis) {
+  const L = accountText;
+  return {
+    raw: L("원점수", "素点", "Raw", "原始分"),
+    standardized: L("표준화 점수", "標準化得点", "Standardized", "标准分"),
+    converted: L("환산 점수", "換算得点", "Adjusted", "换算分"),
+  }[basis] || "";
+}
+
+function publishedScores(row, year, selected) {
+  const tx = accountText;
+  const [low, scale, mean, high] = row[7];
+  const metrics = [
+    [tx("최저점", "合格最低点", "Minimum", "最低分"), low],
+    [tx("평균점", "合格平均点", "Mean", "平均分"), mean],
+    [tx("최고점", "合格最高点", "Maximum", "最高分"), high],
+  ].filter(([, score]) => Number.isFinite(score));
+  if (!metrics.length) return "";
+  const value = (score) =>
+    `<b>${score}${scale == null ? "" : `<small> / ${scale}</small>`}</b>`;
+  const [[label, score], ...more] = metrics;
+  const basis = scoreBasis(row[10]?.basis);
+  const headline = `<span><time>${year}</time> ${label}</span><span class="ad-score-value">${basis ? `<small>${basis}</small>` : ""}${value(score)}</span>`;
+  if (!more.length) return `<div class="ad-score-line">${headline}</div>`;
+  const hint = tx("점수 더 보기", "得点の詳細", "More scores", "更多分数");
+  const extra = more.map(([name, points]) =>
+    `<div><span>${name}</span>${value(points)}</div>`,
+  ).join("");
+  return `<details class="ad-more-scores"${selected ? " open" : ""}><summary class="ad-score-line" title="${hint}">${headline}<span class="ad-score-arrow">${icon("down", 14)}<span>${hint}</span></span></summary><section>${extra}</section></details>`;
+}
+
 function admissionRow(item, past, headers, selected = false) {
   const { row: r, u, file, phase, faculty, major, track } = item;
   const projection = projectionFor(item);
@@ -744,24 +775,7 @@ function admissionRow(item, past, headers, selected = false) {
         tx("응시자", "受験者", "Examinees", "应考人数"),
         value(r[4]),
       );
-    if (r[7]) {
-      const [low, scale, mean, high] = r[7];
-      const scores = [
-        [tx("최저점", "合格最低点", "Minimum", "最低分"), low],
-        [tx("평균점", "合格平均点", "Mean", "平均分"), mean],
-        [tx("최고점", "合格最高点", "Maximum", "最高分"), high],
-      ]
-        .filter(([, score]) => Number.isFinite(score))
-        .map(([label, score]) =>
-          metric(
-            year + " " + label,
-            `${score}${scale == null ? "" : `<small> / ${scale}</small>`}`,
-          ),
-        );
-      stats += scores.shift() || "";
-      if (scores.length)
-        stats += `<details class="ad-more-scores"${selected ? " open" : ""}><summary>${tx("점수 더 보기", "得点の詳細", "More scores", "更多分数")}${icon("down", 13)}</summary><section>${scores.join("")}</section></details>`;
-    }
+    if (r[7]) stats += publishedScores(r, year, selected);
     refs =
       link(
         `${source}past/result/ippan/${file}.html`,
@@ -769,7 +783,7 @@ function admissionRow(item, past, headers, selected = false) {
       ) +
       (r[7]
         ? link(
-            `${source}past/score/2026/${file}.html`,
+            r[10]?.url || `${source}past/score/2026/${file}.html`,
             tx("합격자 점수", "合格者得点", "Scores", "录取分数"),
           )
         : "");
@@ -865,10 +879,10 @@ function admissionList(key, container, groups) {
     : `<label class="ad-metrics-toggle"><input type="checkbox" data-metrics ${onlyNumericMethods() ? "checked" : ""}>${tx("입결 지표 있는 결과만 보기", "数値のある結果のみ", "With scores only", "仅有分数")}</label>`;
   const note = past
     ? tx(
-        "2026학년도 입시결과입니다. 2027 예상 편차치는 같은 모집단위 또는 전형으로 확인된 경우에만 표시합니다. 사립 종합형 지원자는 최종 지원 인원입니다. 경쟁률은 공표값을 쓰며, 미공개 수치는 –로 표시합니다.",
-        "2026年度入試結果。2027年予想偏差値は対応する学科・方式のみ掲載。私立総合型の志願者数は最終志願者数です。倍率は公表値、未掲載は –。",
-        "2026 results. 2027 forecasts are shown only for matching programs or methods. Private holistic admissions show final applicants. Ratios as published. Missing numbers appear as –.",
-        "2026年选拔结果。仅显示匹配专业或方式的2027年预测偏差值。私立大学综合型显示最终报名人数。竞争比按原文列出，未公布的数值显示为 –。",
+        "2026학년도 합격점은 대학별 배점과 환산 방식이 다릅니다. 2027 예상 편차치는 같은 모집단위 또는 전형으로 확인된 경우에만 표시합니다. 사립 종합형 지원자는 최종 지원 인원입니다. 경쟁률은 공표값을 쓰며, 미공개 수치는 –로 표시합니다.",
+        "2026年度の配点・換算方法は大学により異なります。2027年予想偏差値は対応する学科・方式のみ掲載。私立総合型の志願者数は最終志願者数です。倍率は公表値、未掲載は –。",
+        "2026 scoring scales and adjustments vary by university. 2027 forecasts are shown only for matching programs or methods. Private holistic admissions show final applicants. Ratios as published. Missing numbers appear as –.",
+        "2026年各校计分标准与换算方式不同。仅显示匹配专业或方式的2027年预测偏差值。私立大学综合型显示最终报名人数。竞争比按原文列出，未公布的数值显示为 –。",
       )
     : tx(
         "2027학년도 가와이주쿠 예측치입니다. 편차치와 공통테스트 득점률은 합격 가능성 50% 기준이며 실제 합격자 최저점과 다릅니다.",

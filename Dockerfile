@@ -13,7 +13,7 @@ CMD ["python", "ranking.py", "--spark"]
 
 FROM base AS web
 RUN useradd -m web && mkdir -p /db && chown web /db
-COPY app.py start.py accounts.py votes.py seo.py advisor.py ./
+COPY app.py start.py accounts.py votes.py seo.py advisor.py scores.py ./
 COPY static ./static
 ENV DB_PATH=/db
 EXPOSE 8000
