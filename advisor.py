@@ -246,8 +246,7 @@ def _generate(question, records):
                 {"role": "system", "content": _INSTRUCTIONS},
                 {"role": "user", "content": user_payload},
             ],
-            "max_tokens": 700,
-            "temperature": 0.2,
+            "max_tokens": 1400,
         }
         if _free_only(provider):
             body["provider"] = {"max_price": {"prompt": 0, "completion": 0}}
