@@ -351,7 +351,14 @@ function advisorSearch(question, previous = [], series = "") {
         );
         const weight =
           program + (track && residual.includes(clean(track)) ? 0.25 : 0);
-        found.push({ u, record, series, weight, minimum });
+        found.push({
+          u,
+          record,
+          series,
+          weight,
+          minimum,
+          ref: { school: u.id, series, entry: record.index },
+        });
       }
       const best = Math.max(0, ...found.map((x) => x.weight));
       for (const item of found) {
@@ -703,7 +710,7 @@ function advisorPage() {
  ${advisor.turns.map(advisorTurn).join("")}</div>
  ${gated ? gate : `<form id="ask"><label><input id="ai-question" aria-describedby="ai-length" value="${h(initial)}" aria-label="${t("AI 입결", "AI入試検索")}" maxlength="800" required autocomplete="off" placeholder="${hasResults ? L("이어서 질문하세요","続けて質問してください","Ask a follow-up","继续提问") : L("대학 입시에 대해 질문하세요", "入試について質問", "Ask about admissions", "请输入入学问题")}">
  <button type="submit" aria-label="${t("검색", "検索")}">${icon("arrow", 21)}</button></label>
- ${enabled ? `<label class="allow-ai"><input type="checkbox" name="generate">${L("질문과 공개 입시 자료를 OpenAI로 보내 답변 받기", "質問と公開資料をOpenAIに送って回答を受け取る", "Send my question and public data to OpenAI for an answer", "将问题及公开数据发送至 OpenAI 以获取回答")}</label>` : ""}
+ ${enabled ? `<label class="allow-ai"><input type="checkbox" name="generate">${L("질문과 공개 입시 자료를 AI로 보내 답변 받기", "質問と公開資料をAIに送って回答を受け取る", "Send my question and public data to AI for an answer", "将问题及公开数据发送至 AI 以获取回答")}</label>` : ""}
  <div class="advisor-note"><small>${hasResults ? L("이전 질문의 조건을 이어서 검색해요. 합격 여부는 예측하지 않아요.","前の質問の条件を引き継ぎます。合否予測は行いません。","Follow-ups use your previous search. This does not predict admission.","将沿用之前的查询条件，不预测录取结果。") : L("기본 검색은 이 기기에서 공개 입시 자료를 찾아 보여줘요. 합격 예측은 제공하지 않아요.", "通常の検索はこの端末で公開資料を検索します。合否予測は行いません。", "Local search retrieves public records on this device. It does not predict admission.", "默认在本机检索公开资料，不预测录取结果。")}</small><small id="ai-length">${initial.length} / 800</small></div>
  ${advisor.enabled && account.available && !user ? `<button data-nav="login" data-next="/ai/" type="button">${t("로그인", "ログイン")} ${icon("right", 15)}</button>` : ""}</form>`}</section>`;
 }
@@ -743,7 +750,7 @@ async function askAdvisor(question, generate = false) {
       await turn.lookup;
       if (!advisor.turns.includes(turn)) return;
     }
-    if (!series && generate && turn.matches.length) {
+    if (generate && turn.matches.length && turn.matches.every((row) => row.ref)) {
       const res = await fetch("/api/advisor", {
         method: "POST",
         headers: {
@@ -759,8 +766,9 @@ async function askAdvisor(question, generate = false) {
       if (!res.ok) throw Error("provider");
       turn.generated = (await res.json()).answer;
     }
-  } catch {
-    if (series || !turn.matches.length) turn.unavailable = true;
+  } catch (err) {
+    if (err?.message === "provider") turn.failed = true;
+    else if (series || !turn.matches.length) turn.unavailable = true;
     else turn.failed = true;
   }
   delete turn.lookup;

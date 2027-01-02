@@ -930,8 +930,35 @@ def admin_overview(request: Request, response: Response):
     bf_only = sum(1 for row in schools.values() if row.get("avg") is None)
     no_intl = sum(1 for row in schools.values() if not row.get("cuts"))
     missing_logo = sum(1 for row in schools.values() if not row.get("logo"))
-    ai_ready = all(
-        os.getenv(key, "").strip() for key in ("JU_AI_API_KEY", "JU_AI_MODEL")
+    ai_provider = (
+        os.getenv("JU_AI_PROVIDER", "").strip().lower()
+        or (
+            "openrouter"
+            if (
+                os.getenv("JU_OPENROUTER_API_KEY", "").strip()
+                or os.getenv("JU_AI_API_KEY", "").strip().startswith("sk-or-")
+            )
+            else "openai"
+        )
+    )
+    ai_key = (
+        os.getenv("JU_OPENROUTER_API_KEY", "").strip()
+        or os.getenv("JU_AI_API_KEY", "").strip()
+        if ai_provider == "openrouter"
+        else os.getenv("JU_AI_API_KEY", "").strip()
+    )
+    ai_model = os.getenv("JU_AI_MODEL", "").strip()
+    ai_free_only = ai_provider == "openrouter" and os.getenv(
+        "JU_AI_FREE_ONLY", ""
+    ).strip() in {"1", "true", "yes"}
+    ai_ready = bool(
+        ai_key
+        and ai_model
+        and (
+            not ai_free_only
+            or ai_model == "openrouter/free"
+            or ai_model.endswith(":free")
+        )
     )
 
     services = [
@@ -948,7 +975,11 @@ def admin_overview(request: Request, response: Response):
             "status": "UP" if _oauth_config(request, "google") else "UNCONFIGURED",
         },
         {
-            "name": "AI 입결 어시스턴트",
+            "name": (
+                "AI 입결 어시스턴트 (OpenRouter)"
+                if ai_provider == "openrouter"
+                else "AI 입결 어시스턴트"
+            ),
             "status": "UP" if ai_ready else "UNCONFIGURED",
         },
     ]

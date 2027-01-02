@@ -36,6 +36,10 @@ class AdvisorTests(unittest.TestCase):
                 os.environ,
                 {
                     "JU_DB_PATH": os.path.join(directory, "accounts.sqlite"),
+                    "JU_AI_PROVIDER": "",
+                    "JU_OPENROUTER_API_KEY": "",
+                    "JU_AI_FREE_ONLY": "",
+                    "JU_AI_TIMEOUT": "",
                     "JU_AI_API_KEY": "test-key",
                     "JU_AI_MODEL": "test-model",
                 },
@@ -192,3 +196,108 @@ class AdvisorTests(unittest.TestCase):
             self.assertEqual(self.post().status_code, 200)
         self.assertEqual(self.post().status_code, 429)
         self.assertEqual(self.https.call_count, 8)
+
+    def test_openrouter_provider_free_only_guard_and_series_references(self):
+        self.app.state.entries = {
+            "a": json.dumps(
+                {
+                    "results": {
+                        "table": [
+                            "file",
+                            [
+                                [
+                                    "工",
+                                    "情報 / 前期",
+                                    "front",
+                                    120,
+                                    115,
+                                    40,
+                                    2.9,
+                                    [590, 1000, 620, 710],
+                                    None,
+                                    None,
+                                    {"basis": "raw"},
+                                ]
+                            ],
+                        ]
+                    }
+                },
+                ensure_ascii=False,
+            ).encode()
+        }
+        self.member()
+        with patch.dict(
+            os.environ,
+            {
+                "JU_AI_PROVIDER": "openrouter",
+                "JU_OPENROUTER_API_KEY": "sk-or-v1-test",
+                "JU_AI_API_KEY": "",
+                "JU_AI_MODEL": "openai/gpt-4.1-mini",
+                "JU_AI_FREE_ONLY": "1",
+                "JU_PUBLIC_URL": "https://j-unirank.com",
+            },
+        ):
+            self.assertFalse(advisor.configured())
+            self.assertEqual(self.post().status_code, 503)
+
+        with patch.dict(
+            os.environ,
+            {
+                "JU_AI_PROVIDER": "openrouter",
+                "JU_OPENROUTER_API_KEY": "sk-or-v1-test",
+                "JU_AI_API_KEY": "",
+                "JU_AI_MODEL": "openrouter/free",
+                "JU_AI_FREE_ONLY": "1",
+                "JU_PUBLIC_URL": "https://j-unirank.com",
+            },
+        ):
+            self.assertTrue(advisor.configured())
+            self.res.read.return_value = json.dumps(
+                {
+                    "choices": [
+                        {
+                            "message": {
+                                "role": "assistant",
+                                "content": "<think>internal reasoning</think>2026년 최저점은 1000점 만점에 590점입니다. [1]",
+                            }
+                        }
+                    ]
+                }
+            ).encode()
+            reply = self.post(
+                question="2026 최저점 알려줘",
+                sources=[{"school": "a", "series": "results", "entry": 0}],
+            )
+            self.assertEqual(reply.status_code, 200)
+            self.assertEqual(
+                reply.json(),
+                {"answer": "2026년 최저점은 1000점 만점에 590점입니다. [1]"},
+            )
+            self.https.assert_called_once_with("openrouter.ai", timeout=15)
+            method, path, raw, headers = self.conn.request.call_args.args
+            self.assertEqual((method, path), ("POST", "/api/v1/chat/completions"))
+            self.assertEqual(headers["Authorization"], "Bearer sk-or-v1-test")
+            self.assertEqual(headers["HTTP-Referer"], "https://j-unirank.com")
+            self.assertEqual(headers["X-OpenRouter-Title"], "J-unirank")
+            body = json.loads(raw)
+            self.assertEqual(body["model"], "openrouter/free")
+            self.assertEqual(
+                body["provider"], {"max_price": {"prompt": 0, "completion": 0}}
+            )
+            user_msg = json.loads(body["messages"][1]["content"])
+            self.assertEqual(user_msg["records"][0]["admission"]["scores"]["min"], 590)
+
+            # Invalid series / entry combinations fail with 400.
+            for bad in (
+                [{"school": "a", "series": "results"}],
+                [{"school": "a", "entry": 0}],
+                [{"school": "a", "series": "unknown", "entry": 0}],
+                [{"school": "a", "series": "results", "entry": 99}],
+            ):
+                self.assertEqual(self.post(sources=bad).status_code, 400)
+
+            # Refusal returns 502 fail-closed.
+            self.res.read.return_value = json.dumps(
+                {"choices": [{"message": {"refusal": "cannot answer", "content": None}}]}
+            ).encode()
+            self.assertEqual(self.post().status_code, 502)

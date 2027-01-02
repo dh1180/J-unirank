@@ -804,6 +804,7 @@ function adminServiceName(raw) {
       "회원·투표 DB (SQLite)": L("회원·투표 DB (SQLite)", "会員・投票DB (SQLite)", "Accounts & Votes DB (SQLite)", "会员与投票数据库 (SQLite)"),
       "Google 소셜 로그인": L("Google 소셜 로그인", "Google ログイン", "Google OAuth Sign-In", "Google 社交登录"),
       "AI 입결 어시스턴트": L("AI 입결 어시스턴트", "AI 入試アシスタント", "AI Admissions Advisor", "AI 录取助手"),
+      "AI 입결 어시스턴트 (OpenRouter)": L("AI 입결 어시스턴트 (OpenRouter)", "AI 入試アシスタント (OpenRouter)", "AI Admissions Advisor (OpenRouter)", "AI 录取助手 (OpenRouter)"),
     }[raw] || raw
   );
 }
@@ -1342,10 +1343,10 @@ function accountPolicy(privacy) {
             "AI 入学查询",
           ),
           accountText(
-            "기본 검색은 기기에서 처리합니다. 로그인 후 AI 답변을 선택하면 입력한 질문과 관련 공개 입시 자료를 OpenAI에 전송합니다. 질문에 개인정보를 포함하지 마세요.",
-            "通常の検索は端末内で処理します。ログイン後にAI回答を選んだ場合は質問と関連する公開資料をOpenAIに送信します。個人情報を入力しないでください。",
-            "Search runs on your device. If you sign in and opt into a generated answer, your question and relevant public admissions data are sent to OpenAI. Keep personal information out of your question.",
-            "默认在本机搜索。登录并选择 AI 回答后，问题和相关公开招生资料将发送至 OpenAI。请勿在问题中输入个人信息。",
+            "기본 검색은 기기에서 처리합니다. 로그인 후 AI 답변을 선택하면 입력한 질문과 관련 공개 입시 자료를 외부 AI 제공자(OpenRouter 등)에 전송합니다. 질문에 개인정보를 포함하지 마세요.",
+            "通常の検索は端末内で処理します。ログイン後にAI回答を選んだ場合は質問と関連する公開資料を外部AI提供元（OpenRouter等）に送信します。個人情報を入力しないでください。",
+            "Search runs on your device. If you sign in and opt into a generated answer, your question and relevant public admissions data are sent to the configured AI provider (such as OpenRouter). Keep personal information out of your question.",
+            "默认在本机搜索。登录并选择 AI 回答后，问题和相关公开招生资料将发送至外部 AI 服务商（如 OpenRouter）。请勿在问题中输入个人信息。",
           ),
         ],
         [
