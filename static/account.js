@@ -15,6 +15,22 @@ const account = {
   search: "",
   sort: "recent",
 };
+const adminUi = {
+  tab: "overview",
+  metric: "votes",
+  day: "",
+  q: "",
+  state: "all",
+  kind: "bf_only",
+  status: "all",
+  order: "recent",
+  page: 0,
+  overview: null,
+  listing: null,
+  loading: false,
+  error: "",
+  urlSynced: false,
+};
 function accountUser() {
   return account.user;
 }
@@ -104,6 +120,10 @@ function setAccount(data) {
   scoreOptions.schools = "";
   scoreOptions.min = 1;
   account.user = data?.user || null;
+  adminUi.overview = null;
+  adminUi.listing = null;
+  adminUi.error = "";
+  adminUi.urlSynced = false;
   if (data?.providers) account.providers = data.providers;
   account.search = "";
   account.sort = "recent";
@@ -327,6 +347,45 @@ function accountGate(tab) {
   </section>`;
 }
 
+function accountSocialIcon(provider) {
+  if (provider === "google") {
+    return `<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"/>
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.09A12 12 0 0 0 12 24Z"/>
+      <path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.91 12c0-.79.14-1.56.38-2.29V6.62H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l4-3.09Z"/>
+      <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l4 3.09c.94-2.84 3.59-4.95 6.71-4.95Z"/>
+    </svg>`;
+  }
+  return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.78 1.77 5.23 4.45 6.67l-1.13 4.14a.3.3 0 0 0 .45.33l4.87-3.23c.45.06.9.09 1.36.09 5.52 0 10-3.58 10-8s-4.48-8-10-8Z"/></svg>`;
+}
+
+function accountOAuthError() {
+  const L = accountText;
+  const params = parse();
+  const reason = params.get("oauthError") || "";
+  if (!reason && params.get("error") !== "oauth") return "";
+  if (reason === "cancelled")
+    return L(
+      "소셜 로그인이 취소되었어요. 다시 시도할 수 있어요.",
+      "ソーシャルログインがキャンセルされました。もう一度お試しいただけます。",
+      "Social sign-in was cancelled. You can try again.",
+      "已取消第三方登录，您可以重试。",
+    );
+  if (reason === "expired")
+    return L(
+      "로그인 요청이 만료되었어요. 로그인 버튼을 다시 눌러 주세요.",
+      "ログイン要求の有効期限が切れました。もう一度お試しください。",
+      "Your sign-in request expired. Please click the sign-in button again.",
+      "登录请求已过期，请重新点击登录按钮。",
+    );
+  return L(
+    "소셜 로그인을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "ソーシャルログインを完了できませんでした。時間をおいて再度お試しください。",
+    "Could not complete social sign-in. Please try again shortly.",
+    "无法完成第三方登录，请稍后重试。",
+  );
+}
+
 function accountAccess(register) {
   const L = accountText;
   const login = L("로그인", "ログイン", "Sign in", "登录");
@@ -338,13 +397,22 @@ function accountAccess(register) {
     "Account services are unavailable. Saved schools and majors stay in this browser.",
     "账户服务暂时无法使用，收藏的大学和专业保存在此浏览器。",
   );
+  const nextPath = accountDestinations.has(s.next)
+    ? (lang === "ko" ? "" : "/" + lang) + s.next
+    : (lang === "ko" ? "" : "/" + lang) + "/mypage/";
   const oauth = ["google", "kakao"]
     .filter((p) => account.providers.includes(p))
-    .map(
-      (provider) =>
-        `<a href="/api/account/oauth/${provider}" class="acct-social ${provider}">${provider === "google" ? "Google" : "Kakao"}${L("로 계속하기", "で続ける", " · Sign in", " 登录")}</a>`,
-    )
+    .map((provider) => {
+      const label =
+        provider === "google"
+          ? register
+            ? L("Google로 시작하기", "Googleで始める", "Continue with Google", "使用 Google 继续")
+            : L("Google로 로그인", "Googleでログイン", "Sign in with Google", "使用 Google 登录")
+          : L("카카오 로그인", "Kakaoでログイン", "Sign in with Kakao", "使用 Kakao 登录");
+      return `<a href="/api/account/oauth/${provider}?next=${encodeURIComponent(nextPath)}" class="acct-social ${provider}">${accountSocialIcon(provider)}<span>${label}</span></a>`;
+    })
     .join("");
+  const oauthError = accountOAuthError();
   const intro = L(
     "나의 대학 탐색,<br>이어서 시작하세요.",
     "気になる大学を<br>もう一度。",
@@ -366,8 +434,8 @@ function accountAccess(register) {
         !account.available
           ? `<p role="status">${serviceDown}</p>${!window.catalog ? `<button class="acct-btn" data-user-action="retry-login">${L("다시 시도", "再試行", "Retry", "重试")}</button>` : ""}`
           : `
-      ${parse().get("error") === "oauth" ? `<p class="acct-error" role="alert">${L("소셜 로그인에 실패했어요.", "ログインに失敗しました。", "Social sign-in failed.", "第三方登录失败。")}</p>` : ""}
-      ${oauth && !register ? `<div class="acct-socials">${oauth}<div class="acct-or">${L("또는 기존 아이디로 로그인","またはIDでログイン","Or sign in with a username","或使用用户名登录")}</div></div>` : ""}
+      ${oauthError ? `<p class="acct-error" role="alert">${h(oauthError)}</p>` : ""}
+      ${oauth ? `<div class="acct-socials">${oauth}<div class="acct-or">${register ? L("또는 아이디로 회원가입", "またはIDで新規登録", "Or sign up with a username", "或使用用户名注册") : L("또는 기존 아이디로 로그인", "またはIDでログイン", "Or sign in with a username", "或使用用户名登录")}</div></div>` : ""}
       <form data-account-form="${register ? "register" : "login"}">
         ${accountField(L("아이디", "ユーザーID", "Username", "用户名"), "username", "text", `autocomplete="username" required maxlength="40" ${register ? `minlength="2" placeholder="${L("한글·일문·영문·숫자·. _ - 2~40자", "2〜40文字", "2–40 characters", "2至40个字符")}"` : ""}`)}
         ${register ? `${accountField(L("이메일 (선택)", "メールアドレス（任意）", "Email (optional)", "邮箱（可选）"), "email", "email", 'autocomplete="email" maxlength="254"')}` : ""}
@@ -656,40 +724,554 @@ function accountVoteList(data) {
     )  : "")
   );
 }
-function accountAdmin(data) {
-  const stats = [
-    ["members", t("전체 회원", "会員数")],
-    ["activeSessions", t("유효 세션", "有効セッション")],
-    ["socialMembers", t("소셜 가입", "SNS登録")],
-    ["favorites", t("저장 대학", "保存大学")],
-    ["majors", t("저장 학과", "保存学科")],
-    ["votes", t("누적 투표", "総投票数")],
-  ];
-  const max = Math.max(1, ...data.activity.map((day) => day.members));
-  const table = `<div class="acct-table"><table><thead><tr>${[t("아이디", "ID"), t("닉네임", "ニックネーム"), t("가입 방식", "登録方法"), t("가입일", "登録日")].map((col) => `<th>${col}</th>`).join("")}</tr></thead>
-    <tbody>${data.recentMembers.map((m) => `<tr><td>${h(m.username)}</td><td>${h(m.nickname)}</td><td>${h(m.provider)}</td><td>${new Date(m.createdAt).toLocaleDateString(lang)}</td></tr>`).join("")}</tbody></table></div>`;
+function adminTime(value) {
+  if (!value) return "—";
+  const dt = new Date(value);
+  if (Number.isNaN(dt.getTime())) return "—";
+  return dt.toLocaleString(lang === "ko" ? "ko-KR" : lang === "ja" ? "ja-JP" : lang === "zh" ? "zh-CN" : "en-US", {
+    timeZone: "Asia/Seoul",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function adminRequestState(code) {
+  if (code >= 200 && code < 300) return "success";
+  if (code >= 400 && code < 500) return "input";
+  return "error";
+}
+
+function adminSyncFromUrl() {
+  if (adminUi.urlSynced) return;
+  const p = parse();
+  const rawTab = p.get("adminTab") || "";
+  if (["overview", "ai", "members", "quality"].includes(rawTab)) adminUi.tab = rawTab;
+  if (p.has("q")) adminUi.q = p.get("q") || "";
+  if (["all", "social", "local", "admin"].includes(p.get("state")))
+    adminUi.state = p.get("state");
+  if (["bf_only", "no_intl", "missing_logo"].includes(p.get("kind")))
+    adminUi.kind = p.get("kind");
+  if (["all", "success", "input", "error"].includes(p.get("status")))
+    adminUi.status = p.get("status");
+  if (["recent", "slow"].includes(p.get("order"))) adminUi.order = p.get("order");
+  const pg = parseInt(p.get("page"), 10);
+  adminUi.page = Number.isFinite(pg) && pg >= 0 ? pg : 0;
+  adminUi.urlSynced = true;
+}
+
+function adminSyncUrl() {
+  if (location.protocol === "file:") return;
+  const params = new URLSearchParams();
+  if (adminUi.tab !== "overview") params.set("tab", adminUi.tab);
+  if (adminUi.tab === "ai") {
+    if (adminUi.status !== "all") params.set("status", adminUi.status);
+    if (adminUi.order !== "recent") params.set("order", adminUi.order);
+  } else if (adminUi.tab === "members") {
+    if (adminUi.q.trim()) params.set("q", adminUi.q.trim());
+    if (adminUi.state !== "all") params.set("state", adminUi.state);
+  } else if (adminUi.tab === "quality") {
+    if (adminUi.kind !== "bf_only") params.set("kind", adminUi.kind);
+  }
+  if (adminUi.page > 0) params.set("page", String(adminUi.page));
+  const prefix = lang === "ko" ? "/" : "/" + lang + "/";
+  const url = prefix + "admin/" + (params.size ? "?" + params : "");
+  history.replaceState({ ...history.state, lang }, "", url);
+}
+
+function adminStatLabel(key) {
+  const L = accountText;
   return (
-    `<dl class="acct-scores acct-stats">${stats
-      .map(
-        ([key, label]) =>
-          `<div><dt>${label}</dt><dd>${count(data[key] ?? 0)}</dd></div>`,
-      )
-      .join("")}</dl>` +
-    accountPanel(
-      t("최근 7일 신규 가입", "過去7日間の新規登録"),
-      data.activity
-        .map(
-          (d) =>
-            `<div class="acct-activity"><time>${h(d.day)}</time><meter min="0" max="${max}" value="${d.members}"></meter><b>${count(d.members)}</b></div>`,
-        )
-        .join(""),
-    ) +
-    accountPanel(t("최근 가입 회원", "最近の登録者"), table)
+    {
+      universities: L("전체 대학", "全大学", "Universities", "全部大学"),
+      ranked: L("순위 산정 대학", "順位算定大学", "Ranked schools", "参与排名大学"),
+      pastResults: L("2026 입시결과", "2026 入試結果", "2026 results", "2026 录取结果"),
+      methods: L("2027 전형 예측", "2027 方式予想", "2027 forecasts", "2027 招生预测"),
+      admissions: L("유학생 전형", "留学生入試", "Intl admissions", "留学生招生"),
+      members: L("전체 회원", "総会員数", "Total members", "总会员数"),
+      socialMembers: L("소셜 가입 회원", "SNS登録会員", "Social members", "社交登录会员"),
+      votes: L("누적 투표", "累計投票", "Total votes", "累计投票"),
+      favorites: L("저장 대학", "保存大学", "Saved schools", "收藏大学"),
+      majors: L("저장 학과", "保存学科", "Saved majors", "收藏专业"),
+    }[key] || key
   );
 }
+
+function adminServiceName(raw) {
+  const L = accountText;
+  return (
+    {
+      "카탈로그 엔진 (RocksDB)": L("카탈로그 엔진 (RocksDB)", "カタログエンジン (RocksDB)", "Catalog Engine (RocksDB)", "目录引擎 (RocksDB)"),
+      "회원·투표 DB (SQLite)": L("회원·투표 DB (SQLite)", "会員・投票DB (SQLite)", "Accounts & Votes DB (SQLite)", "会员与投票数据库 (SQLite)"),
+      "Google 소셜 로그인": L("Google 소셜 로그인", "Google ログイン", "Google OAuth Sign-In", "Google 社交登录"),
+      "AI 입결 어시스턴트": L("AI 입결 어시스턴트", "AI 入試アシスタント", "AI Admissions Advisor", "AI 录取助手"),
+    }[raw] || raw
+  );
+}
+
+function adminActivityWidget(days) {
+  const L = accountText;
+  const labels = {
+    votes: L("대학 투표", "大学投票", "Votes", "大学投票"),
+    members: L("신규 가입", "新規登録", "Sign-ups", "新注册"),
+    ai: L("AI 요청", "AI利用", "AI requests", "AI请求"),
+  };
+  const metric = adminUi.metric;
+  const rows = [...(days || [])]
+    .sort((a, b) => a.day.localeCompare(b.day))
+    .map((day) => {
+      const primary = Number(day[metric] ?? 0);
+      const skipped = metric === "votes" ? Number(day.skips ?? 0) : 0;
+      return { day: day.day, primary, skipped, total: primary + skipped };
+    });
+  const max = Math.max(1, ...rows.map((r) => r.total));
+  const active = rows.find((r) => r.day === adminUi.day) || rows[rows.length - 1];
+  const unit = metric === "members" ? L("명", "人", "", "人") : L("건", "件", "", "次");
+  const totalSum = rows.reduce((sum, r) => sum + r.total, 0);
+  const describe = (r) =>
+    metric === "votes"
+      ? `${L("선호 선택", "選好選択", "Choices", "偏好选择")} ${count(r.primary)}${unit} · ${L("건너뛰기", "スキップ", "Skips", "跳过")} ${count(r.skipped)}${unit}`
+      : `${labels[metric]} ${count(r.primary)}${unit}`;
+  return `<section class="ops-panel ops-activity">
+    <div class="ops-section-heading">
+      <h2>${L("최근 7일", "過去7日間の", "Last 7 days ·", "近7天")} ${labels[metric]}</h2>
+      <div class="ops-mode" role="group" aria-label="${L("활동 지표", "活動指標", "Activity metric", "活动指标")}">
+        ${["votes", "members", "ai"]
+          .map(
+            (key) =>
+              `<button type="button" data-admin-metric="${key}" aria-pressed="${metric === key}">${labels[key]}</button>`,
+          )
+          .join("")}
+      </div>
+    </div>
+    ${
+      !active
+        ? `<p class="ops-empty">${L("조회할 활동 기록이 없습니다.", "活動記録はありません。", "No activity recorded.", "暂无活动记录。")}</p>`
+        : `
+      <div class="ops-legend">
+        <strong>${count(totalSum)}${unit}</strong>
+        <span>${metric === "votes" ? L("선택과 건너뛰기 합계", "選択とスキップの合計", "Choices and skips combined", "选择与跳过合计") : `${labels[metric]} ${L("합계", "合計", "total", "合计")}`}</span>
+      </div>
+      <div class="ops-plot" role="group" aria-label="${L("날짜별 상세 보기", "日別詳細", "Daily breakdown", "每日详情")}">
+        ${rows
+          .map(
+            (r) => `<button type="button" data-admin-day="${h(r.day)}" aria-pressed="${active.day === r.day}" aria-label="${h(r.day + " " + describe(r))}">
+              <span>${count(r.total)}</span>
+              <span class="ops-bar">
+                <i style="height:${(r.skipped / max) * 100}%"></i>
+                <i style="height:${(r.primary / max) * 100}%"></i>
+              </span>
+              <span>${h(r.day.slice(5, 10).replace("-", "/"))}</span>
+            </button>`,
+          )
+          .join("")}
+      </div>
+      <div class="ops-detail" aria-live="polite">
+        <strong>${h(active.day.slice(5, 10).replace("-", "/"))}</strong>
+        ${
+          metric === "votes"
+            ? `<span><i></i>${L("선호 선택", "選好選択", "Choices", "偏好选择")} ${count(active.primary)}${unit}</span>
+               <span><i></i>${L("건너뛰기", "スキップ", "Skips", "跳过")} ${count(active.skipped)}${unit}</span>`
+            : `<span><i></i>${h(describe(active))}</span>`
+        }
+      </div>`
+    }
+  </section>`;
+}
+
+function adminOverviewPanel(data) {
+  const L = accountText;
+  const services = data.services || [];
+  const healthy = services.filter((item) => item.status === "UP").length;
+  const topSchools = data.topUniversities || [];
+  const quality = data.qualityCounts || {};
+  const schoolName = (item) =>
+    h(lang === "en" && item.en ? item.en : lang === "ja" ? item.ja : item.ko || item.ja);
+  return `
+    <div class="ops-today">
+      <article><span>${L("오늘 선호 선택", "本日の選好選択", "Votes today", "今日投票")}</span><b>${count(data.votesToday ?? 0)}</b></article>
+      <article><span>${L("오늘 건너뛰기", "本日のスキップ", "Skips today", "今日跳过")}</span><b>${count(data.skipsToday ?? 0)}</b></article>
+      <article><span>${L("활성 로그인 세션", "有効セッション", "Active sessions", "活跃会话")}</span><b>${count(data.activeSessions ?? 0)}</b></article>
+      <button type="button" class="ops-today-link" data-admin-tab="ai"><span>${L("오늘 AI 요청 ↗", "本日のAI利用 ↗", "AI requests today ↗", "今日AI请求 ↗")}</span><b>${count(data.aiUsage?.requests ?? 0)}</b></button>
+    </div>
+    <div class="ops-wide-grid">
+      ${adminActivityWidget(data.activity)}
+      <section class="ops-panel ops-health">
+        <div class="ops-section-heading">
+          <h2>${L("서비스 상태", "サービス状態", "Service status", "服务状态")}</h2>
+          <span class="ops-status ${healthy === services.length ? "ok" : "warn"}">${healthy} / ${services.length} ${L("정상", "正常", "Healthy", "正常")}</span>
+        </div>
+        <ul class="ops-service-list">
+          ${services
+            .map(
+              (svc) => `<li><span>${h(adminServiceName(svc.name))}</span>
+                <b class="ops-status ${svc.status === "UP" ? "ok" : "warn"}">
+                  ${svc.status === "UP" ? L("정상", "正常", "UP", "正常") : svc.status === "DOWN" ? L("확인 필요", "要確認", "DOWN", "需检查") : L("미연결", "未設定", "Not set", "未连接")}
+                </b></li>`,
+            )
+            .join("")}
+        </ul>
+        <p class="ops-help">${L("조회 시점의 연결 상태입니다. 새로고침하면 다시 확인합니다.", "取得時点の接続状態です。更新すると再確認します。", "Live status at fetch time. Refresh to re-check.", "当前查询时刻的连接状态，点击刷新可重新检查。")}</p>
+        <button type="button" class="ops-text-link" data-admin-tab="ai" data-admin-status="error">${L("실패한 AI 요청 보기 →", "失敗したAIリクエストを見る →", "View failed AI requests →", "查看失败的AI请求 →")}</button>
+      </section>
+    </div>
+    <div class="ops-wide-grid">
+      <section class="ops-panel">
+        <div class="ops-section-heading">
+          <h2>${L("최근 7일 인기 대학 TOP 5", "過去7日間の人気大学 TOP 5", "Top 5 universities (7d)", "近7天热门大学 TOP 5")}</h2>
+          <button type="button" class="ops-text-link" data-nav="preference">${L("전체 순위 →", "全体順位 →", "Full ranking →", "全部排名 →")}</button>
+        </div>
+        ${
+          topSchools.length
+            ? `<ol class="ops-top-schools">${topSchools
+                .slice(0, 5)
+                .map((item, i) => {
+                  const rate = item.match_count
+                    ? Math.round((100 * item.win_count) / item.match_count)
+                    : 0;
+                  const u = map.get(item.id);
+                  return `<li>
+                    <span class="ops-rank ${i < 3 ? "top rank-" + (i + 1) : ""}">${i + 1}</span>
+                    ${u ? universityMark(u) : `<span class="mark" aria-hidden="true">${h(Array.from(item.ja || "U").slice(0, 2).join(""))}</span>`}
+                    <div class="ops-top-school-info">
+                      <button type="button" data-open="${h(item.id)}"><strong>${schoolName(item)}</strong></button>
+                      <div class="ops-winrate-bar" aria-hidden="true"><span style="width:${rate}%"></span></div>
+                    </div>
+                    <div class="ops-top-school-stat"><b>${rate}%</b><small>${count(item.win_count)}${L("승", "勝", "W", "胜")} / ${count(item.match_count)}${L("전", "戦", "M", "场")}</small></div>
+                  </li>`;
+                })
+                .join("")}</ol>`
+            : `<p class="ops-empty">${L("최근 7일 투표 기록이 없습니다.", "過去7日間の投票記録はありません。", "No votes recorded in the last 7 days.", "近7天暂无投票记录。")}</p>`
+        }
+      </section>
+      <section class="ops-panel">
+        <h2>${L("입결 데이터 점검", "入試データ点検", "Data quality checks", "录取数据检查")}</h2>
+        <div class="ops-quality-links">
+          <button type="button" data-admin-tab="quality" data-admin-kind="bf_only">
+            <span>${L("BF 전용 대학 (편차치 미산정)", "BF専用大学（偏差値未算定）", "BF-only universities (unranked)", "仅BF大学（未算偏差值）")}</span>
+            <strong>${count(quality.bfOnly ?? 0)} <small>${L("개교 →", "校 →", "→", "校 →")}</small></strong>
+          </button>
+          <button type="button" data-admin-tab="quality" data-admin-kind="no_intl">
+            <span>${L("유학생 전형 미수록 대학", "留学生入試未収録大学", "No international track recorded", "未收录留学生招生大学")}</span>
+            <strong>${count(quality.noIntl ?? 0)} <small>${L("개교 →", "校 →", "→", "校 →")}</small></strong>
+          </button>
+          <button type="button" data-admin-tab="quality" data-admin-kind="missing_logo">
+            <span>${L("대학 로고 미수록", "大学ロゴ未収録", "Missing university logo", "缺少大学标志")}</span>
+            <strong>${count(quality.missingLogo ?? 0)} <small>${L("개교 →", "校 →", "→", "校 →")}</small></strong>
+          </button>
+        </div>
+        <p class="ops-help">${L("대학·학과별 원본 카탈로그 지표를 읽기 전용으로 확인할 수 있습니다.", "大学別の原本カタログ指標を読み取り専用で確認できます。", "Inspect read-only catalog indicators per university.", "可只读查看各大学原始目录指标。")}</p>
+      </section>
+    </div>
+    <div class="ops-section-label">
+      <h2>${L("전체 집계", "全体集計", "Overall metrics", "总体统计")}</h2>
+      <button type="button" class="ops-text-link" data-admin-tab="members">${L("회원 조회 →", "会員一覧 →", "Browse members →", "查看会员 →")}</button>
+    </div>
+    <div class="ops-kpis">
+      ${(data.stats || [])
+        .map(
+          (item) =>
+            `<article class="ops-panel"><span>${h(adminStatLabel(item.key))}</span><strong>${count(item.value ?? 0)}</strong></article>`,
+        )
+        .join("")}
+    </div>`;
+}
+
+function adminAiPanel(data) {
+  const L = accountText;
+  const ai = data.aiUsage || { requests: 0, successes: 0, users: 0, average_ms: 0 };
+  const statuses = {
+    success: L("완료", "完了", "Success", "完成"),
+    input: L("입력 보완", "入力補完", "Input/Limit", "输入/限流"),
+    error: L("요청 실패", "失敗", "Failed", "请求失败"),
+  };
+  const allRows = data.recentAiRequests || [];
+  let filtered = allRows.filter(
+    (r) => adminUi.status === "all" || adminRequestState(r.status_code) === adminUi.status,
+  );
+  if (adminUi.order === "slow") {
+    filtered = [...filtered].sort((a, b) => (b.elapsed_ms || 0) - (a.elapsed_ms || 0));
+  }
+  const pageSize = 20;
+  const page = Math.min(adminUi.page, Math.max(0, Math.floor((filtered.length - 1) / pageSize)));
+  const start = page * pageSize;
+  const rows = filtered.slice(start, start + pageSize);
+  const hasNext = start + pageSize < filtered.length;
+  const rate = ai.requests ? ((100 * ai.successes) / ai.requests).toFixed(1) + "%" : "—";
+  const avgSec = ai.requests ? (ai.average_ms / 1000).toFixed(2) + L("초", "秒", "s", "秒") : "—";
+
+  return `
+    <div class="ops-kpis ops-kpis-4">
+      <article class="ops-panel"><span>${L("오늘 AI 요청", "本日のAI利用", "AI requests today", "今日AI请求")}</span><strong>${count(ai.requests)}</strong></article>
+      <article class="ops-panel"><span>${L("이용 회원", "利用会員", "Active users", "使用会员")}</span><strong>${count(ai.users)}</strong></article>
+      <article class="ops-panel"><span>${L("성공 응답", "成功応答", "Succeeded", "成功响应")}</span><strong>${count(ai.successes)}</strong></article>
+      <article class="ops-panel"><span>${L("실패·입력 보완", "失敗・入力補完", "Errors / Input", "失败·输入补全")}</span><strong>${count(Math.max(0, ai.requests - ai.successes))}</strong></article>
+    </div>
+    <section class="ops-panel">
+      <div class="ops-section-heading">
+        <h2>${L("AI 검색 이용 현황", "AI検索利用状況", "AI advisor usage", "AI搜索使用情况")}</h2>
+        <span class="ops-status ok">${L("회원 전용", "会員専用", "Members only", "会员专享")}</span>
+      </div>
+      <div class="ops-inline-stats">
+        <p>${L("오늘 성공률", "本日の成功率", "Success rate today", "今日成功率")} <b>${rate}</b></p>
+        <p>${L("평균 응답 시간", "平均応答時間", "Average latency", "平均响应时间")} <b>${avgSec}</b></p>
+      </div>
+      <p class="ops-help">${L("입력 보완, 호출 제한, 연결 실패도 비성공 응답에 포함됩니다. 질문 원문은 저장하지 않습니다.", "入力不備・回数制限・接続失敗も非成功に含まれます。質問本文は保存しません。", "Validation errors, rate limits, and provider failures count as non-success. Raw prompts are never stored.", "输入校验、限流与连接失败均计入非成功响应，不会保存提问原文。")}</p>
+      <div class="ops-day-list">
+        ${(data.activity || [])
+          .map(
+            (d) =>
+              `<div><span>${h(d.day.slice(5, 10).replace("-", "/"))}</span><b>${count(d.ai || 0)}${L("건", "件", "", "次")}</b></div>`,
+          )
+          .join("")}
+      </div>
+    </section>
+    <section class="ops-panel" id="admin-results">
+      <div class="ops-section-heading">
+        <h2>${L("AI 요청 기록", "AIリクエスト履歴", "AI request log", "AI请求记录")}</h2>
+        <span class="ops-help">${count(filtered.length)}${L("건", "件", "", "条")} / ${L("전체", "全体", "Total", "全部")} ${count(allRows.length)}${L("건", "件", "", "条")}</span>
+      </div>
+      <form class="ops-filters" data-admin-filter="ai">
+        <label>${L("응답 상태", "応答状態", "Status", "响应状态")}
+          <select name="status">
+            <option value="all" ${adminUi.status === "all" ? "selected" : ""}>${L("전체 상태", "すべて", "All statuses", "全部状态")}</option>
+            ${Object.entries(statuses)
+              .map(
+                ([key, label]) =>
+                  `<option value="${key}" ${adminUi.status === key ? "selected" : ""}>${h(label)}</option>`,
+              )
+              .join("")}
+          </select>
+        </label>
+        <label>${L("정렬", "並べ替え", "Sort", "排序")}
+          <select name="order">
+            <option value="recent" ${adminUi.order === "recent" ? "selected" : ""}>${L("최신순", "新着順", "Newest", "最新")}</option>
+            <option value="slow" ${adminUi.order === "slow" ? "selected" : ""}>${L("응답이 느린 순", "応答が遅い順", "Slowest first", "按耗时降序")}</option>
+          </select>
+        </label>
+        <button type="submit" class="acct-btn acct-primary">${L("조회", "検索", "Apply", "查询")}</button>
+        <button type="button" class="acct-btn" data-admin-reset="ai">${L("초기화", "リセット", "Reset", "重置")}</button>
+      </form>
+      ${
+        rows.length
+          ? `<div class="ops-request-list">${rows
+              .map((r) => {
+                const outcome = adminRequestState(r.status_code);
+                return `<article>
+                  <div>
+                    <div class="ops-user-line"><strong>${h(r.username)}</strong>${r.social ? `<span class="ops-social-badge">${L("소셜", "SNS", "Social", "社交")}</span>` : ""}</div>
+                    <small>${r.nickname ? h(r.nickname) + " · " : ""}${h(adminTime(r.created_at))}</small>
+                  </div>
+                  <span class="ops-status ${outcome === "success" ? "ok" : "warn"}">${h(statuses[outcome])} · ${r.status_code}</span>
+                  <b>${count(r.elapsed_ms ?? 0)} ms</b>
+                </article>`;
+              })
+              .join("")}</div>`
+          : `<p class="ops-empty">${L("조건에 맞는 요청 기록이 없습니다.", "条件に一致する履歴はありません。", "No matching AI requests.", "没有符合条件的请求记录。")}</p>`
+      }
+      ${adminPager(page, hasNext)}
+    </section>`;
+}
+
+function adminPager(page, hasNext) {
+  if (!page && !hasNext) return "";
+  const L = accountText;
+  return `<div class="acct-history-pages">
+    ${page > 0 ? `<button type="button" class="acct-btn" data-admin-page="${page - 1}">${L("이전", "前へ", "Previous", "上一页")}</button>` : ""}
+    <b aria-current="page">${page + 1}</b>
+    ${hasNext ? `<button type="button" class="acct-btn" data-admin-page="${page + 1}">${L("다음", "次へ", "Next", "下一页")}</button>` : ""}
+  </div>`;
+}
+
+function adminDirectoryPanel() {
+  const L = accountText;
+  const members = adminUi.tab === "members";
+  const listing = adminUi.listing;
+  const providerLabel = (p) =>
+    p === "google" ? "Google" : p === "kakao" ? "Kakao" : L("일반", "通常", "Local", "普通");
+  return `<section class="ops-panel" id="admin-results">
+    <div class="ops-section-heading">
+      <h2>${members ? L("회원 조회", "会員一覧", "Members", "会员查询") : L("입결·카탈로그 데이터 점검", "入試・カタログデータ点検", "Catalog data audit", "目录数据检查")}</h2>
+      ${listing ? `<span class="ops-help">${L("총", "合計", "Total", "共")} ${count(listing.total)}${members ? L("명", "名", "", "人") : L("개교", "校", "", "校")}</span>` : ""}
+    </div>
+    <form class="ops-filters" data-admin-filter="${members ? "members" : "quality"}">
+      ${
+        members
+          ? `<label class="ops-member-query">${L("회원 검색", "会員検索", "Search members", "搜索会员")}
+               <input type="search" name="q" maxlength="80" value="${h(adminUi.q)}" placeholder="${L("아이디, 이메일 또는 닉네임", "ID・メール・ニックネーム", "Username, email, or nickname", "用户名、邮箱或昵称")}">
+             </label>
+             <label>${L("계정 유형", "アカウント種別", "Account type", "账户类型")}
+               <select name="state">
+                 <option value="all" ${adminUi.state === "all" ? "selected" : ""}>${L("전체 계정", "すべて", "All accounts", "全部账户")}</option>
+                 <option value="social" ${adminUi.state === "social" ? "selected" : ""}>${L("소셜 가입", "SNS登録", "Social login", "社交登录")}</option>
+                 <option value="local" ${adminUi.state === "local" ? "selected" : ""}>${L("일반 가입", "通常登録", "Local account", "普通注册")}</option>
+                 <option value="admin" ${adminUi.state === "admin" ? "selected" : ""}>${L("관리자", "管理者", "Administrators", "管理员")}</option>
+               </select>
+             </label>`
+          : `<label>${L("점검 유형", "点検項目", "Audit check", "检查类型")}
+               <select name="kind">
+                 <option value="bf_only" ${adminUi.kind === "bf_only" ? "selected" : ""}>${L("BF 전용 대학 (편차치 미산정)", "BF専用大学（偏差値未算定）", "BF-only universities", "仅BF大学（未算偏差值）")}</option>
+                 <option value="no_intl" ${adminUi.kind === "no_intl" ? "selected" : ""}>${L("유학생 전형 미수록 대학", "留学生入試未収録大学", "No international track", "未收录留学生招生")}</option>
+                 <option value="missing_logo" ${adminUi.kind === "missing_logo" ? "selected" : ""}>${L("대학 로고 미수록", "大学ロゴ未収録", "Missing university logo", "缺少大学标志")}</option>
+               </select>
+             </label>`
+      }
+      <button type="submit" class="acct-btn acct-primary">${L("조회", "検索", "Apply", "查询")}</button>
+      <button type="button" class="acct-btn" data-admin-reset="${members ? "members" : "quality"}">${L("초기화", "リセット", "Reset", "重置")}</button>
+    </form>
+    ${!members ? `<p class="ops-help">${L("원본 카탈로그 지표를 읽기 전용으로 조회합니다. 집계값과 원본 데이터는 변경되지 않습니다.", "原本カタログを読み取り専用で照会します。データは変更されません。", "Read-only catalog inspection. No aggregated or source data is modified.", "只读查询原始目录指标，不会修改任何统计或源数据。")}</p>` : ""}
+    ${
+      adminUi.loading && !listing
+        ? `<p class="ops-empty">${L("불러오는 중…", "読み込み中…", "Loading…", "加载中…")}</p>`
+        : !listing
+          ? `<p class="acct-notice" role="alert">${L("목록을 불러오지 못했습니다. 다시 조회해 주세요.", "一覧を読み込めませんでした。", "Failed to load list.", "加载列表失败。")}</p>`
+          : !listing.items.length
+            ? `<p class="ops-empty">${L("조건에 맞는 결과가 없습니다.", "条件に一致する結果はありません。", "No matching records.", "没有符合条件的结果。")}</p>`
+            : members
+              ? `<div class="ops-member-list">${listing.items
+                  .map(
+                    (m) => `<article>
+                      <div>
+                        <div class="ops-user-line">
+                          <strong>${h(m.username)}</strong>
+                          ${m.social ? `<span class="ops-social-badge">${h(providerLabel(m.provider))}</span>` : ""}
+                        </div>
+                        <small>#${h(m.id)}${m.nickname ? " · " + h(m.nickname) : ""}${m.email ? " · " + h(m.email) : ""} · ${L("가입", "登録", "Joined", "注册")} ${h(adminTime(m.createdAt))} · ${L("관심 대학", "大学", "Schools", "大学")} ${count(m.favCount || 0)} / ${L("학과", "学科", "Majors", "专业")} ${count(m.majorCount || 0)}</small>
+                      </div>
+                      <div class="ops-member-badges">
+                        ${m.admin ? `<span class="ops-status">${L("관리자", "管理者", "Admin", "管理员")}</span>` : ""}
+                        <span class="ops-status ok">${L("활성", "有効", "Active", "活跃")}</span>
+                      </div>
+                    </article>`,
+                  )
+                  .join("")}</div>`
+              : `<div class="ops-quality-records">${listing.items
+                  .map((r) => {
+                    const u = map.get(r.id);
+                    const schoolTitle = h(
+                      lang === "en" && r.en ? r.en : lang === "ja" ? r.ja : r.ko || r.ja,
+                    );
+                    return `<article>
+                      <div class="ops-quality-school">
+                        ${u ? universityMark(u) : ""}
+                        <div>
+                          <small>${h(pref(r.pref))} · ${h(type(r.type))}${r.rank ? ` · #${r.rank}` : ""}</small>
+                          <h3>${schoolTitle}</h3>
+                          <code>${h(r.detail)}</code>
+                        </div>
+                      </div>
+                      <div class="ops-quality-value">
+                        <strong>${r.avg != null ? Number(r.avg).toFixed(1) : "BF"}</strong>
+                        <span>${L("모집단위", "募集単位", "units", "专业")} ${count(r.unitCount || 0)}</span>
+                        <button type="button" class="ops-text-link" data-open="${h(r.id)}">${L("대학 정보 확인 →", "大学詳細を見る →", "Inspect school →", "查看大学 →")}</button>
+                      </div>
+                    </article>`;
+                  })
+                  .join("")}</div>`
+    }
+    ${listing ? adminPager(listing.page, listing.hasNext) : ""}
+  </section>`;
+}
+
+function accountAdmin(data) {
+  const L = accountText;
+  const adminTabs = [
+    ["overview", L("운영 개요", "運営概要", "Overview", "运营概览")],
+    ["ai", L("AI 이용", "AI利用", "AI Usage", "AI 使用")],
+    ["members", L("회원 조회", "会員一覧", "Members", "会员查询")],
+    ["quality", L("데이터 품질", "データ品質", "Data Quality", "数据质量")],
+  ];
+  const operator = data.operatorEmail
+    ? `${data.operator} (${data.operatorEmail})`
+    : data.operator;
+  return `<div class="ops-board">
+    <section class="ops-banner">
+      <div>
+        <p class="ops-eyebrow">J-UNIRANK · ADMIN</p>
+        <h1>${L("사이트 운영 현황", "サイト運営状況", "Site Operations Console", "站点运营看板")}</h1>
+        <small>${h(operator)} · ${h(adminTime(data.generatedAt))} KST · ${L("2026 입시결과 · 2027 편차치", "2026 入試結果・2027 偏差値", "2026 Results · 2027 Hensachi", "2026 录取结果 · 2027 偏差值")}</small>
+      </div>
+      <div class="ops-banner-actions">
+        <a class="acct-btn" href="/docs" target="_blank" rel="noopener noreferrer">${L("API 문서 ↗", "API仕様 ↗", "API Docs ↗", "API 文档 ↗")}</a>
+        ${accountLink("mypage", L("마이페이지", "マイページ", "My page", "我的主页"))}
+        <button type="button" class="acct-btn acct-primary" data-admin-refresh ${adminUi.loading ? "disabled" : ""}>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 5"/></svg>
+          ${adminUi.loading ? L("갱신 중", "更新中", "Refreshing", "刷新中") : L("새로고침", "更新", "Refresh", "刷新")}
+        </button>
+      </div>
+    </section>
+    <nav class="ops-tabs" aria-label="${L("관리자 메뉴", "管理者メニュー", "Admin menu", "管理菜单")}">
+      ${adminTabs
+        .map(
+          ([id, label]) =>
+            `<button type="button" data-admin-tab="${id}" class="${adminUi.tab === id ? "active" : ""}" ${adminUi.tab === id ? 'aria-current="page"' : ""}>${h(label)}</button>`,
+        )
+        .join("")}
+    </nav>
+    ${
+      adminUi.tab === "overview"
+        ? adminOverviewPanel(data)
+        : adminUi.tab === "ai"
+          ? adminAiPanel(data)
+          : adminDirectoryPanel()
+    }
+  </div>`;
+}
+
+async function adminLoad(forceOverview = false) {
+  const user = account.user;
+  const node = $("#acct-load");
+  if (!node || !user?.admin || s.tab !== "admin") return;
+  adminUi.loading = true;
+  adminUi.error = "";
+  if (adminUi.overview) node.innerHTML = accountAdmin(adminUi.overview);
+  try {
+    const tasks = [];
+    if (!adminUi.overview || forceOverview) {
+      tasks.push(
+        accountRequest("/admin/overview").then((res) => {
+          adminUi.overview = res;
+        }),
+      );
+    }
+    if (adminUi.tab === "members") {
+      const qs = new URLSearchParams({
+        q: adminUi.q.trim(),
+        state: adminUi.state,
+        page: String(adminUi.page),
+      });
+      tasks.push(
+        accountRequest("/admin/members?" + qs).then((res) => {
+          adminUi.listing = res;
+        }),
+      );
+    } else if (adminUi.tab === "quality") {
+      const qs = new URLSearchParams({
+        kind: adminUi.kind,
+        page: String(adminUi.page),
+      });
+      tasks.push(
+        accountRequest("/admin/quality?" + qs).then((res) => {
+          adminUi.listing = res;
+        }),
+      );
+    }
+    await Promise.all(tasks);
+    if (!node.isConnected || account.user !== user || s.tab !== "admin") return;
+    adminUi.loading = false;
+    adminSyncUrl();
+    node.innerHTML = accountAdmin(adminUi.overview);
+  } catch (error) {
+    if (!node.isConnected || account.user !== user || s.tab !== "admin") return;
+    adminUi.loading = false;
+    const expired = error.reload || error.status === 401;
+    node.innerHTML = `<p class="acct-notice" role="alert">${t("운영 현황을 불러오지 못했어요.", "運営状況を読み込めませんでした。")} <button class="acct-link" data-user-action="${expired ? "refresh" : "reload"}">${t("다시 시도", "再試行")}</button></p>`;
+  }
+}
+
 function accountRecords(admin) {
   const user = account.user;
   if (admin ? !user?.admin : !user && !account.visits.length) return accountGate(s.tab);
+  if (admin) adminSyncFromUrl();
   const recent = admin || (user && !account.visits.length)
     ? ""
     : accountPanel(
@@ -712,25 +1294,26 @@ function accountRecords(admin) {
   const permitted = admin ? user?.admin : !!user;
   if (permitted)
     queueMicrotask(async () => {
+      if (admin) {
+        await adminLoad(!adminUi.overview);
+        return;
+      }
       const node = $("#acct-load");
       if (!node || account.user !== user) return;
       try {
-        const data = admin
-          ? await accountRequest("/admin")
-          : await voteHistory(parse().get("page"));
+        const data = await voteHistory(parse().get("page"));
         if (node.isConnected && account.user === user)
-          node.innerHTML = admin ? accountAdmin(data) : accountVoteList(data);
+          node.innerHTML = accountVoteList(data);
       } catch (error) {
         if (!node.isConnected || account.user !== user) return;
         const expired = error.reload || error.status === 401;
         node.innerHTML = `<p class="acct-notice" role="alert">${t("기록을 불러오지 못했어요.", "記録を読み込めませんでした。")} <button class="acct-link" data-user-action="${expired ? "refresh" : "reload"}">${t("다시 시도", "再試行")}</button></p>`;
       }
     });
-  return `<div class="acct-space">${admin ? `<div class="acct-section"><div><strong class="acct-label">ADMIN CONSOLE</strong><h1>${t("관리자 대시보드", "管理ダッシュボード")}</h1></div>
-    ${accountLink("mypage", t("마이페이지", "マイページ"))}</div>` : ""}
+  return `<div class="acct-space">
     ${
       permitted
-        ? `<div id="acct-load" aria-live="polite">${t("불러오는 중…", "読み込み中…")}</div>`
+        ? `<div id="acct-load" aria-live="polite">${admin && adminUi.overview ? accountAdmin(adminUi.overview) : t("불러오는 중…", "読み込み中…")}</div>`
         : accountEmpty(
             admin
               ? t("관리자 권한이 필요해요.", "管理者権限が必要です。")
@@ -858,6 +1441,29 @@ function accountPage() {
 
 document.addEventListener("submit", async (ev) => {
   const form = ev.target;
+  if (form.dataset?.adminFilter) {
+    ev.preventDefault();
+    const kind = form.dataset.adminFilter;
+    const fd = new FormData(form);
+    adminUi.page = 0;
+    if (kind === "ai") {
+      adminUi.status = String(fd.get("status") || "all");
+      adminUi.order = String(fd.get("order") || "recent");
+      adminSyncUrl();
+      if ($("#acct-load") && adminUi.overview)
+        $("#acct-load").innerHTML = accountAdmin(adminUi.overview);
+    } else if (kind === "members") {
+      adminUi.q = String(fd.get("q") || "");
+      adminUi.state = String(fd.get("state") || "all");
+      adminUi.listing = null;
+      await adminLoad(false);
+    } else if (kind === "quality") {
+      adminUi.kind = String(fd.get("kind") || "bf_only");
+      adminUi.listing = null;
+      await adminLoad(false);
+    }
+    return;
+  }
   const action = form.dataset.accountForm;
   if (!action) return;
   ev.preventDefault();
@@ -942,6 +1548,10 @@ document.addEventListener("input", (ev) => {
   $("#acct-lists").innerHTML = accountLists();
 });
 document.addEventListener("change", (ev) => {
+  if (ev.target.closest?.("form[data-admin-filter]") && ev.target.tagName === "SELECT") {
+    ev.target.form?.requestSubmit();
+    return;
+  }
   if (ev.target.id !== "acct-sort") return;
   account.sort = ev.target.value;
   $("#acct-lists").innerHTML = accountLists();
@@ -962,6 +1572,70 @@ async function saveAccountScores(form) {
     toast(t("점수를 계정에 저장했어요.", "成績を保存しました。"));
 }
 document.addEventListener("click", async (ev) => {
+  const adminBtn = ev.target.closest(
+    "button[data-admin-tab], button[data-admin-refresh], button[data-admin-metric], button[data-admin-day], button[data-admin-page], button[data-admin-reset]",
+  );
+  if (adminBtn && !adminBtn.disabled) {
+    const d = adminBtn.dataset;
+    if ("adminRefresh" in d) {
+      adminUi.listing = null;
+      await adminLoad(true);
+      return;
+    }
+    if (d.adminMetric) {
+      adminUi.metric = d.adminMetric;
+      if ($("#acct-load") && adminUi.overview)
+        $("#acct-load").innerHTML = accountAdmin(adminUi.overview);
+      return;
+    }
+    if (d.adminDay) {
+      adminUi.day = d.adminDay;
+      if ($("#acct-load") && adminUi.overview)
+        $("#acct-load").innerHTML = accountAdmin(adminUi.overview);
+      return;
+    }
+    if (d.adminReset) {
+      adminUi.page = 0;
+      if (d.adminReset === "ai") {
+        adminUi.status = "all";
+        adminUi.order = "recent";
+        adminSyncUrl();
+        if ($("#acct-load") && adminUi.overview)
+          $("#acct-load").innerHTML = accountAdmin(adminUi.overview);
+      } else if (d.adminReset === "members") {
+        adminUi.q = "";
+        adminUi.state = "all";
+        adminUi.listing = null;
+        await adminLoad(false);
+      } else if (d.adminReset === "quality") {
+        adminUi.kind = "bf_only";
+        adminUi.listing = null;
+        await adminLoad(false);
+      }
+      return;
+    }
+    if (d.adminTab) {
+      adminUi.tab = d.adminTab;
+      adminUi.page = 0;
+      if (d.adminStatus) adminUi.status = d.adminStatus;
+      if (d.adminKind) adminUi.kind = d.adminKind;
+      adminUi.listing = null;
+      await adminLoad(false);
+      return;
+    }
+    if (d.adminPage != null) {
+      adminUi.page = Math.max(0, parseInt(d.adminPage, 10) || 0);
+      if (adminUi.tab === "ai") {
+        adminSyncUrl();
+        if ($("#acct-load") && adminUi.overview)
+          $("#acct-load").innerHTML = accountAdmin(adminUi.overview);
+      } else {
+        await adminLoad(false);
+      }
+      $("#admin-results")?.scrollIntoView({ block: "start" });
+      return;
+    }
+  }
   const button = ev.target.closest(
     "button[data-user-action], button[data-bookmark]",
   );

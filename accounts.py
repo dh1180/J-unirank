@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlencode, urlsplit
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import RedirectResponse
 
 from ranking import ROOT, read
@@ -26,6 +26,7 @@ from seo import public_origin
 
 router = APIRouter(prefix="/api/account", tags=["account"])
 SESSION_AGE = 14 * 86400
+KST = timezone(timedelta(hours=9))
 NO_STORE = {"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"}
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -48,8 +49,17 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
 CREATE TABLE IF NOT EXISTS oauth_states (
     digest TEXT PRIMARY KEY,
-    expires INTEGER NOT NULL
+    expires INTEGER NOT NULL,
+    next_path TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS advisor_logs (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    status_code INTEGER NOT NULL,
+    elapsed_ms INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS advisor_logs_created ON advisor_logs(created_at);
 """
 _init_lock = threading.Lock()
 _initialized = set()
@@ -71,6 +81,13 @@ def database():
             if initialize:
                 conn.execute("PRAGMA journal_mode=WAL")
                 conn.executescript(_SCHEMA)
+                oauth_cols = {
+                    row[1] for row in conn.execute("PRAGMA table_info(oauth_states)")
+                }
+                if "next_path" not in oauth_cols:
+                    conn.execute(
+                        "ALTER TABLE oauth_states ADD COLUMN next_path TEXT NOT NULL DEFAULT ''"
+                    )
                 _initialized.add(path)
         except Exception:
             conn.close()
@@ -225,8 +242,45 @@ def _grant(conn, request, response, user_id):
     )
 
 
+def _admin_ids():
+    return {
+        item.strip()
+        for item in os.getenv("JU_ADMIN_IDS", "").split(",")
+        if item.strip()
+    }
+
+
+def _admin_emails():
+    return {
+        item.strip().lower()
+        for item in os.getenv("JU_ADMIN_EMAILS", "").split(",")
+        if item.strip()
+    }
+
+
 def _admin(user):
-    return str(user["id"]) in os.getenv("JU_ADMIN_IDS", "").replace(" ", "").split(",")
+    if not user:
+        return False
+    if str(user["id"]) in _admin_ids():
+        return True
+    # Only provider-verified Google emails may grant email-based admin access.
+    # Local signup emails are unverified and must never grant administrator rights.
+    if user["provider"] == "google" and user["email"]:
+        return user["email"].strip().lower() in _admin_emails()
+    return False
+
+
+def log_advisor_request(user_id, status_code, elapsed_ms):
+    """Store AI request metadata only; never persist raw user question text."""
+    try:
+        with database() as conn:
+            conn.execute(
+                """INSERT INTO advisor_logs(user_id, status_code, elapsed_ms, created_at)
+                   VALUES(?,?,?,?)""",
+                (user_id, int(status_code), max(0, int(elapsed_ms)), int(time.time())),
+            )
+    except sqlite3.Error:
+        pass
 
 
 def _public(user):
@@ -602,12 +656,75 @@ def edit_state(
         return _result(request, response, _lookup(conn, request))
 
 
+def _require_admin(request):
+    user = require_user(request)
+    if not _admin(user):
+        raise HTTPException(403, "관리자만 확인할 수 있습니다.")
+    return user
+
+
+def _table_exists(conn, name):
+    return bool(
+        conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)
+        ).fetchone()
+    )
+
+
+def _quality_rows(request, kind):
+    schools = getattr(request.app.state, "schools", {}) or {}
+    items = []
+    for school in schools.values():
+        if kind == "bf_only":
+            if school.get("avg") is not None:
+                continue
+            detail = f"모집단위 {len(school.get('units', []))}개 · 편차치 미산정 (BF)"
+        elif kind == "no_intl":
+            if school.get("cuts"):
+                continue
+            avg = school.get("avg")
+            detail = (
+                f"평균 편차치 {avg:.3f}" if avg is not None else "BF 전용 대학"
+            ) + " · 유학생 전형 미수록"
+        elif kind == "missing_logo":
+            if school.get("logo"):
+                continue
+            operator = (school.get("profile") or {}).get("operator") or ""
+            detail = operator or "대학 로고 미수록"
+        else:
+            raise HTTPException(400, "점검 유형을 확인해 주세요.")
+        items.append(
+            {
+                "id": school["id"],
+                "ko": school.get("ko") or school["ja"],
+                "ja": school["ja"],
+                "en": school.get("en") or "",
+                "pref": school.get("pref") or "",
+                "type": school.get("type") or "",
+                "avg": school.get("avg"),
+                "rank": school.get("rank"),
+                "unitCount": len(school.get("units", [])),
+                "cutCount": len(school.get("cuts", [])),
+                "hasLogo": bool(school.get("logo")),
+                "detail": detail,
+            }
+        )
+    items.sort(
+        key=lambda row: (
+            row["rank"] is None,
+            row["rank"] or 999999,
+            -row["unitCount"],
+            row["ja"],
+        )
+    )
+    return items
+
+
 @router.get("/admin")
 def admin(request: Request, response: Response):
-    if not _admin(require_user(request)):
-        raise HTTPException(403, "관리자만 확인할 수 있습니다.")
+    _require_admin(request)
     response.headers.update(NO_STORE)
-    today = datetime.now(timezone(timedelta(hours=9))).date()
+    today = datetime.now(KST).date()
     with database() as conn:
 
         def count(sql, params=()):
@@ -635,7 +752,7 @@ def admin(request: Request, response: Response):
                 "SELECT sum(json_array_length(state,'$.majors')) FROM users"
             ),
             "votes": count("SELECT sum(wins) FROM vote_ratings")
-            if count("SELECT count(*) FROM sqlite_master WHERE name='vote_ratings'")
+            if _table_exists(conn, "vote_ratings")
             else 0,
             "recentMembers": [
                 _public(u)
@@ -648,6 +765,328 @@ def admin(request: Request, response: Response):
                 for day in (today - timedelta(days=i) for i in reversed(range(7)))
             ],
         }
+
+
+@router.get("/admin/overview")
+def admin_overview(request: Request, response: Response):
+    operator = _require_admin(request)
+    response.headers.update(NO_STORE)
+    now_dt = datetime.now(KST)
+    today = now_dt.date()
+    today_key = str(today)
+    day_keys = [str(today - timedelta(days=i)) for i in reversed(range(7))]
+    week_start = int(
+        datetime.combine(
+            today - timedelta(days=6), datetime.min.time(), tzinfo=KST
+        ).timestamp()
+    )
+    today_start = int(
+        datetime.combine(today, datetime.min.time(), tzinfo=KST).timestamp()
+    )
+    schools = getattr(request.app.state, "schools", {}) or {}
+    info = getattr(request.app.state, "info", {}) or {}
+
+    with database() as conn:
+
+        def count(sql, params=()):
+            return conn.execute(sql, params).fetchone()[0] or 0
+
+        members_total = count("SELECT count(*) FROM users")
+        social_members = count("SELECT count(*) FROM users WHERE provider!='local'")
+        active_sessions = count(
+            "SELECT count(*) FROM sessions WHERE expires>?", (time.time(),)
+        )
+        favorites_total = count(
+            "SELECT sum(json_array_length(state,'$.fav')) FROM users"
+        )
+        majors_total = count(
+            "SELECT sum(json_array_length(state,'$.majors')) FROM users"
+        )
+        has_ratings = _table_exists(conn, "vote_ratings")
+        has_history = _table_exists(conn, "vote_history")
+        has_recent = _table_exists(conn, "vote_recent")
+        votes_total = count("SELECT sum(wins) FROM vote_ratings") if has_ratings else 0
+
+        member_days = dict(
+            conn.execute(
+                """SELECT date(created_at,'unixepoch','+9 hours'), count(*)
+                   FROM users WHERE created_at>=? GROUP BY 1""",
+                (week_start,),
+            )
+        )
+        ai_days = dict(
+            conn.execute(
+                """SELECT date(created_at,'unixepoch','+9 hours'), count(*)
+                   FROM advisor_logs WHERE created_at>=? GROUP BY 1""",
+                (week_start,),
+            )
+        )
+
+        vote_days = {key: 0 for key in day_keys}
+        skip_days = {key: 0 for key in day_keys}
+        wins_7d = {}
+        matches_7d = {}
+
+        if has_history:
+            for day, n_votes in conn.execute(
+                """SELECT date(created_at,'unixepoch','+9 hours'), count(*)
+                   FROM vote_history WHERE selected IS NOT NULL AND created_at>=?
+                   GROUP BY 1""",
+                (week_start,),
+            ):
+                if day in vote_days:
+                    vote_days[day] += n_votes
+            for day, n_skips in conn.execute(
+                """SELECT date(created_at,'unixepoch','+9 hours'), count(*)
+                   FROM vote_history WHERE selected IS NULL AND created_at>=?
+                   GROUP BY 1""",
+                (week_start,),
+            ):
+                if day in skip_days:
+                    skip_days[day] += n_skips
+            for a, b, selected in conn.execute(
+                """SELECT a, b, selected FROM vote_history
+                   WHERE selected IS NOT NULL AND created_at>=?""",
+                (week_start,),
+            ):
+                matches_7d[a] = matches_7d.get(a, 0) + 1
+                matches_7d[b] = matches_7d.get(b, 0) + 1
+                wins_7d[selected] = wins_7d.get(selected, 0) + 1
+
+        if has_recent:
+            for day, n_votes in conn.execute(
+                """SELECT date(created_at,'unixepoch','+9 hours'), count(*)
+                   FROM vote_recent WHERE owner LIKE 'g:%' AND created_at>=?
+                   GROUP BY 1""",
+                (week_start,),
+            ):
+                if day in vote_days:
+                    vote_days[day] += n_votes
+            for winner, loser in conn.execute(
+                """SELECT winner, loser FROM vote_recent
+                   WHERE owner LIKE 'g:%' AND created_at>=?""",
+                (week_start,),
+            ):
+                matches_7d[winner] = matches_7d.get(winner, 0) + 1
+                matches_7d[loser] = matches_7d.get(loser, 0) + 1
+                wins_7d[winner] = wins_7d.get(winner, 0) + 1
+
+        ai_row = conn.execute(
+            """SELECT count(*) AS requests,
+                      sum(CASE WHEN status_code BETWEEN 200 AND 299 THEN 1 ELSE 0 END) AS successes,
+                      count(DISTINCT user_id) AS users,
+                      coalesce(avg(elapsed_ms), 0) AS average_ms
+               FROM advisor_logs WHERE created_at>=?""",
+            (today_start,),
+        ).fetchone()
+        ai_usage = {
+            "requests": ai_row["requests"] or 0,
+            "successes": ai_row["successes"] or 0,
+            "users": ai_row["users"] or 0,
+            "average_ms": round(ai_row["average_ms"] or 0),
+        }
+        recent_ai = [
+            {
+                "username": row["username"] or f"user:{row['user_id'] or 0}",
+                "nickname": row["nickname"],
+                "social": bool(row["provider"] and row["provider"] != "local"),
+                "status_code": row["status_code"],
+                "elapsed_ms": row["elapsed_ms"],
+                "created_at": datetime.fromtimestamp(row["created_at"], UTC).isoformat(),
+            }
+            for row in conn.execute(
+                """SELECT l.user_id, l.status_code, l.elapsed_ms, l.created_at,
+                          u.username, u.nickname, u.provider
+                   FROM advisor_logs l
+                   LEFT JOIN users u ON u.id = l.user_id
+                   ORDER BY l.created_at DESC, l.id DESC LIMIT 100"""
+            )
+        ]
+
+    top_schools = []
+    for school_id, matches in sorted(
+        matches_7d.items(),
+        key=lambda item: (
+            -(wins_7d.get(item[0], 0)),
+            -item[1],
+            item[0],
+        ),
+    )[:5]:
+        school = schools.get(school_id)
+        if not school:
+            continue
+        top_schools.append(
+            {
+                "id": school_id,
+                "ko": school.get("ko") or school["ja"],
+                "ja": school["ja"],
+                "en": school.get("en") or "",
+                "hasLogo": bool(school.get("logo")),
+                "win_count": wins_7d.get(school_id, 0),
+                "match_count": matches,
+            }
+        )
+
+    bf_only = sum(1 for row in schools.values() if row.get("avg") is None)
+    no_intl = sum(1 for row in schools.values() if not row.get("cuts"))
+    missing_logo = sum(1 for row in schools.values() if not row.get("logo"))
+    ai_ready = all(
+        os.getenv(key, "").strip() for key in ("JU_AI_API_KEY", "JU_AI_MODEL")
+    )
+
+    services = [
+        {
+            "name": "카탈로그 엔진 (RocksDB)",
+            "status": "UP" if schools else "DOWN",
+        },
+        {
+            "name": "회원·투표 DB (SQLite)",
+            "status": "UP",
+        },
+        {
+            "name": "Google 소셜 로그인",
+            "status": "UP" if _oauth_config(request, "google") else "UNCONFIGURED",
+        },
+        {
+            "name": "AI 입결 어시스턴트",
+            "status": "UP" if ai_ready else "UNCONFIGURED",
+        },
+    ]
+
+    stats = [
+        {"key": "universities", "value": info.get("universities", len(schools))},
+        {
+            "key": "ranked",
+            "value": info.get(
+                "ranked", sum(1 for row in schools.values() if row.get("rank") is not None)
+            ),
+        },
+        {"key": "pastResults", "value": info.get("pastResults", 0)},
+        {"key": "methods", "value": info.get("methods", 0)},
+        {"key": "admissions", "value": info.get("admissions", 0)},
+        {"key": "members", "value": members_total},
+        {"key": "socialMembers", "value": social_members},
+        {"key": "votes", "value": votes_total},
+        {"key": "favorites", "value": favorites_total},
+        {"key": "majors", "value": majors_total},
+    ]
+
+    return {
+        "operator": operator["nickname"] or operator["username"],
+        "operatorEmail": operator["email"],
+        "generatedAt": now_dt.isoformat(),
+        "votesToday": vote_days.get(today_key, 0),
+        "skipsToday": skip_days.get(today_key, 0),
+        "activeSessions": active_sessions,
+        "socialMembers": social_members,
+        "activity": [
+            {
+                "day": day,
+                "votes": vote_days.get(day, 0),
+                "skips": skip_days.get(day, 0),
+                "members": member_days.get(day, 0),
+                "ai": ai_days.get(day, 0),
+            }
+            for day in day_keys
+        ],
+        "services": services,
+        "topUniversities": top_schools,
+        "qualityCounts": {
+            "bfOnly": bf_only,
+            "noIntl": no_intl,
+            "missingLogo": missing_logo,
+        },
+        "stats": stats,
+        "aiUsage": ai_usage,
+        "recentAiRequests": recent_ai,
+    }
+
+
+@router.get("/admin/members")
+def admin_members(
+    request: Request,
+    response: Response,
+    q: Annotated[str, Query(max_length=80)] = "",
+    state: Annotated[str, Query(max_length=20)] = "all",
+    page: Annotated[int, Query(ge=0, le=10000)] = 0,
+):
+    _require_admin(request)
+    response.headers.update(NO_STORE)
+    if state not in {"all", "social", "local", "admin"}:
+        raise HTTPException(400, "계정 상태 필터를 확인해 주세요.")
+    page_size = 20
+    term = q.strip().casefold()
+
+    with database() as conn:
+        rows = conn.execute(
+            """SELECT id, username, nickname, email, provider, created_at,
+                      coalesce(json_array_length(state, '$.fav'), 0) AS fav_count,
+                      coalesce(json_array_length(state, '$.majors'), 0) AS major_count
+               FROM users ORDER BY created_at DESC, id DESC"""
+        ).fetchall()
+
+    matched = []
+    for row in rows:
+        is_admin = _admin(row)
+        is_social = row["provider"] != "local"
+        if state == "social" and not is_social:
+            continue
+        if state == "local" and is_social:
+            continue
+        if state == "admin" and not is_admin:
+            continue
+        if term:
+            haystack = (
+                f"{row['username']} {row['nickname']} {row['email']}".casefold()
+            )
+            if term not in haystack:
+                continue
+        matched.append(
+            {
+                "id": row["id"],
+                "username": row["username"],
+                "nickname": row["nickname"],
+                "email": row["email"],
+                "provider": row["provider"],
+                "social": is_social,
+                "admin": is_admin,
+                "createdAt": datetime.fromtimestamp(row["created_at"], UTC).isoformat(),
+                "favCount": row["fav_count"],
+                "majorCount": row["major_count"],
+            }
+        )
+
+    total = len(matched)
+    start = page * page_size
+    items = matched[start : start + page_size]
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "hasNext": start + page_size < total,
+    }
+
+
+@router.get("/admin/quality")
+def admin_quality(
+    request: Request,
+    response: Response,
+    kind: Annotated[str, Query(max_length=32)] = "bf_only",
+    page: Annotated[int, Query(ge=0, le=10000)] = 0,
+):
+    _require_admin(request)
+    response.headers.update(NO_STORE)
+    rows = _quality_rows(request, kind)
+    page_size = 20
+    total = len(rows)
+    start = page * page_size
+    return {
+        "kind": kind,
+        "items": rows[start : start + page_size],
+        "total": total,
+        "page": page,
+        "hasNext": start + page_size < total,
+    }
 
 
 # No social providers are advertised on a host without a registered callback.
@@ -665,34 +1104,62 @@ _providers = {
 }
 
 
+_SAFE_NEXT_RE = re.compile(
+    r"^(?:/(?:ja|en|zh))?/(?:mypage/(?:history/|compare/)?|admin/|ai/|vs/|universities/|admissions/compare/|ranking/)$"
+)
+
+
+def _safe_next(path):
+    if not isinstance(path, str):
+        return ""
+    value = path.strip()
+    if not value or len(value) > 120 or not _SAFE_NEXT_RE.fullmatch(value):
+        return ""
+    return value
+
+
 def _oauth_config(request, provider):
     base = public_origin()
     if provider not in _providers or base != f"https://{request.url.netloc}":
         return None
-    client = os.getenv(f"JU_{provider.upper()}_CLIENT_ID")
-    secret = os.getenv(f"JU_{provider.upper()}_CLIENT_SECRET")
-    if client and secret:
-        return {
-            "client_id": client,
-            "client_secret": secret,
-            "redirect_uri": f"{base}/api/account/oauth/{provider}/callback",
-        }
-    return None
+    client = os.getenv(f"JU_{provider.upper()}_CLIENT_ID", "").strip()
+    secret = os.getenv(f"JU_{provider.upper()}_CLIENT_SECRET", "").strip()
+    if not (client and secret):
+        return None
+    custom_uri = os.getenv(f"JU_{provider.upper()}_REDIRECT_URI", "").strip()
+    if custom_uri:
+        parsed = urlsplit(custom_uri)
+        if (
+            f"{parsed.scheme}://{parsed.netloc}".lower() != base
+            or parsed.query
+            or parsed.fragment
+            or not parsed.path.startswith("/")
+        ):
+            return None
+        redirect_uri = custom_uri
+    else:
+        redirect_uri = f"{base}/api/account/oauth/{provider}/callback"
+    return {
+        "client_id": client,
+        "client_secret": secret,
+        "redirect_uri": redirect_uri,
+    }
 
 
 @router.get("/oauth/{provider}")
-def authorize(request: Request, provider: str):
+def authorize(request: Request, provider: str, next: str = ""):
     config = _oauth_config(request, provider)
     if not config:
         raise HTTPException(404, "이 로그인 방법은 사용할 수 없습니다.")
     rate_limit(request, "oauth", 20, 300)
     state = secrets.token_urlsafe(32)
     cookie = secrets.token_urlsafe(32)
+    next_path = _safe_next(next)
     with database() as conn:
         conn.execute("DELETE FROM oauth_states WHERE expires<=?", (time.time(),))
         conn.execute(
-            "INSERT INTO oauth_states VALUES(?,?)",
-            (_digest(f"{provider}:{cookie}:{state}"), int(time.time()) + 600),
+            "INSERT INTO oauth_states(digest, expires, next_path) VALUES(?,?,?)",
+            (_digest(f"{provider}:{cookie}:{state}"), int(time.time()) + 600, next_path),
         )
     params = {
         "client_id": config["client_id"],
@@ -701,7 +1168,8 @@ def authorize(request: Request, provider: str):
         "response_type": "code",
     }
     if provider == "google":
-        params["scope"] = "openid profile"
+        params["scope"] = "openid profile email"
+        params["prompt"] = "select_account"
     response = RedirectResponse(
         _providers[provider][0] + "?" + urlencode(params),
         status_code=303,
@@ -746,51 +1214,87 @@ def _provider_json(url, form=None, token=None):
 
 
 @router.get("/oauth/{provider}/callback")
-def callback(request: Request, provider: str, state: str = "", code: str = ""):
-    failed = RedirectResponse(
-        "/#tab=login&error=oauth", status_code=303, headers=NO_STORE
-    )
+def callback(
+    request: Request,
+    provider: str,
+    state: str = "",
+    code: str = "",
+    error: str = "",
+):
+    def fail(reason="unavailable", clear_cookie=False):
+        response = RedirectResponse(
+            f"/login/?error=oauth&oauthError={reason}",
+            status_code=303,
+            headers=NO_STORE,
+        )
+        if clear_cookie:
+            response.delete_cookie("__Host-ju_oauth", secure=True, httponly=True)
+        return response
+
+    if error:
+        return fail(
+            "cancelled" if error == "access_denied" else "unavailable",
+            clear_cookie=True,
+        )
     config = _oauth_config(request, provider)
     cookie = request.cookies.get("__Host-ju_oauth")
     if not (config and state and cookie and code):
-        return failed
+        return fail("expired" if (config and state and not cookie) else "unavailable")
+    next_path = ""
     with database() as conn:
-        consumed = conn.execute(
-            "DELETE FROM oauth_states WHERE digest=? AND expires>?",
-            (_digest(f"{provider}:{cookie}:{state}"), time.time()),
-        )
-        if not consumed.rowcount:
-            return failed
+        conn.execute("BEGIN IMMEDIATE")
+        digest = _digest(f"{provider}:{cookie}:{state}")
+        row = conn.execute(
+            "SELECT next_path FROM oauth_states WHERE digest=? AND expires>?",
+            (digest, time.time()),
+        ).fetchone()
+        if not row:
+            return fail("expired")
+        conn.execute("DELETE FROM oauth_states WHERE digest=?", (digest,))
+        next_path = _safe_next(row["next_path"])
     _, token_url, profile_url = _providers[provider]
     try:
         token = _provider_json(
             token_url, {**config, "code": code, "grant_type": "authorization_code"}
         )
         profile = _provider_json(profile_url, token=token["access_token"])
+        email = ""
         if provider == "google":
             subject = profile["sub"]
             nickname = profile.get("name")
+            raw_email = _text(profile, "email").strip()
+            if (
+                profile.get("email_verified") is True
+                and raw_email
+                and len(raw_email) <= 254
+                and re.fullmatch(r"[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+", raw_email)
+            ):
+                email = raw_email.lower()
         else:
             subject = profile["id"]
             nickname = profile.get("properties", {}).get("nickname")
         if type(subject) not in (str, int) or not subject or len(str(subject)) > 255:
-            return failed
+            return fail("unavailable")
     except (OSError, HTTPError, KeyError, AttributeError, TypeError, ValueError):
-        return failed
-    # Never identify or merge accounts by unverified user-supplied email.
-    response = RedirectResponse("/#tab=mypage", status_code=303, headers=NO_STORE)
+        return fail("unavailable")
+    # Never identify or merge accounts by user-supplied email.
+    destination = next_path or "/#tab=mypage"
+    response = RedirectResponse(destination, status_code=303, headers=NO_STORE)
     response.delete_cookie("__Host-ju_oauth", secure=True, httponly=True)
     with database() as conn:
         conn.execute("BEGIN IMMEDIATE")
         existing = conn.execute(
-            "SELECT id FROM users WHERE provider=? AND subject=?",
+            "SELECT id, email FROM users WHERE provider=? AND subject=?",
             (provider, str(subject)),
         ).fetchone()
         if existing:
             uid = existing["id"]
+            if provider == "google" and email and existing["email"] != email:
+                conn.execute("UPDATE users SET email=? WHERE id=?", (email, uid))
         else:
             username = provider + ":" + secrets.token_hex(8)
-            display = _text({"name": nickname}, "name").strip()[:40] or provider
-            uid = _add_user(conn, username, display, "", provider, str(subject))
+            fallback_name = email.split("@", 1)[0][:40] if email else provider
+            display = _text({"name": nickname}, "name").strip()[:40] or fallback_name
+            uid = _add_user(conn, username, display, email, provider, str(subject))
         _grant(conn, request, response, uid)
     return response

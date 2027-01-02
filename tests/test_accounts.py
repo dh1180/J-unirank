@@ -20,6 +20,8 @@ class Accounts(unittest.TestCase):
                 "JU_DB_PATH": os.path.join(folder.name, "users.sqlite3"),
                 "JU_PUBLIC_URL": "",
                 "JU_ADMIN_IDS": "",
+                "JU_ADMIN_EMAILS": "",
+                "JU_GOOGLE_REDIRECT_URI": "",
             },
         )
         env.start()
@@ -333,3 +335,182 @@ class Accounts(unittest.TestCase):
                     "error=oauth", self.client.get(callback).headers["location"]
                 )
                 self.assertEqual(provider.call_count, 2)
+
+    def test_verified_google_email_admin_next_redirect_and_spoofing_protection(self):
+        self.app.state.schools = {
+            "s1": {
+                "id": "s1",
+                "ko": "도쿄대학",
+                "ja": "東京大学",
+                "en": "University of Tokyo",
+                "pref": "東京都",
+                "type": "国立",
+                "avg": 67.5,
+                "rank": 1,
+                "units": [{"score": 67.5}],
+                "cuts": [{"kind": "exam"}],
+                "logo": {"type": "official"},
+            },
+            "s2": {
+                "id": "s2",
+                "ko": "샘플대학",
+                "ja": "サンプル大学",
+                "en": "Sample University",
+                "pref": "大阪府",
+                "type": "私立",
+                "avg": None,
+                "rank": None,
+                "units": [{"score": None}],
+                "cuts": [],
+                "logo": None,
+                "profile": {"operator": "学校法人サンプル"},
+            },
+        }
+        self.app.state.info = {
+            "universities": 2,
+            "ranked": 1,
+            "pastResults": 10,
+            "methods": 5,
+            "admissions": 1,
+        }
+        # Local signup with the admin email must NEVER grant admin rights.
+        with patch.dict(
+            os.environ,
+            JU_PUBLIC_URL="https://example.org",
+            JU_GOOGLE_CLIENT_ID="cid",
+            JU_GOOGLE_CLIENT_SECRET="secret-value",
+            JU_GOOGLE_REDIRECT_URI="https://example.org/login/oauth2/code/google",
+            JU_ADMIN_EMAILS="mjdh1936@gmail.com",
+        ):
+            local_res = self.register(
+                username="spoof", email="mjdh1936@gmail.com"
+            ).json()
+            self.assertFalse(local_res["user"]["admin"])
+            self.assertEqual(
+                self.client.get("/api/account/admin/overview").status_code, 403
+            )
+            self.assertEqual(
+                self.client.get("/api/account/admin/members").status_code, 403
+            )
+            self.assertEqual(
+                self.client.get("/api/account/admin/quality").status_code, 403
+            )
+
+            # Unverified Google email must NEVER grant admin rights.
+            unverified = self.browser()
+            auth = unverified.get("/api/account/oauth/google?next=https://evil.example/")
+            params = parse_qs(urlsplit(auth.headers["location"]).query)
+            self.assertEqual(
+                params["redirect_uri"],
+                ["https://example.org/login/oauth2/code/google"],
+            )
+            self.assertEqual(params["scope"], ["openid profile email"])
+            with patch.object(
+                accounts,
+                "_provider_json",
+                side_effect=[
+                    {"access_token": "tok1"},
+                    {
+                        "sub": "unverified-sub",
+                        "name": "Unverified",
+                        "email": "mjdh1936@gmail.com",
+                        "email_verified": False,
+                    },
+                ],
+            ):
+                cb = unverified.get(
+                    "/api/account/oauth/google/callback?code=c1&state="
+                    + params["state"][0]
+                )
+                self.assertEqual(cb.headers["location"], "/#tab=mypage")
+            acct = unverified.get("/api/account").json()["user"]
+            self.assertEqual(acct["email"], "")
+            self.assertFalse(acct["admin"])
+            self.assertEqual(
+                unverified.get("/api/account/admin/overview").status_code, 403
+            )
+
+            # Cancelled Google login redirects cleanly with oauthError=cancelled.
+            cancelled = unverified.get(
+                "/api/account/oauth/google/callback?error=access_denied"
+            )
+            self.assertIn("error=oauth", cancelled.headers["location"])
+            self.assertIn("oauthError=cancelled", cancelled.headers["location"])
+
+            # Verified Google email matching JU_ADMIN_EMAILS gets admin + /admin/ return.
+            admin_client = self.browser()
+            auth2 = admin_client.get("/api/account/oauth/google?next=/admin/")
+            state2 = parse_qs(urlsplit(auth2.headers["location"]).query)["state"][0]
+            with patch.object(
+                accounts,
+                "_provider_json",
+                side_effect=[
+                    {"access_token": "tok2"},
+                    {
+                        "sub": "admin-sub",
+                        "name": "Site Admin",
+                        "email": "MJDH1936@gmail.com",
+                        "email_verified": True,
+                    },
+                ],
+            ):
+                cb2 = admin_client.get(
+                    "/api/account/oauth/google/callback?code=c2&state=" + state2
+                )
+                self.assertEqual(cb2.headers["location"], "/admin/")
+
+            admin_user = admin_client.get("/api/account").json()["user"]
+            self.assertTrue(admin_user["admin"])
+            self.assertEqual(admin_user["email"], "mjdh1936@gmail.com")
+            self.assertEqual(admin_user["provider"], "google")
+
+            accounts.log_advisor_request(admin_user["id"], 200, 420)
+            accounts.log_advisor_request(admin_user["id"], 502, 910)
+
+            overview = admin_client.get("/api/account/admin/overview")
+            self.assertEqual(overview.status_code, 200)
+            self.assertIn("no-store", overview.headers["Cache-Control"])
+            data = overview.json()
+            self.assertEqual(data["operatorEmail"], "mjdh1936@gmail.com")
+            self.assertEqual(len(data["activity"]), 7)
+            self.assertEqual(data["aiUsage"]["requests"], 2)
+            self.assertEqual(data["aiUsage"]["successes"], 1)
+            self.assertEqual(len(data["recentAiRequests"]), 2)
+            self.assertEqual(
+                data["qualityCounts"],
+                {"bfOnly": 1, "noIntl": 1, "missingLogo": 1},
+            )
+            google_svc = next(
+                s for s in data["services"] if "Google" in s["name"]
+            )
+            self.assertEqual(google_svc["status"], "UP")
+
+            # Legacy /api/account/admin must remain backward-compatible without email.
+            legacy = admin_client.get("/api/account/admin")
+            self.assertEqual(legacy.status_code, 200)
+            self.assertNotIn("email", legacy.text)
+
+            # Member search & filter endpoints.
+            admins_only = admin_client.get(
+                "/api/account/admin/members?state=admin"
+            ).json()
+            self.assertEqual(admins_only["total"], 1)
+            self.assertEqual(admins_only["items"][0]["email"], "mjdh1936@gmail.com")
+            by_query = admin_client.get(
+                "/api/account/admin/members?q=mjdh1936&state=social"
+            ).json()
+            self.assertEqual(by_query["total"], 1)
+            locals_only = admin_client.get(
+                "/api/account/admin/members?state=local"
+            ).json()
+            self.assertEqual(locals_only["total"], 1)
+            self.assertEqual(locals_only["items"][0]["username"], "spoof")
+
+            # Data quality endpoint.
+            bf = admin_client.get("/api/account/admin/quality?kind=bf_only").json()
+            self.assertEqual(bf["total"], 1)
+            self.assertEqual(bf["items"][0]["id"], "s2")
+            self.assertEqual(
+                admin_client.get("/api/account/admin/quality?kind=invalid").status_code,
+                400,
+            )

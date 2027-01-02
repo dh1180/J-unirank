@@ -1921,6 +1921,7 @@ _ROBOTS_DISALLOW = (
     "/api/",
     "/docs",
     "/openapi.json",
+    "/oauth2/",
     "/admin/",
     "/mypage/",
     "/login/",

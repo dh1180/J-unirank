@@ -4,13 +4,14 @@ import json
 import os
 import re
 import threading
+import time
 from http.client import HTTPException as HTTPError
 from http.client import HTTPSConnection
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from accounts import NO_STORE, _check_user, payload, rate_limit
+from accounts import NO_STORE, _check_user, log_advisor_request, payload, rate_limit
 
 router = APIRouter(tags=["advisor"])
 _slots = threading.BoundedSemaphore(3)
@@ -133,31 +134,39 @@ def advise(
 ):
     if not configured():
         raise HTTPException(503, "AI 답변이 설정되지 않았어요.")
-    _check_user(request)
-    question = data.get("question")
-    refs = data.get("sources")
-    if (
-        data.keys() != {"question", "sources"}
-        or not isinstance(question, str)
-        or not question.strip()
-        or len(question) > 800
-        or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]", question)
-        or not isinstance(refs, list)
-        or not 1 <= len(refs) <= 6
-    ):
-        raise HTTPException(400, "800자 이내의 질문과 1~6개의 출처를 선택하세요.")
-    records = [
-        {"reference": i, **_reference(request.app.state.schools, ref)}
-        for i, ref in enumerate(refs, 1)
-    ]
-    rate_limit(request, "advisor", 8, 60)
-    if not _slots.acquire(blocking=False):
-        raise HTTPException(503, "잠시 후 다시 시도해 주세요.")
+    user = _check_user(request)
+    started = time.monotonic()
     try:
-        answer = _generate(question.strip(), records)
-    finally:
-        _slots.release()
-    if not answer:
-        raise HTTPException(502, "AI 답변을 가져오지 못했어요.")
+        question = data.get("question")
+        refs = data.get("sources")
+        if (
+            data.keys() != {"question", "sources"}
+            or not isinstance(question, str)
+            or not question.strip()
+            or len(question) > 800
+            or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]", question)
+            or not isinstance(refs, list)
+            or not 1 <= len(refs) <= 6
+        ):
+            raise HTTPException(400, "800자 이내의 질문과 1~6개의 출처를 선택하세요.")
+        records = [
+            {"reference": i, **_reference(request.app.state.schools, ref)}
+            for i, ref in enumerate(refs, 1)
+        ]
+        rate_limit(request, "advisor", 8, 60)
+        if not _slots.acquire(blocking=False):
+            raise HTTPException(503, "잠시 후 다시 시도해 주세요.")
+        try:
+            answer = _generate(question.strip(), records)
+        finally:
+            _slots.release()
+        if not answer:
+            raise HTTPException(502, "AI 답변을 가져오지 못했어요.")
+    except HTTPException as exc:
+        log_advisor_request(
+            user["id"], exc.status_code, (time.monotonic() - started) * 1000
+        )
+        raise
+    log_advisor_request(user["id"], 200, (time.monotonic() - started) * 1000)
     response.headers.update(NO_STORE)
     return {"answer": answer}

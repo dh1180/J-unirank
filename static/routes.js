@@ -73,12 +73,18 @@ function parse() {
     const tab = Object.keys(pagePaths).find((key) => pagePaths[key] === tail);
     if (tab) put("tab", tab);
     if (tab === "major") put("view", "past");
+    if (tab === "admin" && p.has("tab")) put("adminTab", p.get("tab"));
   }
   for (const [k, v] of p)
     if (
       [
         "show",
         "next",
+        "error",
+        "oauthError",
+        "state",
+        "order",
+        "status",
         "q",
         "page",
         "year",

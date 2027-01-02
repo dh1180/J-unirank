@@ -241,9 +241,14 @@ class CommunityGuard:
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
         # A cancelled static file transfer may finish without response headers.
         # Pass non-API traffic straight through instead of wrapping send.
-        if scope["type"] != "http" or not scope["path"].startswith("/api/"):
+        is_oauth = scope["type"] == "http" and scope["path"].startswith(
+            ("/login/oauth2/", "/oauth2/")
+        )
+        if scope["type"] != "http" or (
+            not scope["path"].startswith("/api/") and not is_oauth
+        ):
             return await self.app(scope, receive, send)
-        community_path = scope["path"].startswith(
+        community_path = is_oauth or scope["path"].startswith(
             ("/api/account", "/api/vs", "/api/advisor")
         )
         if community_path and not community_enabled():
@@ -300,6 +305,18 @@ class PublicOrigin:
 
 
 app.add_middleware(PublicOrigin)
+
+
+@app.get("/login/oauth2/code/google", include_in_schema=False)
+def google_oauth_callback(
+    request: Request, state: str = "", code: str = "", error: str = ""
+):
+    return accounts.callback(request, "google", state=state, code=code, error=error)
+
+
+@app.get("/oauth2/authorization/{provider}", include_in_schema=False)
+def oauth_authorize(request: Request, provider: str, next: str = ""):
+    return accounts.authorize(request, provider, next=next)
 
 
 @app.get("/api/health")

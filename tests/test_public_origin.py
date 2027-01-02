@@ -85,6 +85,24 @@ class PublicOriginTest(unittest.TestCase):
         self.assertEqual(
             self.client.get(oauth, headers={"Host": "preview.invalid"}).status_code, 404
         )
+        with patch.dict(
+            os.environ,
+            JU_GOOGLE_REDIRECT_URI=ORIGIN + "/login/oauth2/code/google",
+        ):
+            alias = self.client.get("/oauth2/authorization/google?next=/admin/")
+            self.assertEqual(alias.status_code, 303)
+            self.assertEqual(alias.headers["x-robots-tag"], "noindex, nofollow")
+            self.assertIn("no-store", alias.headers["cache-control"])
+            query = parse_qs(urlsplit(alias.headers["location"]).query)
+            self.assertEqual(
+                query["redirect_uri"], [ORIGIN + "/login/oauth2/code/google"]
+            )
+            self.assertEqual(query["scope"], ["openid profile email"])
+            cb = self.client.get("/login/oauth2/code/google?error=access_denied")
+            self.assertEqual(cb.status_code, 303)
+            self.assertEqual(cb.headers["x-robots-tag"], "noindex, nofollow")
+            self.assertIn("oauthError=cancelled", cb.headers["location"])
+        self.assertIn("Disallow: /oauth2/", self.client.get("/robots.txt").text)
 
     def test_tunnel_rate_limit_addresses(self):
         def address(*addresses, host=HOST):
