@@ -259,15 +259,25 @@ function sectionHeading() {
 }
 function quickLinks() {
   const links = [
-    ["rank", t("대학 평균 편차치 순위", "大学平均偏差値ランキング")],
-    ["groups", t("대학군별 순위", "大学群別ランキング")],
-    ["eju", t("유학생 합격자 최저점", "留学生合格者最低点"), "admitted_min"],
-    ["eju", t("본고사 유형별 전형", "個別試験別の入試"), "exam"],
+    ["rank", t("전체 대학 편차치 순위", "全大学の偏差値ランキング")],
+    ["rank", t("국립대 편차치 순위", "国立大学の偏差値ランキング"), "国立"],
+    ["rank", t("공립대 편차치 순위", "公立大学の偏差値ランキング"), "公立"],
+    ["rank", t("사립대 편차치 순위", "私立大学の偏差値ランキング"), "私立"],
     ["score", t("내 점수로 학과 찾기", "成績で学科を探す")],
     ["preference", t("전체 대학 선호도 순위", "全大学人気ランキング")],
     ["vs", t("대학 1:1 선호도 투표", "大学1対1投票")],
   ];
-  return `<aside class="rail"><div class="quick-links"><h2>${t("빠른 입결 탐색", "クイック入試検索")}<span>2027</span></h2>${links.map(([tab, title, kind]) => `<a href="${h(pageHref(tab, kind === "exam" ? { exam: "any" } : kind ? { kind } : {}))}" ${kind ? `data-shortcut="${kind}"` : `data-nav="${tab}"`}>${title}${icon("right", 15)}</a>`).join("")}</div></aside>`;
+  const items = links.map(([tab, title, owner]) => {
+    const href = pageHref(tab, { type: owner });
+    const action = owner ? `data-shortcut="${owner}"` : `data-nav="${tab}"`;
+    return `<li><a href="${h(href)}" ${action}>
+      <span>${title}</span><span class="quick-arrow" aria-hidden="true">›</span>
+    </a></li>`;
+  });
+  return `<aside class="rail"><nav class="quick-links" aria-labelledby="quick-heading">
+    <div class="quick-head"><strong id="quick-heading">${t("빠른 입결 탐색", "クイック入試検索")}</strong><span>2027</span></div>
+    <ul>${items.join("")}</ul>
+  </nav></aside>`;
 }
 function footer() {
   return `<button class="back-to-top" data-act="top" aria-label="${accountText("맨 위로 이동", "トップへ戻る", "Back to top", "返回顶部")}" ${window.scrollY > 420 ? "" : "hidden"}>
@@ -344,13 +354,7 @@ function shellAction(d, el) {
     else show();
   } else if (d.mode) go(d.mode, s.q, true);
   else if (d.preset) $("#quick-score input").value = d.preset;
-  else if (d.shortcut)
-    go(
-      "eju",
-      "",
-      false,
-      d.shortcut === "exam" ? { exam: "any" } : { kind: d.shortcut },
-    );
+  else if (d.shortcut) go("rank", "", false, { type: d.shortcut });
   else if (d.indicator) {
     go("indicators", "", false, { indicator: d.indicator });
   } else return false;

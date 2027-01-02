@@ -40,27 +40,8 @@ main:focus {
 .site-footer .brand {
   color: inherit;
 }
-.quick-links h2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.quick-links h2 span {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 600;
-}
 .layout main {
   padding-bottom: 54px;
-}
-@media (min-width: 1360px) {
-  .layout.with-rail {
-    max-width: 1532px;
-    gap: 24px;
-  }
-  .layout.with-rail main {
-    max-width: 1160px;
-  }
 }
 .site-footer {
   margin: 0;

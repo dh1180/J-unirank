@@ -7,6 +7,49 @@ from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 
+def check_quick_links(page, base):
+    card = page.get_by_role("navigation", name="빠른 입결 탐색")
+    links = card.get_by_role("link")
+    page.set_viewport_size({"width": 1279, "height": 900})
+    expect(card).to_be_hidden()
+    page.set_viewport_size({"width": 1280, "height": 900})
+    expect(card).to_be_visible()
+    expect(links).to_have_count(7)
+    assert card.bounding_box()["width"] == 300
+    page.evaluate("scrollTo(0, 500)")
+    expect(card).not_to_be_in_viewport()
+    page.evaluate("scrollTo(0, 0)")
+    links.first.click()
+    expect(page).to_have_url(base + "admissions/ranking/")
+    page.set_viewport_size({"width": 1359, "height": 900})
+    expect(card).to_be_hidden()
+    page.set_viewport_size({"width": 1360, "height": 900})
+    expect(card).to_be_visible()
+    for i, (owner, label) in enumerate(
+        [("国立", "국립"), ("公立", "공립"), ("私立", "사립")], start=1
+    ):
+        page.locator("#query").fill("東京大学")
+        target = links.nth(i).evaluate("a => a.href")
+        links.nth(i).click()
+        expect(page).to_have_url(target)
+        assert parse_qs(urlsplit(target).query) == {"type": [owner]}
+        expect(page.locator("#query")).to_have_value("")
+        expect(page.locator(".types .active")).to_have_text(label)
+        expect(page.locator(".rank-area .tag")).to_have_text([label] * 20)
+    page.reload()
+    expect(page.locator(".types .active")).to_have_text("사립")
+    page.go_back()
+    expect(page.locator(".types .active")).to_have_text("공립")
+    links.first.press("Enter")
+    expect(page.locator(".types .active")).to_have_text("전체")
+    for i, path in enumerate(["admissions/compare/", "ranking/", "vs/"], start=4):
+        links.nth(i).click()
+        expect(page).to_have_url(base + path)
+    expect(page.locator(".vs-pick")).to_have_count(2)
+    page.goto(base)
+    page.locator(".admission-row").first.wait_for()
+
+
 def check(page, base):
     get = page.locator
     errors = []
@@ -18,6 +61,7 @@ def check(page, base):
     expect(
         get('.campus-notice, [data-nav="assemblies"], a[href*="/assemblies/"]')
     ).to_have_count(0)
+    check_quick_links(page, base)
     get("header [data-nav=directory]:visible").first.click()
     get("#query").fill("東京大学")
     get(".directory-card .profile[data-open='8302c97c77']").click()
