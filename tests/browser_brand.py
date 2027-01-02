@@ -59,6 +59,19 @@ def check(browser, base, width):
     page.evaluate(WATCH)
     logo = get(".site-head .brand")
     initial = logo.bounding_box()
+    mobile = width < 761
+    expect(get(".topbar .language")).to_have_count(0)
+    expect(get(".topbar .acct-login")).to_be_visible()
+    if mobile:
+        expect(get(".topbar .primary")).to_be_hidden()
+        expect(get(".topbar .acct-home")).to_be_hidden()
+        expect(get("[data-act=menu]")).to_be_visible()
+    else:
+        nav_box = get(".topbar .primary").bounding_box()
+        tools = get(".topbar .tools").bounding_box()
+        left_gap = nav_box["x"] - initial["x"] - initial["width"]
+        right_gap = tools["x"] - nav_box["x"] - nav_box["width"]
+        assert left_gap > 0 and abs(left_gap - right_gap) < 1
     before = page.screenshot(clip=initial)
     # The root URL can represent a saved locale. Changing language on a
     # different screen must not rewrite the earlier history entry.
@@ -70,7 +83,6 @@ def check(browser, base, width):
     page.go_forward()
     expect(get(".language")).to_have_value("en")
     get(".language").select_option("ko")
-    mobile = width < 761
     nav = ".mobile-tabs" if mobile else ".primary"
     for tab in ("score", "directory", "rank", "vs", "ai", "major", "directory"):
         panel = nav
@@ -120,9 +132,54 @@ def check(browser, base, width):
     page.close()
 
 
+def check_language_choice(browser, base):
+    page = browser.new_page(locale="ja-JP", viewport={"width": 390, "height": 840})
+    page.route("https://**/*", lambda r: r.abort())
+    get = page.locator
+    path = "universities/?type=%E5%9B%BD%E7%AB%8B#q=Tokyo"
+    response = page.goto(base + path)
+    assert response.headers["content-language"] == "ja"
+    expect(get(".site-head")).to_be_visible()
+    expect(page).to_have_url(base + "ja/" + path)
+    expect(get("#query")).to_have_value("Tokyo")
+    assert not page.evaluate("localStorage.getItem('junirank.lang')")
+    assert not any(c["name"] == "junirank_lang" for c in page.context.cookies())
+
+    toggle = get('[data-act="menu"]')
+    toggle.click()
+    expect(get("#menu-panel [data-language]")).to_have_count(4)
+    expect(get('[data-language="ja"]')).to_have_attribute("aria-pressed", "true")
+    get('[data-language="ko"]').click()
+    expect(get("#menu-panel")).to_be_hidden()
+    expect(toggle).to_be_focused()
+    expect(get("#query")).to_have_value("Tokyo")
+    expect(get(".footer-language")).to_have_value("ko")
+    assert page.goto(base).headers["content-language"] == "ko"
+    expect(get("header.site-head")).to_have_attribute("lang", "ko")
+    assert page.goto(base + "zh/").headers["content-language"] == "zh-Hans"
+    expect(get(".footer-language")).to_have_value("zh")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    get(".footer-language").select_option("en")
+    assert page.goto(base + "admissions/ranking/").headers["content-language"] == "en"
+    expect(get(".primary [aria-current=page]")).to_have_attribute("data-nav", "rank")
+    expect(page).to_have_url(base + "en/admissions/ranking/")
+    get("#query").fill("Tokyo")
+    get(".footer-language").select_option("auto")
+    expect(page).to_have_url(base + "ja/admissions/ranking/#q=Tokyo")
+    expect(get("#query")).to_have_value("Tokyo")
+    assert not page.evaluate("localStorage.getItem('junirank.lang')")
+    assert not any(c["name"] == "junirank_lang" for c in page.context.cookies())
+    page.close()
+    print(
+        "PASS: first visit, localized links, mobile and footer preferences", flush=True
+    )
+
+
 if __name__ == "__main__":
     with sync_playwright() as ctx:
         chromium = ctx.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
         for size in (1440, 390):
             check(chromium, sys.argv[1], size)
+        if not sys.argv[1].startswith("file:"):
+            check_language_choice(chromium, sys.argv[1])
         chromium.close()

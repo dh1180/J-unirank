@@ -266,10 +266,13 @@ function trackVisit(u) {
   else save("history", account.visits);
 }
 function accountHeader() {
-  const title = accountText("마이페이지", "マイページ", "My page", "我的主页");
-  return `<button class="acct-home" data-nav="mypage" aria-label="${title}" title="${title}">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a8.5 6 0 0 1 16 0v2"/></svg>
-    <span>${title}</span></button>${account.user ? "" : `<button class="acct-login" data-nav="login">${accountText("로그인", "ログイン", "Sign in", "登录")}</button>`}`;
+  const home = accountText("마이페이지", "マイページ", "My Page", "个人中心");
+  const extra = account.user?.admin
+    ? `<button class="acct-admin" data-nav="admin">${label("admin")}</button>`
+    : account.user
+      ? ""
+      : `<button class="acct-login" data-nav="login">${accountText("로그인", "ログイン", "Sign In", "登录")}</button>`;
+  return `<div class="header-account"><button class="acct-home" data-nav="mypage">${home}</button>${extra}</div>`;
 }
 function majorFavorite(u, p) {
   const key = u.id + ":" + p.index;
@@ -1361,6 +1364,15 @@ function accountPolicy(privacy) {
           t(
             "비회원의 관심 목록, 비교 대상, 최근 본 대학은 브라우저에 보관합니다. 로그인하면 계정별로 서버에 저장합니다. 성적은 ‘계정에 점수 저장’을 선택한 경우에만 계정에 저장하며 마이페이지에서 삭제할 수 있습니다.",
             "ゲストのお気に入り、比較、閲覧履歴はブラウザに、ログイン中はアカウントごとにサーバーに保存します。成績は保存を選んだ場合のみアカウントに保存され、マイページで削除できます。",
+          ),
+        ],
+        [
+          accountText("표시 언어", "表示言語", "Display language", "界面语言"),
+          accountText(
+            "기본 언어는 Cloudflare가 제공하는 접속 국가 코드와 브라우저 언어 설정으로 정합니다. 직접 선택한 언어는 1년간 유효한 쿠키와 브라우저의 로컬 저장소에 저장합니다. 페이지 하단에서 ‘자동 (접속 국가)’을 선택하면 저장한 언어가 삭제됩니다.",
+            "Cloudflareの国コードとブラウザの言語設定から初期言語を選びます。手動で選んだ言語は有効期間1年のCookieとブラウザのローカルストレージに保存します。ページ下部で「自動（国・地域）」を選ぶと保存した言語設定が削除されます。",
+            "We use the country code from Cloudflare and your browser preferences to choose the default language. We save your manual choice in a one-year cookie and in local storage. Select “Auto (country)” in the footer to clear this preference.",
+            "我们根据 Cloudflare 提供的国家或地区代码及浏览器语言设置选择默认语言。手动选择的语言将保存在有效期为一年的 Cookie 和浏览器本地存储中。在页面底部选择“自动（所在地区）”即可清除已保存的语言偏好。",
           ),
         ],
         [

@@ -14,7 +14,9 @@
   --muted: #596980;
 }
 html {
-  scrollbar-gutter: stable;
+  /* Keep the header still across routes with classic scrollbars, without
+     reserving an empty gutter on browsers with overlay scrollbars. */
+  overflow-y: scroll;
 }
 body {
   background: #f7f8fa;
@@ -30,7 +32,7 @@ html:lang(en) body {
 .site-head {
   position: sticky;
   top: 0;
-  z-index: 12;
+  z-index: 20;
   background: #fff;
   border-bottom: 1px solid var(--stroke);
 }
@@ -42,7 +44,7 @@ html:lang(en) body {
 }
 .topbar,
 .tools,
-.locale,
+.header-account,
 .mobile-tabs,
 .foot,
 .foot > div,
@@ -65,6 +67,21 @@ html:lang(en) body {
   height: 70px;
   gap: 20px;
   position: relative;
+  justify-content: space-between;
+  line-height: normal;
+  letter-spacing: normal;
+  font-synthesis: none;
+}
+.topbar:lang(ja) {
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic",
+    Pretendard, sans-serif;
+}
+.topbar:lang(ja) * {
+  font-family: inherit;
+}
+.topbar:lang(zh) {
+  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", Pretendard, sans-serif;
 }
 .topbar .brand {
   font-size: 23px;
@@ -85,27 +102,26 @@ html:lang(en) body {
   margin: 0;
   height: auto;
 }
-.site-head .primary :is(a,button),
-#menu-panel :is(a,button) {
-  height: auto;
-  border: 0;
+.site-head .primary a {
   padding: 10px 13px;
   color: #394966;
   font-weight: 670;
   border-radius: 10px;
   font-size: 15px;
   line-height: 20px;
-  letter-spacing: -0.025em;
 }
-.site-head .primary :is(a,button):hover,
-#menu-panel :is(a,button):hover,
-#menu-panel .on {
+.site-head .topbar a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.site-head .primary a:hover {
   background: var(--soft);
   color: var(--accent);
 }
-.site-head .primary .on {
+.site-head .primary a.on {
   color: var(--accent);
   background: transparent;
+  font-weight: 750;
   position: relative;
 }
 .site-head .primary .on::after {
@@ -117,46 +133,35 @@ html:lang(en) body {
   border-radius: 3px 3px 0 0;
 }
 .tools {
-  margin-left: auto;
-  gap: 12px;
+  flex-shrink: 0;
+  gap: 8px;
 }
-.tools .acct-home {
+.header-account {
+  gap: 6px;
+  white-space: nowrap;
+}
+.header-account button {
   color: var(--muted);
   border-radius: 10px;
   padding: 10px;
+  font-weight: 700;
+  font-size: 14px;
 }
-.tools .acct-home:hover {
+.header-account button:is(:hover, .on) {
   background: var(--soft);
+  color: var(--accent);
 }
-.tools .acct-login {
-  padding: 10px 18px;
+.header-account button.acct-login {
+  padding-inline: 18px;
   background: var(--ink);
+  color: white;
 }
-.tools .acct-login:hover {
+.header-account button.acct-login:hover {
   background: var(--accent);
-}
-.locale {
-  position: relative;
-  gap: 3px;
-  color: #4e5968;
-}
-.locale svg {
-  position: absolute;
-  pointer-events: none;
-}
-.locale svg:last-child {
-  right: 1px;
-}
-.locale .language {
-  appearance: none;
-  padding: 9px 16px 9px 22px;
-  width: auto;
-  border: 0;
-  font-size: 13px;
-  font-weight: 670;
 }
 .mobile-tabs,
 [data-act="menu"],
+.menu-backdrop,
 #menu-panel {
   display: none;
 }
@@ -1008,18 +1013,18 @@ footer {
   .site-head .primary {
     gap: 2px;
   }
-  .site-head .primary :is(a,button) {
+  .site-head .primary a {
     font-size: 13px;
     padding-inline: 7px;
   }
   .site-head .primary .on::after {
     inset-inline: 6px;
   }
-  .topbar .tools button {
+  .header-account button {
     font-size: 12px;
     padding-inline: 5px;
   }
-  .topbar .tools .acct-login {
+  .header-account button.acct-login {
     padding-inline: 11px;
   }
 }
@@ -1027,26 +1032,20 @@ footer {
   .site-head .primary {
     align-self: center;
   }
-  .site-head .primary :is(a,button) {
+  .site-head .primary a {
     font-size: 12px;
-    padding-inline: 5px;
+    padding-inline: 6px;
   }
-  .site-head .primary .on {
+  .site-head .primary a.on {
     background: var(--soft);
   }
   .site-head .primary .on::after {
     display: none;
   }
 }
-@media (max-width: 1199px) {
-  .tools .acct-home span {
-    display: none;
-  }
-  .tools .acct-home {
-    padding: 0 9px;
-  }
-  .tools {
-    gap: 8px;
+@media (min-width: 761px) and (max-width: 800px) {
+  .site-head .primary:lang(en) a {
+    padding-inline: 3px;
   }
 }
 @media (min-width: 1280px) and (max-width: 1360px) {
@@ -1084,29 +1083,119 @@ footer {
   }
 }
 @media (max-width: 760px) {
+  .site-head {
+    z-index: 40;
+  }
+  .site-head .topbar {
+    height: 62px;
+    gap: 6px;
+    padding-inline: 16px;
+  }
+  .topbar .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .topbar .brand-mark {
+    width: 29px;
+    height: 29px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .header-account {
+    gap: 5px;
+  }
+  .header-account .acct-home:has(~ .acct-login) {
+    display: none;
+  }
+  .header-account button {
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+  .header-account button.acct-login {
+    padding-inline: 12px;
+  }
+  [data-act="menu"] {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    background: #f7f8fa;
+    border-radius: 11px;
+  }
+  [data-act="menu"]:is(:hover, [aria-expanded="true"]) {
+    color: var(--accent);
+    background: var(--soft);
+  }
+  [data-act="menu"][aria-expanded="false"] path:last-child,
+  [data-act="menu"][aria-expanded="true"] path:first-child,
   .site-head .primary {
     display: none;
   }
+  #menu-panel:not([hidden]) + .menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 62px 0 0;
+    background: rgba(27, 33, 53, 0.28);
+    z-index: 33;
+  }
   #menu-panel:not([hidden]) {
     position: absolute;
-    top: 100%;
-    right: 12px;
+    inset: 100% 0 auto;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: min(390px, calc(100% - 24px));
+    gap: 4px;
     background: white;
-    border: 1px solid var(--stroke);
-    border-radius: 14px;
-    box-shadow: 0 12px 32px #17283f1f;
-    z-index: 15;
-    padding: 10px;
-    max-height: 70vh;
+    box-shadow: 0 20px 44px rgba(25, 31, 40, 0.14);
+    z-index: 34;
+    padding: 12px 16px 20px;
+    max-height: calc(100dvh - 64px);
     overflow: auto;
+    overscroll-behavior: contain;
   }
-  #menu-panel :is(a,button) {
+  #menu-panel a {
     justify-content: flex-start;
-    padding: 11px 10px;
-    font-size: 14px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    border-radius: 11px;
+  }
+  #menu-panel a:is(:hover, .on) {
+    background: var(--soft);
+    color: var(--accent);
+  }
+  #menu-panel a.on {
+    font-weight: 750;
+  }
+  .mobile-nav-lang {
+    display: flex;
+    margin-top: 6px;
+    padding: 10px 6px 2px;
+    border-top: 1px solid #eef1f5;
+  }
+  .lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    background: #f2f4f6;
+    border-radius: 999px;
+  }
+  .lang-switcher button {
+    padding: 5px 10px;
+    color: #4e5968;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    border-radius: 999px;
+  }
+  .lang-switcher button:hover {
+    color: var(--ink);
+  }
+  .lang-switcher button[aria-pressed="true"] {
+    color: var(--deep);
+    background: white;
+    box-shadow: 0 1px 4px #191f281a;
   }
   html {
     scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
@@ -1206,45 +1295,6 @@ footer {
   .layout.landing {
     width: 100%;
     padding-inline: 16px;
-  }
-  .topbar {
-    height: 62px;
-    gap: 6px;
-  }
-  .topbar .brand {
-    font-size: 19px;
-    gap: 6px;
-  }
-  .tools {
-    gap: 6px;
-  }
-  .topbar .brand-mark {
-    width: 29px;
-    height: 29px;
-  }
-  .tools .acct-home:has(~ .acct-login) {
-    display: none;
-  }
-  .tools .acct-login {
-    padding: 8px 12px;
-    font-size: 12px;
-    min-height: 33px;
-  }
-  .tools .acct-home {
-    padding: 0 7px;
-    min-height: 33px;
-  }
-  .locale .language {
-    padding: 8px 12px 8px 0;
-  }
-  .locale svg:first-child {
-    display: none;
-  }
-  [data-act="menu"] {
-    display: flex;
-    padding: 6px;
-    background: #f7f8fa;
-    border-radius: 9px;
   }
   .hero {
     min-height: 0;
@@ -1550,10 +1600,6 @@ footer {
   }
 }
 @media (max-width: 395px) {
-  .topbar .brand {
-    font-size: 17px;
-    gap: 4px;
-  }
   .phases button,
   .quick-compare summary {
     font-size: 12px;

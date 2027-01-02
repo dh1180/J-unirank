@@ -45,8 +45,17 @@ const accountTabs = [
 ];
 const voteTabs = ["preference", "vs", "result"];
 const rankingTabs = ["rank", "preference", "indicators", "groups"];
-const exploreTabs = ["major", "score", "directory", "rank"];
-const primaryTabs = [...exploreTabs, "ai", "vs"];
+// The two sites share navigation labels and order. Page titles and the
+// compact bottom dock can describe the Japanese admissions data separately.
+const primaryLabels = {
+  major: ["입결 찾기", "入試結果", "Admissions", "录取查询"],
+  score: ["내 점수", "成績比較", "Grade Match", "成绩匹配"],
+  directory: ["대학", "大学一覧", "Universities", "日本大学"],
+  rank: ["대학 순위", "大学順位", "Rankings", "大学排名"],
+  ai: ["AI 입결", "AI検索", "AI Search", "AI查分"],
+  vs: ["대학 투표", "大学投票", "VS Vote", "大学投票"],
+};
+const primaryTabs = Object.keys(primaryLabels);
 const isHome = () => ["major", "eju"].includes(s.tab);
 const activeTab = () =>
   isHome()
@@ -71,8 +80,8 @@ function navLinks(items, active = activeTab(), primary = false) {
       const caption =
         lang === "en" && items[0] === "directory" && shortTabs[tab]
           ? shortTabs[tab]
-          : primary && tab === "rank"
-            ? t("대학 순위", "大学順位")
+          : primary && primaryLabels[tab]
+            ? accountText(...primaryLabels[tab])
             : label(tab);
       const count =
         tab === "compare"
@@ -126,17 +135,26 @@ function mobileDock() {
       )
       .join("")}</div>`;
 }
+const languageNames = { ko: "한국어", en: "English", ja: "日本語", zh: "中文" };
+function mobileLanguages() {
+  const buttons = Object.entries(languageNames).map(
+    ([code, title]) =>
+      `<button type="button" lang="${code}" data-language="${code}" aria-pressed="${code === lang}" aria-label="${title}" title="${title}">${code === "zh" ? title : code.toUpperCase()}</button>`,
+  );
+  return `<div class="mobile-nav-lang"><div class="lang-switcher" role="group" aria-label="Language">${buttons.join("")}</div></div>`;
+}
+function menuLabel(open) {
+  return open
+    ? accountText("메뉴 닫기", "メニューを閉じる", "Close menu", "关闭菜单")
+    : accountText("메뉴 열기", "メニューを開く", "Open menu", "打开菜单");
+}
 function headerTools() {
-  return `<label class="locale">${icon("globe", 17)}<select class="language" aria-label="Language">
-      ${Object.entries({ ko: "KO", en: "EN", ja: "JA", zh: "中文" })
-        .map(
-          ([key, v]) =>
-            `<option value="${key}" ${key === lang ? "selected" : ""}>${v}</option>`,
-        )
-        .join("")}
-    </select>${icon("down", 13)}</label>
-    ${accountHeader()}
-    <button data-act="menu" aria-controls="menu-panel" aria-expanded="false" aria-label="${t("메뉴", "メニュー")}"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>`;
+  return `${accountHeader()}
+    <button type="button" data-act="menu" aria-controls="menu-panel" aria-expanded="false" aria-label="${menuLabel(false)}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16"/><path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>`;
 }
 
 // Keep the header outside the replaceable page content. The brand and its
@@ -150,7 +168,8 @@ function renderShell() {
       <button class="skip-nav" data-act="skip"></button>
       <header class="site-head"><div class="frame topbar">
         ${logo()}<nav class="primary"></nav><div class="tools"></div>
-        <div id="menu-panel" hidden></div>
+        <div id="menu-panel" role="navigation" hidden></div>
+        <div class="menu-backdrop" aria-hidden="true"></div>
       </div></header>`,
     );
   }
@@ -166,7 +185,17 @@ function renderShell() {
       "跳至正文",
     );
     $(".topbar .brand").setAttribute("href", pageHref("major"));
-    $(".topbar .primary").innerHTML = navLinks(primaryTabs, activeTab(), true);
+    const menuTitle = accountText(
+      "주요 메뉴",
+      "メインメニュー",
+      "Main menu",
+      "主菜单",
+    );
+    const links = navLinks(primaryTabs, activeTab(), true);
+    $(".topbar .primary").setAttribute("aria-label", menuTitle);
+    $("#menu-panel").setAttribute("aria-label", menuTitle);
+    $(".topbar .primary").innerHTML = links;
+    $("#menu-panel").innerHTML = links + mobileLanguages();
     $(".mobile-tabs")?.remove();
     head.insertAdjacentHTML("beforeend", mobileDock());
     $(".back-to-top")?.remove();
@@ -174,13 +203,15 @@ function renderShell() {
     app.insertAdjacentHTML("afterend", footer());
   }
   const tools = $(".topbar .tools");
-  const showLogin = !accountUser();
-  if (!localized || Boolean(tools.querySelector(".acct-login")) !== showLogin) {
+  const user = accountUser();
+  const role = user?.admin ? "admin" : user ? "member" : "guest";
+  if (!localized || tools.dataset.role !== role) {
+    tools.dataset.role = role;
     tools.innerHTML = headerTools();
   }
   const current = activeTab();
   for (const link of document.querySelectorAll(
-    ".topbar .primary a, .mobile-tabs a, .footer-links a",
+    ".topbar .primary a, .tools [data-nav], #menu-panel a, .mobile-tabs a, .footer-links a",
   )) {
     const active =
       link.dataset.nav === (link.closest(".footer-links") ? s.tab : current);
@@ -188,22 +219,6 @@ function renderShell() {
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  $("#menu-panel").innerHTML =
-    navLinks(primaryTabs, current, true) +
-    navLinks(
-      [
-        "eju",
-        "groups",
-        "saved",
-        "compare",
-        "preference",
-        "indicators",
-        "foundations",
-        "history",
-        "mypage",
-      ],
-      s.tab,
-    );
   app.innerHTML = pageShell();
 }
 function searchBox() {
@@ -284,14 +299,12 @@ function footer() {
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
  <footer class="site-footer">
  <div class="frame foot"><div>${logo()}<p>${accountText("일본 대학 입시정보를 한곳에서", "日本の大学入試情報をひとつに", "Explore university admissions in Japan", "一站式了解日本大学招生信息")}</p>
- <label>${icon("globe", 16)}<select class="footer-language" aria-label="Language">${Object.entries(
-   { ko: "한국어", ja: "日本語", en: "English", zh: "中文" },
- )
+ <label>${icon("globe", 16)}<select class="language footer-language" aria-label="Language">${Object.entries(languageNames)
    .map(
      ([k, v]) =>
        `<option value="${k}" ${k === lang ? "selected" : ""}>${v}</option>`,
    )
-   .join("")}</select></label></div>
+   .join("")}${location.protocol === "file:" ? "" : `<option value="auto">${accountText("자동 (접속 국가)", "自動（国・地域）", "Auto (country)", "自动（所在地区）")}</option>`}</select></label></div>
  <div><div class="footer-links">${navLinks([...primaryTabs, "mypage", "privacy", "terms"], s.tab, true)}</div>
  <p>${accountText("학과별 편차치는 예상치입니다. 최종 지원 전 대학별 모집요강을 확인하세요.", "偏差値は予想値です。出願前に各大学の募集要項をご確認ください。", "Scores are estimates. Check official requirements before applying.", "偏差值为预测值，请在申请前查看各大学的招生简章。")}<br>
  <button data-act="help">${t("데이터 출처 및 산정 기준", "データ出典・算出方法")}</button></p></div></div>
@@ -338,9 +351,7 @@ function shellAction(d, el) {
         : "smooth",
     });
   } else if (d.act === "menu") {
-    const menu = $("#menu-panel");
-    menu.hidden = !menu.hidden;
-    el.setAttribute("aria-expanded", !menu.hidden);
+    setMenuOpen($("#menu-panel").hidden);
   } else if (d.act === "copy-school" || d.act === "copy-compare") {
     const target =
       d.act === "copy-compare"
@@ -398,15 +409,21 @@ document.addEventListener("submit", (e) => {
   );
   runPlan($("#score-form"));
 });
-function dismissMenu() {
-  const menu = $("#menu-panel");
-  if (!menu || menu.hidden) return;
-  menu.hidden = true;
-  $('[data-act="menu"]').setAttribute("aria-expanded", "false");
+function setMenuOpen(open) {
+  const toggle = $('[data-act="menu"]');
+  $("#menu-panel").hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.setAttribute("aria-label", menuLabel(open));
 }
-document.addEventListener("click", (e) => {
+function dismissMenu() {
+  if ($("#menu-panel")?.hidden === false) setMenuOpen(false);
+}
+matchMedia("(max-width: 760px)").addEventListener("change", dismissMenu);
+function dismissOutsideMenu(e) {
   if (!e.target.closest("#menu-panel,[data-act=menu]")) dismissMenu();
-});
+}
+document.addEventListener("click", dismissOutsideMenu);
+document.addEventListener("focusin", dismissOutsideMenu);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && $("#menu-panel") && !$("#menu-panel").hidden) {
     e.preventDefault();

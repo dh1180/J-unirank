@@ -15,6 +15,8 @@ cd "$HOME/j-unirank" && bash scripts/deploy-pi.sh
 
 - 기본 네트워크는 `econorank_default`입니다. 터널 컨테이너의 네트워크가 다르면 `docker network ls`로 확인하고 `JU_TUNNEL_NETWORK=네트워크이름 bash scripts/deploy-pi.sh`로 실행합니다. 이후에도 같은 값을 사용합니다.
 - `JU_CLOUDFLARE_TUNNEL=1`은 Cloudflare만 외부 트래픽을 전달하는 신뢰된 네트워크에서 사용합니다. 이 설정은 방문자별 요청 제한에 `CF-Connecting-IP`를 사용합니다. 포트 공개나 공유기 포트 포워딩이 필요하지 않습니다.
+- **접속 언어**는 `/ja/`, `/en/`, `/zh/` 등 주소에 지정한 언어를 우선합니다. 언어가 없는 주소는 방문자가 선택한 언어, Cloudflare의 `CF-IPCountry`, 브라우저의 언어 우선순위, 한국어 순서로 결정합니다. 한국은 한국어, 일본은 일본어, 중국·홍콩·마카오·대만·싱가포르는 중국어, 미국·영국·캐나다·호주·뉴질랜드·아일랜드·인도·필리핀은 영어를 사용합니다. 그 밖의 지역은 브라우저 설정을 따릅니다.
+- 수동 선택은 모바일 메뉴와 페이지 하단에서 할 수 있습니다. 직접 고른 언어만 쿠키와 브라우저에 저장합니다. 페이지 하단에서 **자동 (접속 국가)**을 고르면 저장한 언어가 삭제됩니다. 접속 국가별로 내용이 달라지는 HTML은 공유 캐시에서 제외하세요. 검색 로봇에는 주소에 지정된 언어를 제공하며, 언어가 없는 주소에서는 한국어를 제공합니다.
 - 회원과 투표는 전용 볼륨 `j-unirank-pi_state`의 `/db/community.sqlite3`에 보관합니다. 처음 설치하면 빈 회원 DB로 시작합니다. 기존 Railway 데이터를 가져오려면 공개 전에 SQLite 백업을 별도로 이관하세요. `down -v` 명령은 데이터를 지울 수 있습니다.
 - 첫 실행에서 권한 600으로 만드는 `.env.pi`에는 필요한 경우에만 [선택 환경 변수](../README.md)를 설정합니다. 소셜 로그인을 사용한다면 제공자별 콜백 URL은 `https://j-unirank.com/api/account/oauth/google/callback` 및 `https://j-unirank.com/api/account/oauth/kakao/callback`입니다. 시크릿과 백업 파일을 저장소에 올리지 마세요.
 

@@ -37,6 +37,68 @@ ORIGIN = public_origin() or "https://j-unirank.com"
 OG_IMAGE_PATH = "/og-j-unirank.png?v=1"
 LANGS = {"ko": "ko", "ja": "ja", "en": "en", "zh": "zh-Hans"}
 LOCALES = {"ko": "ko_KR", "ja": "ja_JP", "en": "en_US", "zh": "zh_CN"}
+
+# Keep the language groups in sync with K-unirank. Unknown countries (including
+# Cloudflare's XX and T1) fall through to the visitor's browser preferences.
+_COUNTRY_LANG = {
+    "KR": "ko",
+    "JP": "ja",
+    **dict.fromkeys(("CN", "HK", "MO", "TW", "SG"), "zh"),
+    **dict.fromkeys(("US", "GB", "CA", "AU", "NZ", "IE", "IN", "PH"), "en"),
+}
+_CRAWLER = re.compile(
+    r"bot\b|spider|crawler|googlebot|bingbot|yeti|naverbot|slurp|facebookexternalhit|"
+    r"kakaotalk-scrap|daumoa|google-inspectiontool|googleother|adsbot|mediapartners",
+    re.IGNORECASE,
+)
+
+
+def via_cloudflare(request):
+    if os.getenv("JU_CLOUDFLARE_TUNNEL") != "1":
+        return False
+    origin = public_origin()
+    return bool(origin) and request.headers.getlist("host") == [
+        origin.removeprefix("https://")
+    ]
+
+
+def _browser_language(header):
+    best, weight = "ko", 0
+    for entry in header.lower().split(","):
+        tag, *params = entry.split(";")
+        code = tag.strip().split("-", 1)[0]
+        if code not in LANGS:
+            continue
+        quality = 1.0
+        for param in params:
+            key, _, value = param.partition("=")
+            if key.strip() == "q":
+                try:
+                    quality = float(value)
+                except ValueError:
+                    quality = 0
+                break
+        if weight < quality <= 1:
+            best, weight = code, quality
+    return best
+
+
+def _visitor_language(request):
+    # Index the unprefixed URL consistently even from a US-based crawler.
+    if _CRAWLER.search(request.headers.get("user-agent", "")):
+        return "ko"
+    saved = request.cookies.get("junirank_lang")
+    if saved in LANGS:
+        return saved
+    if via_cloudflare(request):
+        countries = request.headers.getlist("cf-ipcountry")
+        if len(countries) == 1:
+            code = countries[0].strip().upper()
+            if code in _COUNTRY_LANG:
+                return _COUNTRY_LANG[code]
+    return _browser_language(request.headers.get("accept-language", ""))
+
+
 ROUTES = {
     "": "major",
     "universities/": "directory",
@@ -1883,9 +1945,18 @@ def _entry(lang, section):
             if request.url.query:
                 url += "?" + request.url.query
             return RedirectResponse(url, status_code=status)
-        if section in _PAGES:
-            return _page(request, lang, section)
-        return _render(request, lang, section)
+        # Only unprefixed HTML negotiates a locale. Render it on the first
+        # response so the fallback and the SPA agree without another round trip.
+        selected = _visitor_language(request) if lang == "ko" else lang
+        render = _page if section in _PAGES else _render
+        response = render(request, selected, section)
+        response.headers["Content-Language"] = LANGS[selected]
+        if lang == "ko":
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["Vary"] = (
+                "Accept-Language, CF-IPCountry, Cookie, User-Agent"
+            )
+        return response
 
     return serve
 
