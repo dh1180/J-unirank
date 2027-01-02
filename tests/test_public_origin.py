@@ -64,6 +64,74 @@ class PublicOriginTest(unittest.TestCase):
                 self.client.get("/", headers={"Host": "www." + HOST}).status_code, 200
             )
 
+    def test_country_localizes_html_without_redirects_or_shared_cache(self):
+        for codes, lang in (
+            ("KR", "ko"),
+            ("jp", "ja"),
+            ("CN HK TW SG MO", "zh"),
+            ("US GB CA AU NZ IE IN PH", "en"),
+        ):
+            for country in codes.split():
+                with self.subTest(country=country):
+                    response = self.client.get(
+                        "/universities/8302c97c77/",
+                        headers={
+                            "CF-IPCountry": country,
+                            "Accept-Language": "fr,ja;q=.7,ko;q=.8",
+                        },
+                    )
+                    path = (
+                        "" if lang == "ko" else "/" + lang
+                    ) + "/universities/8302c97c77/"
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(
+                        response.headers["content-language"], seo.LANGS[lang]
+                    )
+                    self.assertIn(
+                        f'<html lang="{seo.LANGS[lang]}" data-path="{path}"',
+                        response.text,
+                    )
+                    self.assertIn(
+                        f'rel="canonical" href="{ORIGIN}{path}"', response.text
+                    )
+                    self.assertIn("no-store", response.headers["cache-control"])
+                    self.assertIn("CF-IPCountry", response.headers["vary"])
+                    self.assertNotIn("set-cookie", response.headers)
+
+    def test_language_precedence(self):
+        headers = {"CF-IPCountry": "JP", "Accept-Language": "en-US"}
+
+        def lang(path="/", **extra):
+            response = self.client.get(path, headers=headers | extra)
+            self.assertEqual(response.status_code, 200)
+            return response.headers["content-language"]
+
+        self.assertEqual(lang(), "ja")
+        self.assertEqual(lang("/login/"), "ja")
+        self.assertEqual(lang("/admissions/ranking/", Cookie="junirank_lang=ko"), "ko")
+        self.assertEqual(lang(Cookie="junirank_lang=zh"), "zh-Hans")
+        self.assertEqual(lang(Cookie="junirank_lang=bogus"), "ja")
+        self.assertEqual(lang("/en/universities/", Cookie="junirank_lang=ko"), "en")
+        bot = {"User-Agent": "Googlebot/2.1"}
+        self.assertEqual(lang(**bot), "ko")
+        self.assertEqual(lang("/zh/", **bot), "zh-Hans")
+        self.assertEqual(lang(Host="preview.invalid"), "en")
+        with patch.dict(os.environ, JU_CLOUDFLARE_TUNNEL="0"):
+            self.assertEqual(lang(), "en")
+        for country in ("XX", "T1", "FR", "JP,US", ""):
+            self.assertEqual(lang(**{"CF-IPCountry": country}), "en")
+        self.assertEqual(
+            seo._browser_language("fr, en;q=0, zh-TW;q=0.8, ja;q=0.6"), "zh"
+        )
+        self.assertEqual(seo._browser_language("ja;q=bad, en;q=0, *"), "ko")
+        self.assertEqual(seo._browser_language("ja, en, zh"), "ja")
+        self.assertNotIn(
+            "content-language", self.client.get("/api/health", headers=headers).headers
+        )
+        explicit = self.client.get("/en/", headers=headers)
+        self.assertIn("public", explicit.headers["cache-control"])
+        self.assertNotIn("Cookie", explicit.headers.get("vary", ""))
+
     def test_https_cookies_origin_and_oauth(self):
         user = {"username": "tunneltest", "password": "example-password"}
         url = "/api/account/register"

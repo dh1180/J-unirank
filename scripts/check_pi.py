@@ -10,13 +10,13 @@ ORIGIN = "https://" + HOST
 
 
 def check(internal=False):
-    def get(host, path):
+    def get(host, path, **headers):
         if internal:
             conn = HTTPConnection("j-unirank-web", 8000, timeout=15)
         else:
             conn = HTTPSConnection(host, timeout=15, context=create_default_context())
         try:
-            conn.request("GET", path, headers={"Host": host})
+            conn.request("GET", path, headers={"Host": host, **headers})
             response = conn.getresponse()
             body = response.read()
             print(host, path, response.status, flush=True)
@@ -31,8 +31,23 @@ def check(internal=False):
         return body.decode("utf-8")
 
     home = page("/")
-    if "J-unirank" not in home or f'rel="canonical" href="{ORIGIN}/"' not in home:
+    if "J-unirank" not in home or not any(
+        f'<html lang="{lang}"' in home
+        and f'rel="canonical" href="{ORIGIN}{path}"' in home
+        for lang, path in (
+            ("ko", "/"),
+            ("ja", "/ja/"),
+            ("en", "/en/"),
+            ("zh-Hans", "/zh/"),
+        )
+    ):
         raise RuntimeError("Unexpected site or canonical origin")
+    if internal:
+        code, _, body = get(
+            HOST, "/", **{"CF-IPCountry": "JP", "Accept-Language": "ko"}
+        )
+        if code != 200 or b'<html lang="ja" data-path="/ja/"' not in body:
+            raise RuntimeError("Cloudflare country did not select Japanese")
     data = json.loads(page("/api/health"))
     if not (data.get("community") and data.get("universities") and data.get("ranked")):
         raise RuntimeError("Account storage or catalog is not ready")

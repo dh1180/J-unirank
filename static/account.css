@@ -1,19 +1,3 @@
-/* Keep sign-in compact and leave the catalog's saved rows full width. */
-.acct-home,
-.acct-login {
-  min-height: 36px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 650;
-  white-space: nowrap;
-}
-.acct-login {
-  padding: 0 16px;
-  border-radius: 9px;
-  background: var(--accent);
-  color: white;
-}
-.acct-login:hover,
 .acct-btn.acct-primary:hover {
   color: white;
   background: #b21e37;
@@ -643,15 +627,6 @@
   .acct-overview {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .acct-home span {
-    display: none;
-  }
-  .acct-home {
-    min-width: 32px;
-  }
-  .acct-login {
-    padding-inline: 10px;
-  }
 }
 @media (max-width: 760px) {
   .acct-access {
@@ -737,10 +712,6 @@
   .acct-intro h1,
   .acct-section h1 {
     font-size: 21px;
-  }
-  .acct-login {
-    font-size: 13px;
-    min-height: 32px;
   }
   .acct-link,
   .acct-section > button {

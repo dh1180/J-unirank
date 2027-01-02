@@ -22,7 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import RedirectResponse
 
 from ranking import ROOT, read
-from seo import public_origin
+from seo import public_origin, via_cloudflare
 
 router = APIRouter(prefix="/api/account", tags=["account"])
 SESSION_AGE = 14 * 86400
@@ -106,11 +106,7 @@ _limit_lock = threading.Lock()
 
 def _rate_address(request):
     # Opt in only when cloudflared is the sole way to reach the app.
-    if (
-        os.getenv("JU_CLOUDFLARE_TUNNEL") == "1"
-        and (origin := public_origin())
-        and request.headers.getlist("host") == [origin.removeprefix("https://")]
-    ):
+    if via_cloudflare(request):
         addresses = request.headers.getlist("cf-connecting-ip")
         if len(addresses) == 1 and "%" not in addresses[0]:
             try:

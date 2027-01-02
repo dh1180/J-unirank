@@ -164,14 +164,6 @@ nav b {
   border-radius: 6px;
   padding: 1px 5px;
 }
-.language {
-  margin-left: auto;
-  border: 1px solid #dfe4ea;
-  padding: 7px 13px;
-  font-size: 13px;
-  border-radius: 9px;
-  font-weight: 600;
-}
 .hero {
   background:
     url("landscape.svg") right bottom/auto 100% no-repeat,
@@ -869,9 +861,6 @@ article a {
   nav button {
     font-size: 14px;
   }
-  .language {
-    padding: 7px;
-  }
   .meta,
   .headings span:nth-child(3) {
     display: none;
@@ -922,10 +911,6 @@ article a {
   header .brand-mark {
     width: 29px;
     height: 29px;
-  }
-  .language {
-    border: none;
-    font-size: 13px;
   }
   nav {
     order: 3;

@@ -59,14 +59,64 @@ const prefKo =
   );
 const types = ["国立", "公立", "私立"];
 const language = (v) => (["ja", "en", "zh"].includes(v) ? v : "ko");
+function rememberLanguage(code) {
+  if (code) save("lang", code);
+  else {
+    try {
+      localStorage.removeItem("junirank.lang");
+    } catch {}
+  }
+  if (location.protocol === "file:") return;
+  try {
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `junirank_lang=${code}; Path=/; Max-Age=${code ? 31536000 : 0}; SameSite=Lax${secure}`;
+  } catch {
+    // The in-page switch and local preference still work if cookies are blocked.
+  }
+}
+function initialLanguage() {
+  const root = document.documentElement;
+  const saved = read("lang", null);
+  if (!root.dataset.path) {
+    // Standalone HTML has no server or country information.
+    const browser = navigator.languages
+      .map((tag) => tag.split("-")[0])
+      .find((code) => language(code) === code);
+    return language(parse().get("lang") || history.state?.lang || saved || browser);
+  }
+  const prefix = location.pathname.match(/^\/(ja|en|zh)\//);
+  if (prefix) return prefix[1];
+  const legacy = new URLSearchParams(location.hash.slice(1)).get("lang");
+  if (legacy) return language(legacy);
+
+  let code = language(root.lang.split("-")[0]);
+  // Upgrade a manual choice made before the server could read it. Never save
+  // an inferred language, so a new visit can follow a change of country.
+  if (saved && language(saved) === saved) {
+    let hasCookie = false;
+    try {
+      hasCookie = /(?:^|;\s*)junirank_lang=(ko|ja|en|zh)(?:;|$)/.test(document.cookie);
+    } catch {}
+    if (!hasCookie) {
+      code = saved;
+      rememberLanguage(code);
+    }
+  }
+  if (code !== "ko") {
+    // Adopt the localized canonical path without dropping filters, fragments
+    // or the current history entry, and without a second document request.
+    history.replaceState(
+      history.state,
+      "",
+      "/" + code + location.pathname + location.search + location.hash,
+    );
+  }
+  return code;
+}
 let db = [],
   scoreYears = [],
   map,
-  lang = language(
-    parse().get("lang") ||
-      history.state?.lang ||
-      read("lang", navigator.language.startsWith("ja") ? "ja" : "ko"),
-  );
+  lang = initialLanguage();
 const t = (ko, ja) =>
   lang === "ja" ? ja : lang === "ko" ? ko : localize(ko, ja, lang);
 const pref = (v) => t(prefKo[prefJa.indexOf(v)] || v, v);
@@ -892,6 +942,26 @@ function rerenderSelection() {
     $("#compare-options").innerHTML = compareOptions(picker);
   }
 }
+function selectLanguage(value) {
+  if (value === "auto") {
+    rememberLanguage("");
+    // Re-negotiate on the same page. Keep filters and client-only search terms.
+    const url = new URL(location.href);
+    url.pathname = url.pathname.replace(/^\/(ja|en|zh)\//, "/");
+    const hash = new URLSearchParams(url.hash.slice(1));
+    if (hash.has("lang")) {
+      hash.delete("lang");
+      url.hash = hash.toString();
+    }
+    history.replaceState(history.state, "", url);
+    location.reload();
+    return;
+  }
+  lang = language(value);
+  rememberLanguage(lang);
+  update();
+  rerenderSelection();
+}
 function refresh() {
   const openCampus = $(".university .campus")?.open;
   const opened = [...document.querySelectorAll(".admission-row details")].map(
@@ -923,6 +993,11 @@ document.addEventListener("click", (ev) => {
   }
   if (!el) return;
   const d = el.dataset;
+  if (d.language) {
+    selectLanguage(d.language);
+    $('[data-act="menu"]').focus({ preventScroll: true });
+    return;
+  }
   if (d.record) return go("unit", "", false, { record: d.record });
   if (d.open && d.admissionPanel)
     return openUniversity(d.open, d.admissionPanel);
@@ -1148,10 +1223,7 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("change", (e) => {
   if (e.target.matches(".language,.footer-language")) {
-    lang = language(e.target.value);
-    save("lang", lang);
-    update();
-    rerenderSelection();
+    selectLanguage(e.target.value);
     return;
   }
   if (e.target.matches("[data-ranked]")) {
